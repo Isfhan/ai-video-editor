@@ -1,0 +1,60 @@
+{
+  "language": "auto",
+  "whisper_model": "large-v3",
+
+  "spelling_fixes": {},
+  "plan": {
+    "max_word_gap": 0.6,
+    "pad_before": 0.12,
+    "pad_after": 0.18,
+    "min_segment": 0.25,
+    "silence_noise_db": -35,
+    "silence_min_duration": 0.5
+  },
+
+  "fillers": ["um", "umm", "uh", "uhh", "hmm", "hm", "ah", "aa", "er", "erm",
+              "ام", "امم", "اں", "آہ", "اہ", "آں", "ہمم", "ہم م", "آ", "اوں",
+              "अं", "उम", "उम्म", "हम्म", "आ", "अ", "ऊं"],
+  "soft_fillers": ["matlab", "yaani", "acha", "basically", "like",
+                   "مطلب", "یعنی", "اچھا",
+                   "मतलब", "यानी", "अच्छा"],
+
+  "audio": {
+    "loudness_lufs": -14,
+    "true_peak": -1.5,
+    "highpass_hz": 80,
+    "denoise_nf": -25,
+    "music_volume": 0.18,
+    "sfx_volume": 0.35
+  },
+
+  "brand": {
+    "theme": "mono",
+    "typography": "editorial",
+    "accent": "#FF3B30",
+    "highlight": "#FFD400",
+    "title_font": "Arial Black",
+    "punch_zoom": 1.12,
+    "focus_y": 0.35
+  },
+
+  "captions": {
+    "style": "classic",
+    "highlight_style": "editorial",
+    "fonts": {
+      "ur": "Noto Nastaliq Urdu",
+      "hi": "Nirmala UI",
+      "default": "Arial"
+    },
+    "max_words_landscape": 7,
+    "max_words_vertical": 4,
+    "max_duration": 3.5
+  },
+
+  "encode": {
+    "nvenc_cq": 21,
+    "x264_crf": 20,
+    "final_bitrate": "10M",
+    "max_bitrate": "14M"
+  }
+}

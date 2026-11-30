@@ -1,0 +1,24 @@
+# secrets and personal files
+.env
+config.local.json
+LOCAL.md
+.claude/settings.local.json
+
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.hyperframes/
+
+# videos and per-project working files (large, personal)
+raw/*
+!raw/.gitkeep
+output/*
+!output/.gitkeep
+work/
+backups/
+
+# downloaded stock footage
+assets/broll/*
+!assets/broll/.gitkeep

@@ -1,0 +1,8 @@
+# Python packages for AI Video Editor (tested versions, Python 3.12, Windows)
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+numpy==2.5.5
+srt==3.5.3
+# NVIDIA runtime for Whisper on the GPU (harmless on PCs without an NVIDIA card - Whisper then uses the CPU)
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.28.1.4

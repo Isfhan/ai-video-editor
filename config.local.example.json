@@ -1,0 +1,11 @@
+{
+  "_note": "Copy to config.local.json (git-ignored) for personal settings. Any key of config.json can be overridden.",
+  "language": "auto",
+  "spelling_fixes": {
+    "Wrongname": "RightName"
+  },
+  "brand": {
+    "theme": "mono",
+    "accent": "#FF3B30"
+  }
+}
