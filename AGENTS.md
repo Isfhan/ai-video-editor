@@ -94,10 +94,15 @@ topic changes), `zooms` (punchlines, full shots only).
 Style rules:
 - Default look (`config.json`): theme **Mono Pro** (black & white, red accent) and **Editorial Emphasis**
   captions and typography: word-by-word reveal with one big key word per caption, Playfair italic titles. Other
-  themes: `midnight`, `sunset`, `emerald` (animated mesh-gradient shader), `classic`. Caption looks: `pill`,
-  `karaoke`, `box`, `neon`, `pop`. Set them per video with `"theme"`, `"captionStyle"`, `"captionColor"` and
-  `"emphasis": [words]` in fx.json, or `--theme` / `--caption-style` / `--caption-color`. Use
-  `"theme": "light"` (white) on some panels for rhythm.
+  themes: `midnight`, `sunset`, `emerald` (animated mesh-gradient shader), `classic`, and `paper`.
+  Caption looks: `pill`, `karaoke`, `box`, `neon`, `pop`, `paper`. Set them per video with `"theme"`,
+  `"captionStyle"`, `"captionColor"` and `"emphasis": [words]` in fx.json, or `--theme` / `--caption-style` /
+  `--caption-color`. Use `"theme": "light"` (white) on some panels for rhythm.
+- **Paper theme** (`"theme": "paper"`, for "paper / paper-cut / notebook / collage explainer" requests): panels
+  become notebook paper (`"theme": "light"` panels become grid paper) that slide in like sheets; split screens get
+  torn paper edges; cards are taped and click in; titles are marker handwriting with a red underline; hook and
+  callouts are sticky notes; the speaker becomes a polaroid in `pip` and a die-cut sticker in `bg_swap`. It brings
+  its own paper-strip captions, so leave `captionStyle` unset. Preview it with `gallery --theme paper`.
 - Change the visual every ~8-20 s. Graphics or b-roll should cover ~35-50% of the runtime, never wall-to-wall,
   and the same layout should not repeat twice in a row.
 - B-roll must match the words; generic stock hurts retention. Use concrete English queries, e.g.

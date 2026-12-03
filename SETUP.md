@@ -1,5 +1,9 @@
 # Install AI Video Editor on a computer
 
+> **Fastest way:** clone the repo, open your AI coding agent in the folder and paste:
+> *"Read SETUP.md and set up this project on this computer. Follow the 'Steps for an AI agent' section and tell
+> me when it is done."*
+
 ## In simple words
 
 This folder is the video editor. To use it on a Windows PC you need three things:
@@ -60,12 +64,27 @@ You are setting up AI Video Editor in the current folder on Windows. Follow thes
    - ffmpeg and ffprobe paths are found
    - `faster-whisper: 1.2.1`
    - `CUDA devices: 1` on an NVIDIA PC (0 is fine on a CPU-only PC)
-   - all 6 fonts are listed
+   - all 8 fonts are listed (Poppins x2, Inter, Playfair, Noto Nastaliq, Noto Naskh, Permanent Marker, Caveat)
    - `nvenc : yes` needs NVIDIA driver 610 or newer; otherwise CPU encoding is used automatically
-4. **Smoke test** (optional, about 2 minutes): `.venv\Scripts\python.exe tools\ve.py gallery` builds the template gallery and must print `lint: 0 errors`.
+4. **Smoke test** (optional, about 2 minutes): `.venv\Scripts\python.exe tools\ve.py gallery` builds the template gallery and must print `lint: 0 error(s)`. If you can view images, look at the contact-sheet JPG it prints.
 5. **Secrets:** the user puts `PIXABAY_API_KEY=...` in `.env`. Never print or commit it (it is git-ignored).
 6. **Personal settings (optional):** offer to create `config.local.json` (from `config.local.example.json`) and `LOCAL.md` with the user's language, name spellings and preferences. Both are git-ignored.
 7. **Hand over:** tell the user setup is done. Then follow `AGENTS.md` for all editing (projects in `raw\<name>\`, fix the transcript first, preview before rendering).
+
+### Moving from another computer
+Only the code is on GitHub. Copy these yourself if you had them on the old PC (all are private and git-ignored):
+- `.env` (API keys), `config.local.json` (your settings), `LOCAL.md` (your notes for the agent).
+- Any project you still want to edit: copy `raw\<name>\` (the original clips). `work\` is rebuilt automatically; `output\` holds finished videos.
+
+### Troubleshooting
+| Problem | Fix |
+|---|---|
+| `winget is missing` | Install "App Installer" from the Microsoft Store, then run setup again. |
+| A program is "not found" right after installing | Close and reopen PowerShell (or restart the agent), then run setup again. |
+| `CUDA devices: 0` on an NVIDIA PC | Update the NVIDIA driver. Transcription still works on the CPU, just slower. |
+| `nvenc : no` | NVIDIA driver older than 610, or no NVIDIA card. Rendering uses the CPU automatically. |
+| Lint or snapshot errors that mention Chrome | Run `npx --yes hyperframes@0.9.69 --version` once so HyperFrames downloads its browser. |
+| Script blocked by the execution policy | Use the exact command above, with `-ExecutionPolicy Bypass`. |
 
 ### What gets installed (all official sources)
 | Component | Source | Why |

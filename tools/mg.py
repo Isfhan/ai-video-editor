@@ -24,6 +24,13 @@ import json
 import re
 
 KINDS = {"flow", "timeline", "bars", "ring", "dodont", "doc", "email", "code", "search", "phone"}
+STYLE = ""   # "paper" when the paper theme is active (set by hyper.set_theme)
+
+
+def title_fx(tw, tid: str, t: float):
+    """Paper theme: the red marker squiggle under a title draws itself on."""
+    if STYLE == "paper":
+        tw(f'tl.fromTo("#{tid}",{{backgroundSize:"0% 26px"}},{{backgroundSize:"100% 26px",duration:0.5,ease:"power2.inOut"}},{t + 0.3:.3f});')
 
 CSS = """
 .mg-title { font: 900 78px Poppins; color: ACCENT; margin-bottom: 36px; line-height: 1.1; text-align: center; }
@@ -169,6 +176,7 @@ def build(B, pn: dict, s: float, e: float, box: str, cid: str, accent: str, tfon
         tid = B.uid("mt")
         title = f'<div class="mg-title" id="{tid}" style="font-family:{tfont(pn["title"])}">{_e(pn["title"])}</div>'
         tw(f'tl.fromTo("#{tid}",{{y:-40,opacity:0}},{{y:0,opacity:1,duration:0.45,ease:"expo.out"}},{s + 0.1:.3f});')
+        title_fx(tw, tid, s + 0.1)
     body = ""
 
     if k == "flow":

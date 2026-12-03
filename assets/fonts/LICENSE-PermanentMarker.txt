@@ -1,0 +1,5 @@
+Permanent Marker
+Copyright (c) 2010 by Font Diner, Inc. (https://fonts.google.com/specimen/Permanent+Marker)
+
+Licensed under the Apache License, Version 2.0. The full license text is in the LICENSE file at the root of
+this repository and at https://www.apache.org/licenses/LICENSE-2.0

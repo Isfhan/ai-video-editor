@@ -1,8 +1,14 @@
 # AI Video Editor
 
-An open-source, **agent-driven video editor**. Drop your raw shots in a folder, ask your AI coding agent
-(Claude Code, OpenAI Codex, OpenCode, Cursor, Gemini CLI, ...) to edit them, and get a premium, motion-graphics
-reel. Everything runs **locally** on your computer, and nothing is uploaded.
+Turn raw talking-head clips into a **premium, motion-graphics reel** by chatting with your AI coding agent
+(Claude Code, OpenAI Codex, OpenCode, Cursor, Gemini CLI, ...). Everything runs **locally** on your computer,
+and nothing is uploaded.
+
+```
+ you:   put clips in raw/my-video/   ->   "edit my-video in the paper style"
+ agent: merge -> transcribe -> fix transcript -> cut -> design graphics -> snapshots -> preview -> render
+ you:   get output/my-video/my-video_final.mp4  (+ .srt subtitles)
+```
 
 The agent works like a senior editor. It transcribes the speech, fixes the transcript, cuts silences, fillers
 and bad takes, then designs the edit from what is said: split screens, picture-in-picture, background swaps,
@@ -12,49 +18,86 @@ checks every layout for overlaps and shows you a browser preview before renderin
 Built on [HyperFrames](https://hyperframes.heygen.com) (HTML to video), FFmpeg and Whisper. Works great for
 Urdu, Hindi and English, and any language Whisper supports.
 
-## Features
-- **Multi-shot projects:** put many clips in `raw/<project>/` and they are merged automatically.
-- **Transcription + correction:** Whisper large-v3 on the GPU, then the agent fixes errors line by line.
-- **Smart cuts:** silences, filler words, repeated takes.
-- **Layouts:** split screen, reversed split, picture-in-picture (box or circle), framed card, full-screen
-  cutaway, background swap (speaker cut out, big words behind them).
-- **16 motion-graphics templates:** flow, timeline, bar chart, percentage ring, do/don't, CV mockup, typing
-  email, code editor, search, phone app, list, compare, stat, logo, kinetic text, quote (`ve.py gallery`).
-- **Themes:** Mono Pro (default), Midnight, Sunset and Emerald (animated shader backgrounds), Classic.
-- **Captions:** Editorial Emphasis (default), pill, karaoke, box, neon, pop. Urdu/Arabic-script aware.
-- **Safe zones:** text stays clear of the TikTok/Reels/Shorts UI; an overlap validator checks every frame.
-- **Logos, stickers, name cards, hook titles, zooms, flash transitions, sound effects.**
-- **Browser preview** before rendering, then GPU (NVENC) rendering.
+## Set up on a new computer
 
-## Quick start (Windows)
+**Easiest: let your AI agent do it.** Clone the repo, open your agent in the folder and paste:
+
+> Read SETUP.md and set up this project on this computer. Follow the "Steps for an AI agent" section and tell
+> me when it is done.
+
+**Or by hand (Windows):**
 ```powershell
 git clone https://github.com/Isfhan/ai-video-editor.git
 cd ai-video-editor
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
-Then open your AI coding agent in the folder and say: **"new project my-first-video"**. Put your clips in
-`raw\my-first-video\` and ask it to edit them. Full guide: [SETUP.md](SETUP.md).
+The script installs FFmpeg, Python 3.12, Node.js, the Python packages, HyperFrames and the Whisper model, then
+runs a health check. It is safe to run again. Details and troubleshooting: [SETUP.md](SETUP.md).
 
-## Works with any coding agent
-All instructions live in **[AGENTS.md](AGENTS.md)** (the open standard read by Codex, OpenCode, Cursor and
-others). `CLAUDE.md` and `GEMINI.md` simply import it, and Claude Code also gets an `edit-video` skill. The tools
-are plain command-line programs, so any agent that can run shell commands can drive them. An agent that can
-view images reviews the snapshots itself.
+## Edit your first video
+1. Tell your agent: **"new project my-first-video"**.
+2. Put your clips in `raw\my-first-video\` (several shots are merged in order).
+3. Tell your agent: **"edit my-first-video"**. Add a style if you like: *"in the paper style"*,
+   *"midnight theme"*, *"karaoke captions"*.
+4. Look at the snapshots it shows you, ask for changes, watch the browser preview, then let it render.
+5. When you are happy: *"clean my-first-video"* removes the large working files.
 
-## Personal settings (not committed)
-- `config.local.json`: overrides `config.json` (language, name spelling fixes, theme...). See
+## How the repo is organised
+
+| Path | What it is |
+|---|---|
+| `AGENTS.md` | **The editing playbook.** Every agent reads it (`CLAUDE.md` / `GEMINI.md` just import it). |
+| `SETUP.md`, `setup.ps1` | Installation for people and for agents. |
+| `tools/ve.py` | Main command-line tool: projects, transcribe, fix, cut, render, doctor. |
+| `tools/hyper.py` | Motion edit engine: layouts, themes, captions, overlays, overlap check, preview, render. |
+| `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
+| `tools/stock.py` | Optional stock footage from Pixabay / Pexels. |
+| `tools/hf_template/` | HyperFrames project template (pins the engine version). |
+| `config.json` | Shared defaults (theme, captions, audio loudness, encoding). |
+| `assets/` | Bundled fonts, icons, sound effects, shaders. Your own logo/music/intro/outro go in the empty folders. |
+| `.claude/skills/edit-video/` | Claude Code skill that starts the editing workflow. |
+| `raw/` `work/` `output/` | Your clips, temporary working files, finished videos. **Never committed.** |
+
+## Looks
+- **Themes:** `mono` (Mono Pro, default: black & white, red accent), `paper` (paper explainer: notebook and grid
+  paper, torn edges, tape, sticky notes, marker handwriting, cards that click in), `midnight`, `sunset`,
+  `emerald` (animated shader backgrounds), `classic`.
+- **Captions:** Editorial Emphasis (default), paper, pill, karaoke, box, neon, pop. Urdu/Arabic-script aware.
+- **Layouts:** split screen, reversed split, picture-in-picture (box or circle), framed card, full-screen
+  cutaway, background swap (speaker cut out, big words behind them).
+- **16 explainer templates:** flow, timeline, bar chart, percentage ring, do/don't, CV mockup, typing email,
+  code editor, search, phone app, list, compare, stat, logo, kinetic text, quote. See them all:
+  `.venv\Scripts\python.exe tools\ve.py gallery --theme paper`.
+- **Also:** official logos, stickers, name cards, hook titles, zooms, flash transitions, sound effects, safe
+  zones for the TikTok/Reels/Shorts buttons, GPU (NVENC) rendering.
+
+## Personal settings (private, git-ignored)
+- `config.local.json`: overrides `config.json` (language, name spelling fixes, default theme). Start from
   `config.local.example.json`.
-- `LOCAL.md`: private notes for your agent (your name, content style, hardware).
-- `.env`: API keys (Pixabay for optional stock footage). See `.env.example`.
+- `LOCAL.md`: notes for your agent (your name, language, content style, hardware).
+- `.env`: API keys (Pixabay, optional, for stock footage). Start from `.env.example`.
+
+Copy these three files yourself when you move to a new computer; they are never pushed to GitHub.
 
 ## Commands
-`.venv\Scripts\python.exe tools\ve.py <command>`: `list`, `new`, `prepare`, `transcribe`, `fix`, `plan`, `cut`,
-`hyper --snap-only`, `preview`, `hyper` (render), `gallery`, `clean`, `doctor`. See [AGENTS.md](AGENTS.md).
+`.venv\Scripts\python.exe tools\ve.py <command>` (your agent runs these for you):
+
+| Command | Does |
+|---|---|
+| `doctor` | Health check of the installation |
+| `list`, `new <name>` | Show projects / create `raw/<name>/` |
+| `prepare`, `probe`, `frames` | Merge shots, inspect the video |
+| `transcribe`, `fix` | Speech to text, then correct it |
+| `plan`, `cut` | Find silences and bad takes, cut them |
+| `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
+| `preview <name>` | Live browser preview at `127.0.0.1:3002` |
+| `hyper <name>` | Final render to `output/<name>/` |
+| `gallery [--theme X]` | Snapshot every graphic template |
+| `clean <name> [--all]` | Delete the working files of a project |
 
 ## Requirements
 Windows 10/11 (macOS/Linux untested), about 8 GB free disk space, internet for the first setup. Best: an NVIDIA
-GPU with driver 610+ (it also works on CPU, just slower). `setup.ps1` installs FFmpeg, Python 3.12, Node.js,
-the Python packages, HyperFrames and the Whisper model.
+GPU with driver 610+ (it also works on CPU, just slower).
 
 ## License
 Apache-2.0, see [LICENSE](LICENSE). Bundled fonts, icons, sounds and shader library keep their own licenses:

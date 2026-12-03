@@ -34,6 +34,7 @@ panel kinds  : {"kind":"broll","src":"stock:<words>"|file,"label":..}
                {"kind":"compare","left":{"title":..,"items":[..]},"right":{...}}
                {"kind":"quote","text":..,"by":..}
 Any panel may set "theme": "light" (white) - default black (config brand.panel_theme).
+fx "theme": "paper" = paper explainer look (in paper, panels are notebook paper; "light" panels are grid paper).
 Legacy keys "splits" (-> split) and "brolls" (-> broll) still work.
 Zone rules (no overlaps): each layout reserves fixed boxes for captions / callouts / lower-thirds / panel
 content; overlays that do not fit a layout are moved or dropped (reported), then a geometric validator
@@ -72,6 +73,10 @@ THEMES = {
                  "stops": [], "scrim": 0},
     "classic":  {"accent": "#FFD400", "accent2": "#FFD400", "on": "#0a0a0a", "backdrop": "solid", "cap": "color",
                  "stops": [], "scrim": 0},
+    # paper explainer: notebook / grid paper sheets, torn edges, tape, sticky notes, marker handwriting,
+    # cards that click in, speaker as a die-cut sticker in bg_swap. Forces its own captions + typography.
+    "paper":    {"accent": "#E0402F", "accent2": "#2B59C3", "on": "#1d1b17", "backdrop": "paper", "cap": "paper",
+                 "grad": "#FFD84D", "stops": [], "scrim": 0, "caption": "paper", "typography": "paper"},
 }
 THEME = dict(THEMES["midnight"])
 
@@ -80,6 +85,111 @@ def set_theme(name: str):
     global THEME, ACCENT
     THEME = dict(THEMES.get(name, THEMES["midnight"]), name=name)
     ACCENT = THEME["accent"]
+    mg.STYLE = "paper" if is_paper() else ""
+
+
+def is_paper() -> bool:
+    return THEME.get("name") == "paper"
+
+
+INK, STICKY, TAPE = "#1d1b17", "#FFD84D", "rgba(255,236,168,.82)"
+# fractal-noise paper fibre + red title squiggle (inline SVG, no files needed)
+PAPER_NOISE = ("url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'>"
+               "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/>"
+               "<feColorMatrix values='0 0 0 0 .42  0 0 0 0 .35  0 0 0 0 .24  0 0 0 .32 0'/></filter>"
+               "<rect width='100%' height='100%' filter='url(%23n)'/></svg>\")")
+SQUIGGLE = ("url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 26' preserveAspectRatio='none'>"
+            "<path d='M5 15 C 60 5, 115 23, 175 13 S 295 5, 395 14' fill='none' stroke='%23E0402F' stroke-width='8' "
+            "stroke-linecap='round'/></svg>\")")
+TAPE_CSS = f"content: ''; position: absolute; left: 50%; top: -22px; width: 150px; height: 42px; margin-left: -75px; " \
+           f"background: {TAPE}; box-shadow: 0 2px 5px #0002; rotate: -3deg; z-index: 3;"
+MARKER = "Marker, Nastaliq"
+PAPER_CSS = f"""
+#root {{ background: {PAPER_NOISE}, #efe6d2; }}
+.gbg {{ background: {PAPER_NOISE}, radial-gradient(ellipse at 50% 38%, #fbf6ea 0%, #f2e9d6 68%, #e4d7bc 100%) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important;
+         background-image: linear-gradient(90deg, transparent 126px, #e0574a70 126px, #e0574a70 130px, transparent 130px),
+                           repeating-linear-gradient(180deg, transparent 0 66px, #6f9fd450 66px 69px) !important; }}
+.grid .gbg {{ background: {PAPER_NOISE}, linear-gradient(170deg, #fdfcf8 0%, #f3f0e6 100%) !important; }}
+.grid .dots {{ background-image: repeating-linear-gradient(0deg, #8fb3dc40 0 2px, transparent 2px 60px),
+                                 repeating-linear-gradient(90deg, #8fb3dc40 0 2px, transparent 2px 60px) !important; }}
+.pin.sheet {{ box-shadow: 0 30px 80px #000a; }}
+.pin.torn {{ background: #fbf8f0; }}
+/* handwriting */
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname,
+.cardtitle span, .blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .doc-name {{
+  font-family: {MARKER} !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0 !important; }}
+.ksub, .tl-s, .qby, .srch-rs, .lttitle, .ph-item {{ font-family: Hand, Nastaliq !important; font-weight: 700 !important; }}
+.ksub, .tl-s, .qby, .srch-rs {{ font-size-adjust: 0.5; }}
+.ptitle, .mg-title, .kw, .stat, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h {{ color: {INK} !important; text-shadow: none !important; }}
+.ksub, .tl-s, .srch-rs {{ color: #5b5346 !important; }}
+.stat, .qby {{ color: var(--accent) !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 12px 26px;
+  background: {SQUIGGLE} no-repeat 0 100% / 100% 26px; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+/* paper cards: off-white, tape, a little crooked */
+.mg-card, .cmpcol, .doc, .logotile, .icobox {{ position: relative; background: #fffdf7 !important; border: none !important;
+  border-radius: 6px !important; box-shadow: 0 2px 0 #0000000d, 0 16px 30px #00000033 !important; }}
+.mg-card::before, .cmpcol::before, .doc::before, .logotile::before, .icobox::before, .hookl::before, .pill::before,
+.cardtitle span::before, .capin::before {{ {TAPE_CSS} }}
+.fl-step::before {{ display: none; }}
+.fl-step:nth-child(4n+1), .cmpcol:first-child, .srch-res:nth-child(odd) {{ rotate: -1.4deg; }}
+.fl-step:nth-child(4n+3), .cmpcol:last-child, .srch-res:nth-child(even) {{ rotate: 1.2deg; }}
+.doc {{ rotate: -1.5deg; }} .logotile {{ rotate: -4deg; }} .icobox {{ rotate: 3deg; }}
+.mail, .code, .phone {{ box-shadow: 0 30px 60px #0005 !important; rotate: 1deg; }}
+.srch-bar {{ border: 4px solid {INK}; box-shadow: 6px 8px 0 {INK} !important; }}
+.fl-ico {{ background: {STICKY} !important; border: 5px solid {INK}; border-radius: 46% 54% 50% 50% / 52% 46% 54% 48% !important; }}
+.fl-arrow {{ background: {INK} !important; }} .fl-arrow:after {{ border-top-color: {INK} !important; }}
+.tl-line {{ background: #1d1b1724 !important; }} .tl-fill {{ background: var(--accent) !important; }}
+.tl-dot {{ background: var(--accent) !important; box-shadow: 0 0 0 7px #fffdf7, 0 0 0 11px {INK} !important; }}
+.bar-track {{ background: #1d1b1712 !important; border-radius: 6px !important; border: 3px solid {INK}; }}
+.bar-fill {{ background: {STICKY}; border-radius: 3px 12px 4px 10px !important; }}
+.dd-b {{ border-radius: 46% 54% 50% 50% / 52% 46% 54% 48% !important; border: 4px solid {INK}; }}
+.cmph {{ color: {INK} !important; }}
+.item {{ background: #fffdf7; padding: 8px 28px 8px 14px; border-radius: 6px; box-shadow: 0 2px 0 #0000000d, 0 12px 24px #0000002b; }}
+.item:nth-child(even) {{ rotate: -1deg; }} .item:nth-child(odd) {{ rotate: 0.8deg; }}
+.chk {{ background: transparent !important; border: 6px solid {INK}; border-radius: 46% 54% 50% 50% / 52% 46% 54% 48% !important;
+        font-family: Marker !important; font-weight: 400 !important; color: {INK} !important; }}
+.hlw {{ background: {STICKY} !important; border-radius: 4px 18px 6px 14px !important; rotate: -1.5deg; }}
+/* overlays: sticky notes, tape, die-cut stickers */
+.hookl, .pill, .cardtitle span {{ position: relative; border: none !important; border-radius: 4px !important;
+  color: {INK} !important; box-shadow: 0 3px 0 #00000014, 0 18px 36px #0008 !important; }}
+.pill {{ background: {STICKY} !important; rotate: -2deg; }}
+.cardtitle span {{ background: {STICKY} !important; }}
+.stktile {{ border-radius: 44px !important; box-shadow: 0 0 0 14px #fff, 0 22px 44px #0007 !important; rotate: -6deg; }}
+.stklabel {{ background: {STICKY} !important; color: {INK} !important; border-radius: 4px !important; rotate: 2deg; }}
+.ltname {{ background: #fffdf7 !important; color: {INK} !important; border-radius: 4px !important; rotate: -1.5deg; }}
+.lttitle {{ background: {STICKY} !important; color: {INK} !important; border-radius: 4px !important; font-size: 50px !important; }}
+.ltbar {{ background: radial-gradient(circle at 35% 35%, #ff8a7a, #b8231a) !important; box-shadow: 0 5px 8px #0007; }}
+.blabel {{ background: #fffdf7 !important; color: {INK} !important; border-radius: 4px; rotate: -1.5deg; box-shadow: 0 14px 30px #0006; }}
+#ring {{ border-color: #fffdf6 !important; border-width: 48px !important; box-shadow: 0 30px 70px #0008 !important; }}
+#ring::before {{ content: ''; position: absolute; left: 50%; top: -70px; width: 380px; height: 110px; margin-left: -190px;
+  background: {TAPE}; rotate: -4deg; box-shadow: 0 4px 10px #0003; }}
+.cutout video {{ filter: drop-shadow(7px 0 0 #fff) drop-shadow(-7px 0 0 #fff) drop-shadow(0 7px 0 #fff) drop-shadow(0 -7px 0 #fff)
+  drop-shadow(0 24px 30px #0006); }}
+.flash {{ background: #fffdf4; }}
+#prog {{ background: var(--accent) !important; height: 10px; }}
+"""
+
+
+def torn_clip(pin_h: int, edge: str, seed: int, inner: bool = False) -> str:
+    """Jagged paper-tear polygon for a split panel ('bottom' or 'top' edge). inner=True is the coloured paper
+    surface, a few px further in, so the white fibrous core of the tear shows between the two edges."""
+    import random
+    rnd, rin = random.Random(seed), random.Random(seed * 7 + 3)
+    pts = []
+    n = 56
+    for i in range(n + 1):
+        x = min(100.0, max(0.0, i * 100 / n + (rnd.uniform(-0.6, 0.6) if 0 < i < n else 0)))
+        d = 6 + 26 * rnd.random()
+        if inner:
+            d += 6 + 10 * rin.random()
+        pts.append((x, d))
+    if edge == "bottom":
+        edge_pts = [f"{x:.2f}% {pin_h - d:.1f}px" for x, d in reversed(pts)]
+        return "polygon(0% 0px, 100% 0px, " + ", ".join(edge_pts) + ")"
+    edge_pts = [f"{x:.2f}% {d:.1f}px" for x, d in pts]
+    return "polygon(" + ", ".join(edge_pts) + f", 100% {pin_h}px, 0% {pin_h}px)"
 
 
 EMPHASIS: set = set()   # words forced to get the editorial emphasis (fx "emphasis")
@@ -122,6 +232,15 @@ def caption_css(style: str, color: str | None) -> str:
 .cw.ed-e.lat {{ font-family: PlayfairI; font-style: italic; font-weight: 800; font-size: 118px; line-height: 1.0; color: {col} !important; }}
 .capin {{ align-items: baseline; gap: 0 20px; }}
 """
+    if style == "paper":  # words on a taped paper strip, the spoken word gets a highlighter swipe
+        return f""".capin {{ position: relative; background: {PAPER_NOISE}, #fffdf6; padding: 6px 34px 10px; border-radius: 4px; gap: 0 14px;
+  box-shadow: 0 3px 0 #00000014, 0 18px 36px #0008; rotate: -1.2deg; }}
+.cap:nth-of-type(odd) .capin {{ rotate: 1deg; }}
+.cw {{ color: {INK} !important; text-shadow: none !important; padding: 0 8px; border-radius: 4px 14px 5px 12px; }}
+.cw.lat {{ font: 400 64px Marker; line-height: 1.35; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ background: {color or STICKY}; color: {INK} !important; }}
+"""
     if style == "pill":
         bg = f"background: {color};" if color else "background: var(--grad);"
         return f""".cw.on {{ {bg} color: #fff !important; text-shadow: none; border-radius: 16px; padding: 0 14px; box-shadow: 0 8px 24px #0007; }}
@@ -149,7 +268,7 @@ def caption_css(style: str, color: str | None) -> str:
 
 def theme_css() -> str:
     t = THEME
-    grad = f"linear-gradient(120deg, {t['accent']} 0%, {t['accent2']} 100%)"
+    grad = t.get("grad") or f"linear-gradient(120deg, {t['accent']} 0%, {t['accent2']} 100%)"
     css = (CSS_TEMPLATE + mg.CSS)
     for sel_bg in ("background: ACCENT;", "background: ACCENT; "):
         css = css.replace(sel_bg, "background: var(--grad);")
@@ -180,6 +299,8 @@ def theme_css() -> str:
 .lttitle { border-radius: 999px !important; padding: 8px 26px !important; margin-left: 8px; }
 .pill { border: none !important; box-shadow: 0 16px 44px #0009, inset 0 0 0 3px #ffffff33 !important; }
 """
+    if is_paper():
+        extra += PAPER_CSS
     return root + css + extra
 
 
@@ -246,7 +367,7 @@ def speaker_state(layout: dict) -> dict:
         pp = g["pip"]
         corner = "tr" if PLATFORM == "reels" else layout.get("corner", "tr")  # reels: content needs the left column
         x = pp["x"] if corner == "tr" else W - pp["x"] - W * pp["s"]
-        return {**FULL, "inset": (0, 0, H - CROP_BOTTOM, 0, 250), "x": x, "y": pp["y"], "s": pp["s"], "ring": 1, "ms": 1.25, "my": 120}
+        return {**FULL, "inset": (0, 0, H - CROP_BOTTOM, 0, 40 if is_paper() else 250), "x": x, "y": pp["y"], "s": pp["s"], "ring": 1, "ms": 1.25, "my": 120}
     if t == "pip_circle":
         c, r = g["circle"], 560
         s = c["r"] / r
@@ -642,6 +763,8 @@ CSS_TEMPLATE = """
 @font-face { font-family: "Inter"; font-weight: 100 900; src: url("assets/fonts/Inter.ttf"); }
 @font-face { font-family: "PlayfairI"; font-style: italic; font-weight: 400 900; src: url("assets/fonts/PlayfairDisplay-Italic.ttf"); }
 @font-face { font-family: "Naskh"; font-weight: 400 700; src: url("assets/fonts/NotoNaskhArabic.ttf"); }
+@font-face { font-family: "Marker"; src: url("assets/fonts/PermanentMarker-Regular.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Hand"; font-weight: 700; src: url("assets/fonts/Caveat-Bold.woff2") format("woff2"); font-display: block; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
 #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050505; }
@@ -757,6 +880,25 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
     lb = zones.get("label")
     inner = []
     kind = pn.get("kind")
+    paper = is_paper()
+    # panel box (canvas px) and the sliding sheet ("pin") inside it. Paper splits get a torn edge that overlaps
+    # the speaker a little, plus room for the paper's drop shadow.
+    TEAR, SH = 44, 40
+    torn = paper and t in ("split", "split_reverse")
+    if torn and t == "split_reverse":
+        p_top, p_h, pin_top, pin_h = 0, h + TEAR + SH, 0, h + TEAR
+    elif torn:
+        p_top = top - TEAR - SH
+        p_h, pin_top, pin_h = H - p_top, SH, h + TEAR
+    else:
+        p_top, p_h, pin_top, pin_h = top, h, 0, h
+    origin = p_top + pin_top   # canvas y of the sheet's top edge
+    clip_out = clip_in = ""
+    if torn:
+        edge = "bottom" if t == "split_reverse" else "top"
+        seed = int(s * 100)
+        clip_out = f'clip-path:{torn_clip(pin_h, edge, seed)};'
+        clip_in = f' style="clip-path:{torn_clip(pin_h, edge, seed, inner=True)}"'
     if kind == "broll":
         clip_d, src_d, k = e - s + 0.5, max(0.5, pn.get("srcDur", 5) - 0.05), 0
         vs = []
@@ -767,14 +909,15 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
             k += 1
         inner.append("".join(vs))
         if pn.get("label") and lb:
-            inner.append(f'<div class="blabel" id="{B.uid("bl")}" style="bottom:auto;left:{lb[0]}px;top:{lb[1] - top}px">{esc(pn["label"])}</div>')
+            inner.append(f'<div class="blabel" id="{B.uid("bl")}" style="bottom:auto;left:{lb[0]}px;top:{lb[1] - origin}px">{esc(pn["label"])}</div>')
     else:
         dots = B.uid("dt")
-        inner.append(f'<div class="gbg"></div><div class="dots" id="{dots}"></div>')
-        B.tw(f'tl.fromTo("#{dots}",{{x:0,y:0}},{{x:52,y:52,duration:{e - s:.3f},ease:"none"}},{s:.3f});')
+        inner.append(f'<div class="gbg"{clip_in}></div><div class="dots" id="{dots}"{clip_in}></div>')
+        if not paper:  # ruled paper lines stay still
+            B.tw(f'tl.fromTo("#{dots}",{{x:0,y:0}},{{x:52,y:52,duration:{e - s:.3f},ease:"none"}},{s:.3f});')
         if b is None:
             b = (60, 160, 960, 1600)
-        cy = b[1] - top
+        cy = b[1] - origin
         k = fit_scale(pn, b[2], b[3])
         box = (f'left:{b[0]}px;top:{cy}px;width:{b[2] / k:.0f}px;height:{b[3] / k:.0f}px;'
                f'transform:scale({k:.3f});transform-origin:0 0'
@@ -802,6 +945,7 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
             title = f'<div class="ptitle" id="{tid}">{esc(pn["title"])}</div>' if pn.get("title") else ""
             if title:
                 B.tw(f'tl.fromTo("#{tid}",{{scale:0.5,opacity:0}},{{scale:1,opacity:1,duration:0.4,ease:"back.out(2)"}},{s + 0.15:.3f});')
+                mg.title_fx(B.tw, tid, s + 0.15)
             inner.append(f'<div class="content" id="{cid}" style="{box}">{title}{"".join(rows)}</div>')
         elif kind == "text":
             words = str(pn.get("text", "")).split()
@@ -854,7 +998,10 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
                 its = "".join(f'<div class="cmpi">{esc(x)}</div>' for x in d.get("items", []))
                 cols.append(f'<div class="cmpcol" id="{cl}"><div class="cmph" style="color:{col}">{esc(d.get("title", ""))}</div>{its}</div>')
                 B.tw(f'tl.fromTo("#{cl}",{{y:120,opacity:0}},{{y:0,opacity:1,duration:0.45,ease:"back.out(1.6)"}},{s + (0.2 if side == "left" else 0.6):.3f});')
-            title = f'<div class="ptitle" style="text-align:center">{esc(pn["title"])}</div>' if pn.get("title") else ""
+            ctl = B.uid("ctt")
+            title = f'<div class="ptitle ctr" id="{ctl}" style="text-align:center">{esc(pn["title"])}</div>' if pn.get("title") else ""
+            if title:
+                mg.title_fx(B.tw, ctl, s + 0.1)
             inner.append(f'<div class="content" id="{cid}" style="{box}">{title}<div class="cmp">{"".join(cols)}</div></div>')
         elif kind == "quote":
             qid = B.uid("q")
@@ -863,13 +1010,24 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
             inner.append(f'<div class="content" id="{cid}" style="{box}"><div id="{qid}"><div class="quote">“{esc(pn.get("text", ""))}”</div>{by}</div></div>')
     pin = B.uid("pi")
     theme = pn.get("theme") or L.get("theme") or ve.CFG.get("brand", {}).get("panel_theme", "dark")
-    B.html.append(f'<div id="{pid}" class="panel{" light" if theme == "light" else ""}" style="top:{top}px;height:{h}px;visibility:hidden">'
-                  f'<div class="pin" id="{pin}">{"".join(inner)}</div></div>')
+    if paper:  # always ink on paper: default = ruled notebook sheet, "light" = grid paper
+        cls = "panel light" + (" grid" if theme == "light" else "")
+        pcls = "pin torn" if torn else "pin sheet"
+    else:
+        cls, pcls = "panel" + (" light" if theme == "light" else ""), "pin"
+    pstyle = (f'top:{p_top}px;height:{p_h}px;visibility:hidden'
+              + (f';z-index:25;filter:drop-shadow(0 {14 if t == "split_reverse" else -14}px 16px rgba(0,0,0,.45))' if torn else ""))
+    B.html.append(f'<div id="{pid}" class="{cls}" style="{pstyle}">'
+                  f'<div class="{pcls}" id="{pin}" style="top:{pin_top}px;height:{pin_h}px;{clip_out}">{"".join(inner)}</div></div>')
     B.tw(f'tl.set("#{pid}",{{autoAlpha:1}},{s - 0.05:.3f});')
     B.tw(f'tl.set("#{pid}",{{autoAlpha:0}},{s - 0.05 + dur:.3f});')
-    to_val = "opacity:1" if frm.startswith("opacity") else frm.split(":")[0] + ":0"
-    B.tw(f'tl.fromTo("#{pin}",{{{frm}}},{{{to_val},duration:0.45,ease:"power3.out"}},{s:.3f});')
-    B.tw(f'tl.to("#{pin}",{{{"opacity:0" if t not in ("split", "split_reverse") else frm},duration:0.4,ease:"power3.in"}},{e:.3f});')
+    if paper and not torn:  # a sheet of paper slides in crooked, and is pulled away sideways
+        B.tw(f'tl.fromTo("#{pin}",{{yPercent:104,rotation:7}},{{yPercent:0,rotation:0,duration:0.55,ease:"power3.out"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{xPercent:-112,rotation:-9,duration:0.45,ease:"power3.in"}},{e:.3f});')
+    else:
+        to_val = "opacity:1" if frm.startswith("opacity") else frm.split(":")[0] + ":0"
+        B.tw(f'tl.fromTo("#{pin}",{{{frm}}},{{{to_val},duration:0.45,ease:"power3.out"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{{"opacity:0" if t not in ("split", "split_reverse") else frm},duration:0.4,ease:"power3.in"}},{e:.3f});')
     if t == "card" and L.get("title"):
         ctid = B.uid("cd")
         tb = zones["title"]
@@ -1103,11 +1261,13 @@ def cmd_hyper(args):
     CROP_BOTTOM = min([a[1] for a in wide] + [H])
     theme = getattr(args, "theme", None) or fx.get("theme") or ve.CFG.get("brand", {}).get("theme", "midnight")
     set_theme(theme)
-    THEME["typography"] = fx.get("typography") or ve.CFG.get("brand", {}).get("typography", "default")
+    # a theme with its own look (paper) wins over the config defaults; fx.json / CLI still override it
+    THEME["typography"] = fx.get("typography") or THEME.get("typography") or ve.CFG.get("brand", {}).get("typography", "default")
     EMPHASIS.clear()
     EMPHASIS.update(w.lower() for w in fx.get("emphasis", []))
     CAPTION.clear()
-    CAPTION.update({"style": getattr(args, "caption_style", None) or fx.get("captionStyle") or ve.CFG.get("captions", {}).get("highlight_style"),
+    CAPTION.update({"style": getattr(args, "caption_style", None) or fx.get("captionStyle") or THEME.get("caption")
+                    or ve.CFG.get("captions", {}).get("highlight_style"),
                     "color": getattr(args, "caption_color", None) or fx.get("captionColor") or ve.CFG.get("captions", {}).get("highlight_color")})
     print(f"platform: {PLATFORM} | theme: {theme}")
     hf = wd / "hf"
@@ -1119,7 +1279,8 @@ def cmd_hyper(args):
     if (hf / "assets" / "base.mp4").stat().st_size != base.stat().st_size:
         (hf / "assets" / "base.mp4").unlink()
         link_or_copy(base, hf / "assets" / "base.mp4")
-    for f in ("NotoNastaliqUrdu.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf", "Inter.ttf", "PlayfairDisplay-Italic.ttf", "NotoNaskhArabic.ttf"):
+    for f in ("NotoNastaliqUrdu.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf", "Inter.ttf", "PlayfairDisplay-Italic.ttf",
+              "NotoNaskhArabic.ttf", "PermanentMarker-Regular.woff2", "Caveat-Bold.woff2"):
         link_or_copy(ve.FONTS / f, hf / "assets" / "fonts" / f)
     for f in (ve.ASSETS / "sfx").glob("*.mp3"):
         link_or_copy(f, hf / "assets" / "sfx" / f.name)
@@ -1181,6 +1342,8 @@ def cmd_hyper(args):
         sfx += [(0.0, SFX("whoosh-cinematic"), 0.45), (0.12, SFX("impact-bass-1"), 0.3)]
     for L in layouts:
         sfx.append((L["start"], SFX("riser") if L["type"] == "bg_swap" else SFX("whoosh-short"), 0.35))
+        if is_paper():  # the sheet lands / the card clicks into place
+            sfx.append((L["start"] + 0.45, SFX("click-soft"), 0.5))
         for t in (L["panel"].get("times") or []):
             sfx.append((t, SFX("click-soft"), 0.55))
         if L["panel"].get("kind") in ("stat", "logo", "icon"):
@@ -1336,7 +1499,7 @@ def cmd_gallery(args):
         layouts.append({"start": 0.5 + i * seg, "end": 0.5 + i * seg + seg - 0.6, "type": "broll", "panel": pn})
     ve.save_json(wd / "fx.json", {"layouts": layouts})
     (wd / "edl.json").unlink(missing_ok=True)
-    a = _default_args(str(src), no_captions=True, snap_only=not args.render, draft=args.render,
+    a = _default_args(str(src), no_captions=True, snap_only=not args.render, draft=args.render, theme=args.theme,
                       snap=",".join(f"{0.5 + i * seg + 3.2:.1f}" for i in range(len(GALLERY))))
     if args.render:
         a.snap = None
@@ -1346,9 +1509,10 @@ def cmd_gallery(args):
 def cmd_clean(args):
     name = args.video.strip("/\\")
     if (ve.RAW / name).is_dir():          # project: never merge just to delete
-        video = ve.WORK / name / "source.mp4"
+        video, original = ve.WORK / name / "source.mp4", ve.RAW / name
     else:
         video = ve.resolve_video(args.video)
+        original = video
     wd = ve.WORK / ve.vname(video)
     size = sum(f.stat().st_size for f in wd.rglob("*") if f.is_file()) / 1e6 if wd.exists() else 0
     if wd.exists():
@@ -1363,7 +1527,7 @@ def cmd_clean(args):
             elif f.exists():
                 f.unlink()
             print(f"removed {f}")
-    print(f"kept: original {video}" + ("" if args.all else f" and finished files in {ve.OUT}"))
+    print(f"kept: original {original}" + ("" if args.all else f" and finished files in {ve.OUT}"))
 
 
 def add_parsers(sub):
@@ -1385,7 +1549,7 @@ def add_parsers(sub):
     p.add_argument("--platform", choices=["reels", "youtube"], help="reels = keep text clear of TikTok/Reels/Shorts UI")
     p.add_argument("--preview", action="store_true", help="build, then open the browser preview instead of rendering")
     p.add_argument("--theme", choices=list(THEMES), help="visual theme (default from fx.json / config brand.theme)")
-    p.add_argument("--caption-style", choices=["editorial", "pill", "karaoke", "box", "neon", "pop", "color"])
+    p.add_argument("--caption-style", choices=["editorial", "pill", "karaoke", "box", "neon", "pop", "color", "paper"])
     p.add_argument("--caption-color", help="highlight colour of the spoken word, e.g. #FFE14D")
     p.set_defaults(fn=cmd_hyper)
 
@@ -1397,6 +1561,7 @@ def add_parsers(sub):
 
     p = sub.add_parser("gallery", help="snapshot (or --render) a showcase of every motion-graphics template")
     p.add_argument("--render", action="store_true")
+    p.add_argument("--theme", choices=list(THEMES), help="theme to show the templates in")
     p.set_defaults(fn=cmd_gallery)
 
     p = sub.add_parser("clean", help="delete work/<video>/ (keeps raw original and output)")

@@ -1281,7 +1281,7 @@ def cmd_doctor(args):
               "| CUDA devices:", ctranslate2.get_cuda_device_count())
     except Exception as e:  # noqa: BLE001
         print("faster-whisper: NOT OK", e)
-    fonts = [p.name for p in FONTS.glob("*.[ot]tf")]
+    fonts = sorted(p.name for p in FONTS.iterdir() if p.suffix in (".ttf", ".otf", ".woff2"))
     print("fonts  :", fonts or "none in assets/fonts")
 
 
