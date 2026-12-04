@@ -1,0 +1,315 @@
+"""Style picker: a local browser page where the user sees every edit style before an edit and picks one.
+
+    ve.py pick-style <project>            start the page (127.0.0.1:3003) and open the browser
+    ve.py pick-style <project> --wait     same, then wait until the user clicks "Use this style" (prints the choice)
+    ve.py pick-style <project> --result   print the saved choice (work/<project>/style_choice.json)
+    ve.py pick-style --stop               stop the page server
+
+Two groups of styles:
+- the 10 built-in motion-edit kits (tools/hyper.py THEMES), shown with assets/style-previews/<style>.jpg
+  (made once with `styles` and committed; they are not rebuilt for each new video);
+- the Lemo-Opuscar film looks (vendor/lemo-opuscar/styles/*): poster + demo film, streamed from the library's
+  GitHub release only when the user presses play (nothing of the user's is uploaded).
+The page writes the choice to work/<project>/style_choice.json; the agent reads it and continues the edit.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / "work"
+LEMO = ROOT / "vendor" / "lemo-opuscar" / "styles"
+OURS_IMG = ROOT / "assets" / "style-previews"   # shipped once with the repo (not rebuilt per video)
+PIDFILE = WORK / "_picker.pid"
+PORT = 3003
+FILMS = "https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/"
+NEEDS_IMAGE_GEN = {"manga-panels", "text-flash-cuts", "comic-history"}  # marked ✦ upstream
+
+OUR_INFO = {  # name, tagline, good for (kept in step with hyper.STYLE_INFO / AGENTS.md)
+    "paper": ("Paper", "Notebook paper, torn edges, tape, sticky notes, marker handwriting", "explainers, tips, storytelling"),
+    "comic": ("Comic", "Halftone dots, action bursts, speech bubbles, comic lettering", "stories, fun tips, reactions"),
+    "brutal": ("Bold Pop", "Bright flat colours, thick outlines, hard shadows, caps captions", "energetic tips, lists, hooks"),
+    "neon": ("Neon", "Glowing pink/cyan tubes on a dark brick wall, flicker cuts", "night vibe, motivation, hype"),
+    "retro": ("Retro 70s", "Cream paper, rainbow arcs, chunky groovy titles, film grain", "lifestyle, nostalgia, warm talks"),
+    "blueprint": ("Blueprint", "White grid on blue, mono labels, plotted-in drawings", "how things work, systems, plans"),
+    "terminal": ("Terminal", "Green monospace on black, scanlines, glitch cuts", "coding, tech, developer careers"),
+    "chalk": ("Chalkboard", "Classroom slate, chalk handwriting, eraser wipes", "teaching, concepts, lessons"),
+    "pixel": ("Pixel", "8-bit game UI, RPG dialogue boxes, LEVEL UP bursts", "gaming, coding, fun challenges"),
+    "hero": ("Superhero", "Red & gold metal, 3D titles, sparks, smash-ins with camera shake", "motivation, big wins, success"),
+}
+
+
+def our_styles() -> list[dict]:
+    out = []
+    for slug, (name, line, uses) in OUR_INFO.items():
+        img = OURS_IMG / f"{slug}.jpg"
+        vid = OURS_IMG / f"{slug}.mp4"
+        out.append({"slug": slug, "name": name, "line": line, "uses": uses, "group": "ours",
+                    "img": f"/ours/{slug}.jpg" if img.exists() else "", "video": f"/ours/{slug}.mp4" if vid.exists() else ""})
+    return out
+
+
+def lemo_styles() -> list[dict]:
+    out = []
+    if not LEMO.exists():
+        return out
+    for d in sorted(LEMO.iterdir()):
+        j = d / "style.json"
+        if d.name.startswith("_") or not j.exists():
+            continue
+        try:
+            s = json.loads(j.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        look = ""
+        sm = d / "STYLE.md"
+        if sm.exists():
+            for ln in sm.read_text(encoding="utf-8").splitlines():
+                if ln.startswith("> "):
+                    look = ln[2:].strip()
+                    break
+        out.append({"slug": d.name, "name": s.get("en", d.name), "line": look or s.get("line", ""), "story": s.get("line", ""),
+                    "uses": ", ".join(s.get("uses", [])), "category": s.get("category_en", "Other"),
+                    "num": s.get("num", "99"), "group": "lemo", "film": s.get("film", ""),
+                    "img": f"/lemo/{d.name}/poster.jpg" if (d / "poster.jpg").exists() else "",
+                    "video": FILMS + d.name + ".mp4", "start": s.get("frame_sec", 0),
+                    "imagegen": d.name in NEEDS_IMAGE_GEN})
+    out.sort(key=lambda s: (s["num"], s["slug"]))
+    return out
+
+
+def choice_file(project: str) -> Path:
+    return WORK / project / "style_choice.json"
+
+
+PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pick a style - __PROJECT__</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#e9ecf2;--dim:#9aa3b2;--acc:#ffd84d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:16px 28px}
+h1{margin:0 0 4px;font-size:22px}h1 b{color:var(--acc)}.sub{color:var(--dim);margin:0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--acc);color:#111;border-color:var(--acc)}
+input,select{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:8px 12px;border-radius:8px;font:inherit}
+main{padding:22px 28px 80px}h2{font-size:15px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.thumb{aspect-ratio:16/9;background:#0b0c10 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
+.ours .thumb{background-size:contain}
+.meta{padding:12px 14px}.meta b{font-size:16px}.meta p{margin:4px 0 0;color:var(--dim);font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#262b35;color:var(--dim);margin-top:8px}
+.tag.ready{background:#1d3b2a;color:#7ee2a8}.tag.warn{background:#3b2a1d;color:#e2b07e}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
+.modal.on{display:flex}.box{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:1100px;width:100%;max-height:95vh;overflow:auto}
+.box video,.box img{width:100%;display:block;background:#000;max-height:62vh;object-fit:contain}
+.info{padding:16px 20px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.info h3{margin:0;font-size:22px}.info p{margin:6px 0 0;color:var(--dim);max-width:700px}
+.btn{background:var(--acc);color:#111;border:0;padding:12px 22px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.done{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d3b2a;color:#c9f5da;border:1px solid #2f6b47;padding:14px 22px;border-radius:12px;display:none;z-index:10;font-weight:600}
+.chosen{outline:3px solid var(--acc)}
+</style></head><body>
+<header><h1>Pick a style for <b>__PROJECT__</b></h1>
+<p class="sub">Click a style to watch its preview, then press <b>Use this style</b>. Go back to your AI agent afterwards: it continues the edit in that style.</p>
+<div class="bar"><button class="tab on" data-g="ours">Motion edit kits (10)</button><button class="tab" data-g="lemo">Film looks - Lemo-Opuscar (<span id="nl"></span>)</button>
+<input id="q" placeholder="Search: news, paper, neon, 3D, map ..." size="30"><select id="cat"></select></div></header>
+<main id="main"></main>
+<div class="modal" id="m"><div class="box"><div id="media"></div><div class="info"><div><h3 id="mt"></h3><p id="ml"></p><p id="mu"></p></div>
+<div style="display:flex;gap:10px"><button class="btn ghost" onclick="closeM()">Back</button><button class="btn" id="use">Use this style</button></div></div></div></div>
+<div class="done" id="done"></div>
+<script>
+const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null;
+const $=s=>document.querySelector(s);$("#nl").textContent=DATA.lemo.length;
+const cats=[...new Set(DATA.lemo.map(s=>s.category))];
+$("#cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${c}</option>`).join("");
+function card(s){const t=s.group=="ours"?'<span class="tag ready">full motion edit: cuts, captions, panels, VFX</span>':
+ (s.imagegen?'<span class="tag warn">needs an image generator</span>':`<span class="tag">${s.category}</span>`);
+ const th=s.img?`style="background-image:url('${s.img}')"`:"";
+ return `<div class="card ${s.group} ${CHOSEN&&CHOSEN.style==s.slug?'chosen':''}" data-slug="${s.slug}" data-g="${s.group}"><div class="thumb" ${th}>${s.img?"":"preview not built yet"}</div>
+ <div class="meta"><b>${s.name}</b><p>${s.line}</p>${t}</div></div>`}
+function render(){const q=$("#q").value.toLowerCase(),c=$("#cat").value;$("#cat").style.display=group=="lemo"?"":"none";
+ let list=DATA[group].filter(s=>!q||(s.name+" "+s.line+" "+s.uses+" "+(s.category||"")+" "+s.slug).toLowerCase().includes(q));
+ if(group=="lemo"&&c)list=list.filter(s=>s.category==c);let h="";
+ if(group=="lemo"){for(const k of cats){const l=list.filter(s=>s.category==k);if(l.length)h+=`<h2>${k}</h2><div class="grid">${l.map(card).join("")}</div>`}}
+ else h=`<h2>Ready-made edit kits - fastest, every effect built in</h2><div class="grid">${list.map(card).join("")}</div>`;
+ $("#main").innerHTML=h||"<p>No style matches.</p>";
+ document.querySelectorAll(".card").forEach(e=>e.onclick=()=>openM(DATA[e.dataset.g].find(s=>s.slug==e.dataset.slug)))}
+function openM(s){cur=s;$("#mt").textContent=s.name;$("#ml").textContent=s.line;
+ $("#mu").innerHTML=(s.uses?"Good for: "+s.uses:"")+(s.group=="lemo"?`<br>Demo film${s.film?" <i>"+s.film+"</i>":""}${s.story?": "+s.story:""} - it streams from the Lemo-Opuscar library (it can take a few seconds to start).`+
+  "<br>With a film look your talk is edited and the story is shown in that look next to you (split screen / full-screen scenes); this takes longer to build.":"");
+ $("#media").innerHTML=s.video?`<video src="${s.video}${s.start?"#t="+s.start:""}" ${s.img?`poster="${s.img}"`:""} controls autoplay muted playsinline></video>`:
+  (s.img?`<img src="${s.img}">`:'<p style="padding:30px">No preview yet: ask your agent to run <code>styles</code>.</p>');$("#m").classList.add("on")}
+function closeM(){$("#m").classList.remove("on");$("#media").innerHTML=""}
+$("#m").onclick=e=>{if(e.target.id=="m")closeM()};document.onkeydown=e=>{if(e.key=="Escape")closeM()};
+$("#use").onclick=async()=>{const r=await fetch("/choose",{method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({style:cur.slug,name:cur.name,source:cur.group=="ours"?"kit":"lemo-opuscar"})});
+ if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${cur.name}. Go back to your AI agent - it continues the edit now.`;d.style.display="block";
+ document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");group=b.dataset.g;render()});
+$("#q").oninput=render;$("#cat").onchange=render;render();
+</script></body></html>"""
+
+
+def make_handler(project: str):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, code, body: bytes, ctype="text/html; charset=utf-8"):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = unquote(urlparse(self.path).path)
+            if path in ("/", "/index.html"):
+                cf = choice_file(project)
+                chosen = cf.read_text(encoding="utf-8") if cf.exists() else "null"
+                data = json.dumps({"ours": our_styles(), "lemo": lemo_styles()})
+                html = PAGE.replace("__DATA__", data).replace("__CHOSEN__", chosen).replace("__PROJECT__", project)
+                return self._send(200, html.encode("utf-8"))
+            base, rel = None, None
+            if path.startswith("/ours/"):
+                base, rel = OURS_IMG, path[6:]
+            elif path.startswith("/lemo/"):
+                base, rel = LEMO, path[6:]
+            if base is not None:
+                f = (base / rel).resolve()
+                if base.resolve() in f.parents and f.is_file() and f.suffix.lower() in (".jpg", ".png", ".mp4"):
+                    ctype = {".jpg": "image/jpeg", ".png": "image/png", ".mp4": "video/mp4"}[f.suffix.lower()]
+                    return self._send(200, f.read_bytes(), ctype)
+            self._send(404, b"not found", "text/plain")
+
+        def do_POST(self):
+            if urlparse(self.path).path != "/choose":
+                return self._send(404, b"not found", "text/plain")
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                d = json.loads(self.rfile.read(min(n, 10000)) or b"{}")
+                ok = {s["slug"] for s in our_styles() + lemo_styles()}
+                if d.get("style") not in ok:
+                    raise ValueError("unknown style")
+                rec = {"style": d["style"], "name": str(d.get("name", ""))[:80],
+                       "source": "kit" if d["style"] in OUR_INFO else "lemo-opuscar",
+                       "chosen_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+                cf = choice_file(project)
+                cf.parent.mkdir(parents=True, exist_ok=True)
+                cf.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+                self._send(200, b'{"ok":true}', "application/json")
+            except Exception as e:  # noqa: BLE001
+                self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")
+    return H
+
+
+def serve(project: str, port: int = PORT):
+    ThreadingHTTPServer(("127.0.0.1", port), make_handler(project)).serve_forever()
+
+
+def _running() -> int | None:
+    if not PIDFILE.exists():
+        return None
+    try:
+        pid = int(PIDFILE.read_text().split()[0])
+    except Exception:
+        return None
+    try:
+        if os.name == "nt":
+            r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)
+            return pid if str(pid) in r.stdout else None
+        os.kill(pid, 0)
+        return pid
+    except Exception:
+        return None
+
+
+def stop():
+    pid = _running()
+    if pid:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+        else:
+            os.kill(pid, 15)
+        print("style picker stopped")
+    else:
+        print("style picker was not running")
+    PIDFILE.unlink(missing_ok=True)
+
+
+def start(project: str, port: int = PORT, open_browser: bool = True) -> str:
+    stop_quiet = _running()
+    if stop_quiet:  # restart for this project
+        stop()
+    WORK.mkdir(parents=True, exist_ok=True)
+    flags = 0
+    if os.name == "nt":
+        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+    p = subprocess.Popen([sys.executable, str(Path(__file__)), "serve", project, str(port)], cwd=str(ROOT),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                         creationflags=flags, start_new_session=(os.name != "nt"))
+    PIDFILE.write_text(f"{p.pid} {project} {port}")
+    url = f"http://127.0.0.1:{port}/"
+    time.sleep(0.8)
+    if open_browser:
+        webbrowser.open(url)
+    return url
+
+
+def wait(project: str, since: float, timeout: float) -> dict | None:
+    cf = choice_file(project)
+    end = time.time() + timeout
+    while time.time() < end:
+        if cf.exists() and cf.stat().st_mtime >= since:
+            return json.loads(cf.read_text(encoding="utf-8"))
+        time.sleep(1)
+    return None
+
+
+def cmd_pick_style(args):
+    if args.stop:
+        return stop()
+    if not args.project:
+        sys.exit("give the project name, e.g. pick-style my-video")
+    project = args.project.strip("/\\")
+    if args.result:
+        cf = choice_file(project)
+        print(cf.read_text(encoding="utf-8") if cf.exists() else "no style chosen yet")
+        return
+    since = time.time()
+    url = start(project, args.port, not args.no_open)
+    print(f"style picker: {url}  (open it in your browser; Ctrl+click the link)")
+    n = len(lemo_styles())
+    print(f"10 motion edit kits + {n} Lemo-Opuscar film looks" + ("" if n else " (library missing: git submodule update --init)"))
+    if args.wait:
+        print(f"waiting for the user to press 'Use this style' (up to {int(args.timeout)} s) ...", flush=True)
+        rec = wait(project, since, args.timeout)
+        print(json.dumps(rec, indent=2) if rec else "no choice yet - ask the user which style they want")
+
+
+def add_parsers(sub):
+    p = sub.add_parser("pick-style", help="open the style picker page in the browser (user picks the edit style)")
+    p.add_argument("project", nargs="?")
+    p.add_argument("--wait", action="store_true", help="wait until the user picks a style, then print it")
+    p.add_argument("--timeout", type=float, default=900, help="seconds to wait with --wait (default 900)")
+    p.add_argument("--result", action="store_true", help="print the saved choice")
+    p.add_argument("--stop", action="store_true", help="stop the picker server")
+    p.add_argument("--no-open", action="store_true", help="do not open the browser")
+    p.add_argument("--port", type=int, default=PORT)
+    p.set_defaults(fn=cmd_pick_style)
+
+
+if __name__ == "__main__" and len(sys.argv) >= 3 and sys.argv[1] == "serve":
+    serve(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else PORT)

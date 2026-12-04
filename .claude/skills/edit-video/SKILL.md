@@ -6,7 +6,7 @@ description: Edit the user's videos from raw/<project>/ - merge shots, fix the t
 # Edit video
 
 Follow the **Workflow** section of `AGENTS.md` in the repository root, step by step (0 Project, 1 Inspect,
-2 Transcribe + fix, 3 Cut, 4 Ask the style (show the style board), 5 Design fx.json, 6 Build + look +
+2 Transcribe + fix, 3 Cut, 4 Ask the style (`pick-style <name> --wait`: browser picker, user clicks a style), 5 Design fx.json, 6 Build + look +
 browser preview, wait for the user's OK, 7 Render + verify). Read `LOCAL.md` first if it
 exists (the user's personal preferences).
 

@@ -38,7 +38,8 @@ runs a health check. It is safe to run again. Details and troubleshooting: [SETU
 ## Edit your first video
 1. Tell your agent: **"new project my-first-video"**.
 2. Put your clips in `raw\my-first-video\` (several shots are merged in order).
-3. Tell your agent: **"edit my-first-video"**. It shows you the style board and asks which style you want
+3. Tell your agent: **"edit my-first-video"**. It opens the style picker in your browser, where you watch
+   the previews and click the style you want
    (or say it up front: *"in the paper style"*, *"terminal style"*).
 4. Look at the snapshots it shows you, ask for changes, watch the browser preview, then let it render.
 5. When you are happy: *"clean my-first-video"* removes the large working files.
@@ -113,6 +114,7 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |
 | `hyper <name>` | Final render to `output/<name>/` |
+| `pick-style <name>` | Browser style picker at `127.0.0.1:3003`: 10 edit kits + 99 Lemo-Opuscar film looks |
 | `styles [<name>]` | Style board: the same demo in every style, to pick one |
 | `gallery [--theme X]` | Snapshot every graphic template |
 | `clean <name> [--all]` | Delete the working files of a project |

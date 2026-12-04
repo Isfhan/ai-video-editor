@@ -64,8 +64,17 @@ good take) and off-topic parts with `cut <name> --remove A-B` (original seconds)
 Tell the user briefly what you cut.
 
 ### 4. Choose the edit style (ask the user, every video)
-Unless the user already named a style, **ask which edit style they want before designing the edit**, and show
-them the style board so they can see each look first:
+Unless the user already named a style, **ask which edit style they want before designing the edit**, in the
+browser style picker:
+- `pick-style <name> --wait` starts a local page (127.0.0.1:3003) and opens it in the browser. It shows the 10
+  motion-edit kits (preview images in `assets/style-previews/`, shipped with the repo, never rebuilt per video)
+  and the 99 Lemo-Opuscar film looks (poster + demo film streamed from their GitHub release when played). The
+  user clicks **Use this style**; the choice is saved to `work/<name>/style_choice.json` and printed, and the
+  command returns. Give the user the link and tell them to pick there (run it in the background if your agent
+  can; otherwise run it without `--wait` and read the choice later with `pick-style <name> --result`). The user
+  may also just tell you a style name in chat. Stop the page with `pick-style --stop`.
+- `"source": "kit"` -> set fx.json `"theme"` to that style. `"source": "lemo-opuscar"` -> a film-look edit: see
+  "Film-look edits" in the Style library section below.
 - `styles <name>` renders the same 16 s demo (hook, split + flow, picture-in-picture + list, stat) in every style
   using a clip of their own video (`--at <second>` picks the clip, `--only paper,brutal` limits the styles), and
   writes `output/_styles/style-board.jpg` (plus one JPG per style). Look at it yourself, then point the user to it.
@@ -187,6 +196,14 @@ How to use it while editing:
    by frame) can make a short film clip, which then goes into a `broll` layout. Follow their `AGENTS.md`,
    `DIRECTOR.md`, `TECHNIQUE.md` in a copy under `work/<name>/lemo/`; it needs `npm install` and their Python core
    packages, and takes 30-60 minutes, so ask the user first.
+**Film-look edits** (the user picked a Lemo-Opuscar style in the picker): the speaker stays real; the story they
+tell is shown in that look. Read its `STYLE.md`, pick the 3-6 moments of the transcript that carry the story
+(the claim, the cause, the consequence, the numbers), and make one short scene clip per moment (method 3, in
+`work/<name>/lemo/`, sized for the layout: 1080x960 for `split_reverse`, 1080x1920 for `broll`). Place them as
+`split_reverse` / `broll` / `pip` layouts timed to the words. For captions, cuts and transitions use the closest
+kit (e.g. newsreel/caption-news -> `brutal`, neon-tubes -> `neon`, blueprint -> `blueprint`, chalkboard ->
+`chalk`, pixel-rpg -> `pixel`, papercut/marker-paper -> `paper`, pop-art/halftone -> `comic`) or build a matching
+kit (method 1). Tell the user up front that each scene takes several minutes to build.
 Rules: never change files inside `vendor/lemo-opuscar/` (copy what you need into `work/<name>/`). Their docs are
 CC BY-NC 4.0 with extra permission to adapt them for your own films; their code is MIT (credit it in
 `THIRD_PARTY_NOTICES.md` if you copy any into `tools/`). Never use their Clawd mascot or third-party logos. Styles
@@ -198,6 +215,7 @@ is the user's call.
 - `tools/hyper.py` - HyperFrames engine (layouts, zones, overlap validator, themes, captions, panels, preview,
   gallery, background swap, logos, clean)
 - `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
+- `tools/stylepicker.py` - browser style picker (`pick-style`); `assets/style-previews/` - its kit preview images
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
 - `assets/` - fonts (OFL), icons (simple-icons, CC0), sfx (Pixabay), shaders (MIT), user folders: logo/, music/,

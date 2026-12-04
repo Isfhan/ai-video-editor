@@ -1383,6 +1383,8 @@ def main():
     stock.add_parsers(sub)
     import hyper  # noqa: E402  (HyperFrames engine + clean)
     hyper.add_parsers(sub)
+    import stylepicker  # noqa: E402  (browser style picker)
+    stylepicker.add_parsers(sub)
 
     args = ap.parse_args()
     args.fn(args)
