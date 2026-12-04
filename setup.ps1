@@ -78,6 +78,20 @@ if (-not $SkipSkills) {
     catch { Warn "skills could not be installed now - you can run later: npx hyperframes skills update" }
 }
 
+# 7b. Lemo-Opuscar style library (git submodule, ~210 MB) ------------------------------------------
+Step "Lemo-Opuscar film style library (vendor\lemo-opuscar)"
+if (Test-Path "vendor\lemo-opuscar\styles") { Ok "style library present" }
+elseif (-not (Have "git")) { Warn "git is not installed - install it (winget install Git.Git), then run this script again" }
+elseif (Test-Path ".git") {
+    git submodule update --init --recursive | Out-Host
+    if (Test-Path "vendor\lemo-opuscar\styles") { Ok "style library downloaded" } else { Warn "could not fetch it - run later: git submodule update --init" }
+} else {
+    # project downloaded as a ZIP (no .git): clone the pinned version directly
+    git clone https://github.com/lemomo-ai/lemo-opuscar vendor\lemo-opuscar | Out-Host
+    git -C vendor\lemo-opuscar checkout -q 439b98af08b04400f8fd8a8dd19cd773c0c96532
+    if (Test-Path "vendor\lemo-opuscar\styles") { Ok "style library downloaded" } else { Warn "could not fetch the style library" }
+}
+
 # 8. Folders + secrets file -------------------------------------------------------------------------
 Step "Project folders and .env"
 foreach ($d in "raw", "output", "work", "assets\music", "assets\intro", "assets\outro", "assets\logo", "assets\broll") {

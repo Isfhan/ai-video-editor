@@ -27,11 +27,12 @@ Urdu, Hindi and English, and any language Whisper supports.
 
 **Or by hand (Windows):**
 ```powershell
-git clone https://github.com/Isfhan/ai-video-editor.git
+git clone --recursive https://github.com/Isfhan/ai-video-editor.git
 cd ai-video-editor
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
-The script installs FFmpeg, Python 3.12, Node.js, the Python packages, HyperFrames and the Whisper model, then
+The script installs FFmpeg, Python 3.12, Node.js, the Python packages, HyperFrames, the Lemo-Opuscar style library and the
+Whisper model, then
 runs a health check. It is safe to run again. Details and troubleshooting: [SETUP.md](SETUP.md).
 
 ## Edit your first video
@@ -54,6 +55,7 @@ runs a health check. It is safe to run again. Details and troubleshooting: [SETU
 | `tools/stock.py` | Optional stock footage from Pixabay / Pexels. |
 | `tools/hf_template/` | HyperFrames project template (pins the engine version). |
 | `config.json` | Shared defaults (theme, captions, audio loudness, encoding). |
+| `vendor/lemo-opuscar/` | [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) film-style library (git submodule, ~100 style recipes the agent can borrow from). |
 | `assets/` | Bundled fonts, icons, sound effects, shaders. Your own logo/music/intro/outro go in the empty folders. |
 | `.claude/skills/edit-video/` | Claude Code skill that starts the editing workflow. |
 | `raw/` `work/` `output/` | Your clips, temporary working files, finished videos. **Never committed.** |
@@ -121,4 +123,5 @@ GPU with driver 610+ (it also works on CPU, just slower).
 
 ## License
 Apache-2.0, see [LICENSE](LICENSE). Bundled fonts, icons, sounds and shader library keep their own licenses:
-see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Lemo-Opuscar submodule keeps its own
+license (code MIT, style docs CC BY-NC 4.0 with extra rights for your own films; see its `LICENSE`). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -22,8 +22,10 @@ Nothing is uploaded anywhere. Everything runs on your own computer, and everythi
 
 1. **Get the files.**
    ```
-   git clone https://github.com/Isfhan/ai-video-editor.git
+   git clone --recursive https://github.com/Isfhan/ai-video-editor.git
    ```
+   (`--recursive` also downloads the Lemo-Opuscar style library into `vendor\lemo-opuscar`; if you forget it,
+   the setup script fetches it.)
    Then open the `ai-video-editor` folder (or copy the folder from another PC).
 2. **Run the setup.** In the folder, click the address bar, type `powershell`, press Enter, then paste:
    ```
@@ -39,6 +41,7 @@ Nothing is uploaded anywhere. Everything runs on your own computer, and everythi
 5. **Open your AI coding agent in the folder** and say: *"new project my-first-video"*. Then put your video clips in `raw\my-first-video\` and ask the agent to edit them.
 
 ### What you need on the computer
+- Git (to download the project and the style library).
 - Windows 10 or 11 with internet (for the first setup only).
 - About 8 GB of free disk space: around 3 GB for the speech model, plus room for your videos.
 - **Best:** an NVIDIA graphics card with driver **610 or newer**, for fast transcription and rendering. Without one it still works, just slower (it uses the CPU).
@@ -66,6 +69,7 @@ You are setting up AI Video Editor in the current folder on Windows. Follow thes
    - `CUDA devices: 1` on an NVIDIA PC (0 is fine on a CPU-only PC)
    - all 15 fonts are listed (Poppins x2, Inter, Playfair, Noto Nastaliq, Noto Naskh, Permanent Marker, Caveat, JetBrains Mono x2, Bangers, Shrikhand, Tilt Neon, Pixelify Sans, Anton)
    - `nvenc : yes` needs NVIDIA driver 610 or newer; otherwise CPU encoding is used automatically
+   - the style library is present: `vendor\lemo-opuscar\styles\README.md` exists (if not: `git submodule update --init`)
 4. **Smoke test** (optional, about 2 minutes): `.venv\Scripts\python.exe tools\ve.py gallery` builds the template gallery and must print `lint: 0 error(s)`. If you can view images, look at the contact-sheet JPG it prints.
 5. **Secrets:** the user puts `PIXABAY_API_KEY=...` in `.env`. Never print or commit it (it is git-ignored).
 6. **Personal settings (optional):** offer to create `config.local.json` (from `config.local.example.json`) and `LOCAL.md` with the user's language, name spellings and preferences. Both are git-ignored.

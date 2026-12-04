@@ -23,6 +23,12 @@ The project's own code is licensed under Apache-2.0 (see `LICENSE`). The followi
 | Sound effects (pop, whoosh, riser, impact, sparkle, click) | `assets/sfx/` | Pixabay Content License (`assets/sfx/CREDITS.md`), sourced via the HyperFrames media skill. Free for commercial use; do not redistribute them as a standalone sound pack. |
 | "shaders" library (mesh-gradient backgrounds) | `assets/shaders/shaders.iife.js` | MIT (`assets/shaders/shaders.THIRD-PARTY-LICENSES.txt`) |
 
+## Git submodule (fetched by `git clone --recursive` or `setup.ps1`, not copied into this repo)
+
+| Component | Path | License |
+|---|---|---|
+| Lemo-Opuscar film style library (lemomo-ai), pinned commit `439b98a` | `vendor/lemo-opuscar/` | Code MIT; Markdown docs and style recipes CC BY-NC 4.0 plus the authors' extra permission to use and adapt them for your own films (including commercial), but not to republish the recipes themselves; demo films and pictures CC BY 4.0. The Clawd mascot and third-party marks in it are not licensed. See `vendor/lemo-opuscar/LICENSE` and `LICENSES/`. |
+
 ## Downloaded or used at runtime (not included here)
 
 | Component | How it is obtained | License |

@@ -88,6 +88,10 @@ Every style is a kit that brings their own captions and typography, so leave
 `captionStyle` unset with them. Their panels: `"theme": "light"` on a panel switches to the kit's alternate
 background (grid paper, mint, blue halftone, amber terminal, black slate, ...) for rhythm.
 
+**More looks: the Lemo-Opuscar library** (`vendor/lemo-opuscar/`, see "Style library" below) has 99 film-style
+recipes. If the user wants a look that is not one of the 10 (risograph, ukiyo-e, newsreel, watercolor, ...), find
+it in `vendor/lemo-opuscar/styles/README.md` and show them its `styles/<slug>/poster.jpg`.
+
 ### 5. Design the edit: write `work/<name>/fx.json`
 Times are ORIGINAL video seconds; use exact word times from `transcript.json`. The full schema is in the
 docstrings at the top of `tools/hyper.py` and `tools/mg.py`.
@@ -165,6 +169,30 @@ Report the path, duration before -> after, and the effects used.
 `render <name> --style engaging` (fast ffmpeg-only edit), `clips <name> --spec highlights.json` (shorts),
 `broll "<words>"`, `doctor` (health check), `merge`, `silences`.
 
+## Style library: Lemo-Opuscar (`vendor/lemo-opuscar/`)
+A git submodule (pinned) of [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar): 99 film styles,
+each with `styles/<slug>/STYLE.md` (look, palette, type, motion, camera grammar, sound, pitfalls), `poster.jpg`,
+`style.json` and a demo film made in code (`DEMO.md`, `demo/`). Index: `styles/README.md`. If the folder is
+empty, run `git submodule update --init`.
+How to use it while editing:
+1. **A new look for a video.** Read the chosen `STYLE.md` and translate its rules into a kit the same way the
+   10 styles are built in `tools/hyper.py` (THEMES entry + CSS + caption look), `tools/vfx.py` (RECIPES) and
+   `tools/grammar.py` (cuts, transition, caption motion): its palette, type, how things arrive, its camera
+   grammar. Write your own code and words; do not paste the recipe text. Build it, show snapshots and the
+   preview as usual. Ask the user before keeping it as a permanent 11th+ style in the repo.
+2. **Improve our styles.** Close relatives: `blueprint`, `chalkboard`, `whiteboard`, `marker-paper`,
+   `sketchnote`, `pixel-rpg`, `neon-tubes`, `pop-art`, `halftone-dossier`, `ascii-crt`, `papercut-red`,
+   `caption-news`, `swiss-motion`. Read their motion and camera sections for ideas.
+3. **Animated inserts** (intro, a 5-15 s explainer scene): their toolkit (`core/`, canvas/WebGL rendered frame
+   by frame) can make a short film clip, which then goes into a `broll` layout. Follow their `AGENTS.md`,
+   `DIRECTOR.md`, `TECHNIQUE.md` in a copy under `work/<name>/lemo/`; it needs `npm install` and their Python core
+   packages, and takes 30-60 minutes, so ask the user first.
+Rules: never change files inside `vendor/lemo-opuscar/` (copy what you need into `work/<name>/`). Their docs are
+CC BY-NC 4.0 with extra permission to adapt them for your own films; their code is MIT (credit it in
+`THIRD_PARTY_NOTICES.md` if you copy any into `tools/`). Never use their Clawd mascot or third-party logos. Styles
+marked ✦ need an image generator: skip them. Updating the pin (`git submodule update --remote vendor/lemo-opuscar`)
+is the user's call.
+
 ## Repository layout
 - `tools/ve.py` - toolkit (probe, frames, transcribe, fix, plan, cut, render, clips, projects, doctor)
 - `tools/hyper.py` - HyperFrames engine (layouts, zones, overlap validator, themes, captions, panels, preview,
@@ -174,3 +202,4 @@ Report the path, duration before -> after, and the effects used.
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
 - `assets/` - fonts (OFL), icons (simple-icons, CC0), sfx (Pixabay), shaders (MIT), user folders: logo/, music/,
   intro/, outro/
+- `vendor/lemo-opuscar/` - Lemo-Opuscar film-style library (git submodule; see "Style library")

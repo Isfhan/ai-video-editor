@@ -1283,6 +1283,9 @@ def cmd_doctor(args):
         print("faster-whisper: NOT OK", e)
     fonts = sorted(p.name for p in FONTS.iterdir() if p.suffix in (".ttf", ".otf", ".woff2"))
     print("fonts  :", fonts or "none in assets/fonts")
+    lemo = ROOT / "vendor" / "lemo-opuscar" / "styles"
+    n = len([d for d in lemo.iterdir() if (d / "STYLE.md").exists() and not d.name.startswith("_")]) if lemo.exists() else 0
+    print("styles :", f"Lemo-Opuscar library, {n} styles" if n else "Lemo-Opuscar library missing (git submodule update --init)")
 
 
 # ------------------------------------------------------------------- main
