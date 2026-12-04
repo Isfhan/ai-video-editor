@@ -34,7 +34,9 @@ panel kinds  : {"kind":"broll","src":"stock:<words>"|file,"label":..}
                {"kind":"compare","left":{"title":..,"items":[..]},"right":{...}}
                {"kind":"quote","text":..,"by":..}
 Any panel may set "theme": "light" (white) - default black (config brand.panel_theme).
-fx "theme": "paper" = paper explainer look (in paper, panels are notebook paper; "light" panels are grid paper).
+fx "theme": a style - paper, comic, brutal, neon, retro, blueprint, terminal, chalk, pixel, hero (see STYLE_INFO).
+Style kits (paper, brutal, terminal, chalk) bring their own captions; "light" on a panel = the kit's alternate background.
+`ve.py styles <project>` renders a style board (same demo in every style) to pick one before editing.
 Legacy keys "splits" (-> split) and "brolls" (-> broll) still work.
 Zone rules (no overlaps): each layout reserves fixed boxes for captions / callouts / lower-thirds / panel
 content; overlays that do not fit a layout are moved or dropped (reported), then a geometric validator
@@ -56,6 +58,8 @@ from pathlib import Path
 import ve
 import stock
 import mg
+import vfx
+import grammar
 
 HF_VERSION = "0.9.69"
 W, H = 1080, 1920
@@ -63,33 +67,74 @@ ACCENT = ve.CFG.get("brand", {}).get("accent", "#FFD400")
 
 # Visual themes. backdrop "mesh" = animated WebGPU mesh-gradient shader (HyperFrames registry, MIT) behind panels.
 THEMES = {
-    "midnight": {"accent": "#8B6CFF", "accent2": "#22D3EE", "on": "#ffffff", "backdrop": "mesh", "cap": "pill",
-                 "stops": ["#04050d", "#14104a", "#3a1f99", "#1d3f9e", "#060a1f"], "scrim": 0.30},
-    "sunset":   {"accent": "#FF7A45", "accent2": "#E0469E", "on": "#ffffff", "backdrop": "mesh", "cap": "pill",
-                 "stops": ["#14031f", "#4a1a8f", "#b4337f", "#d9642b", "#2a0a2e"], "scrim": 0.38},
-    "emerald":  {"accent": "#34D399", "accent2": "#A3E635", "on": "#052e16", "backdrop": "mesh", "cap": "pill",
-                 "stops": ["#020f0b", "#05392b", "#0d6b5c", "#14504a", "#021a14"], "scrim": 0.28},
-    "mono":     {"accent": "#FF3B30", "accent2": "#FF7A59", "on": "#ffffff", "backdrop": "solid", "cap": "pill",
-                 "stops": [], "scrim": 0},
-    "classic":  {"accent": "#FFD400", "accent2": "#FFD400", "on": "#0a0a0a", "backdrop": "solid", "cap": "color",
-                 "stops": [], "scrim": 0},
-    # paper explainer: notebook / grid paper sheets, torn edges, tape, sticky notes, marker handwriting,
-    # cards that click in, speaker as a die-cut sticker in bg_swap. Forces its own captions + typography.
-    "paper":    {"accent": "#E0402F", "accent2": "#2B59C3", "on": "#1d1b17", "backdrop": "paper", "cap": "paper",
-                 "grad": "#FFD84D", "stops": [], "scrim": 0, "caption": "paper", "typography": "paper"},
+    # ---- "style kits": full looks with their own CSS (STYLE_CSS), captions and typography.
+    # panels: "ink" = dark text on light panels | "dark" = light text on dark panels ("light" panels -> .alt variant)
+    # enter: how full-screen panels arrive: "sheet" (crooked paper slide) | "slide" | "wipe" | "flicker"
+    # torn: torn-paper edges on split screens | still: background pattern does not drift | click: click sfx on land
+    # ul: title underline/marker that draws on (background-size height) | pip_r: corner radius of the speaker box
+    # paper explainer: notebook / grid paper sheets, torn edges, tape, sticky notes, marker handwriting
+    "paper":    {"accent": "#E0402F", "accent2": "#2B59C3", "on": "#1d1b17", "backdrop": "kit", "cap": "paper",
+                 "grad": "#FFD84D", "stops": [], "scrim": 0, "caption": "paper", "typography": "paper",
+                 "panels": "ink", "enter": "sheet", "torn": True, "still": True, "click": True, "ul": "26px", "pip_r": 40},
+    # bold pop (neo-brutalism): flat bright colours, thick black outlines, hard offset shadows, punchy caps
+    "brutal":   {"accent": "#FF4D8D", "accent2": "#3D7BFF", "on": "#111111", "backdrop": "kit", "cap": "brutal",
+                 "grad": "#FFD23F", "stops": [], "scrim": 0, "caption": "brutal", "typography": "brutal",
+                 "panels": "ink", "enter": "slide", "still": True, "click": True, "ul": "100%", "pip_r": 28},
+    # terminal: hacker / coding look - phosphor green monospace on black, scanlines, inverted highlights
+    "terminal": {"accent": "#39FF88", "accent2": "#FFB000", "on": "#04110a", "backdrop": "kit", "cap": "terminal",
+                 "grad": "#39FF88", "stops": [], "scrim": 0, "caption": "terminal", "typography": "terminal",
+                 "panels": "dark", "enter": "flicker", "still": True, "ul": "", "pip_r": 8},
+    # chalkboard: classroom slate, chalk handwriting, hatched chalk fills, wooden frame around the speaker
+    "chalk":    {"accent": "#FF8FB1", "accent2": "#7FD1FF", "on": "#1b2a21", "backdrop": "kit", "cap": "chalk",
+                 "grad": "#FFE27A", "stops": [], "scrim": 0, "caption": "chalk", "typography": "chalk",
+                 "panels": "dark", "enter": "wipe", "still": True, "ul": "26px", "pip_r": 14},
+    # comic book: halftone dots, action-line bursts, speech bubbles, narration boxes, Bangers lettering
+    "comic":    {"accent": "#E6392E", "accent2": "#1E6BFF", "on": "#111111", "backdrop": "kit", "cap": "comic",
+                 "grad": "#FFD23F", "stops": [], "scrim": 0, "caption": "comic", "typography": "comic",
+                 "panels": "ink", "enter": "pop", "still": True, "click": True, "ul": "", "pip_r": 6},
+    # blueprint: engineering drawing - blue paper, white grid, mono labels, outlined numbers, plotted in
+    "blueprint": {"accent": "#FFD166", "accent2": "#7FDBFF", "on": "#0d3b78", "backdrop": "kit", "cap": "blueprint",
+                  "grad": "#FFD166", "stops": [], "scrim": 0, "caption": "blueprint", "typography": "blueprint",
+                  "panels": "dark", "enter": "plot", "still": True, "ul": "5px", "pip_r": 0},
+    # neon sign: glowing pink/cyan tubes on a dark brick wall, flickers on
+    "neon":     {"accent": "#FF3EA5", "accent2": "#2DE2E6", "on": "#ffffff", "backdrop": "kit", "cap": "neon-sign",
+                 "grad": "#FF3EA5", "stops": [], "scrim": 0, "caption": "neon-sign", "typography": "neon",
+                 "panels": "dark", "enter": "neon", "still": True, "ul": "", "pip_r": 32},
+    # retro 70s: cream paper, rainbow arcs, chunky Shrikhand titles, stacked offset shadows, groovy bounce
+    "retro":    {"accent": "#E8742A", "accent2": "#2A8C82", "on": "#4A2513", "backdrop": "kit", "cap": "retro",
+                 "grad": "#F2B33D", "stops": [], "scrim": 0, "caption": "retro", "typography": "retro",
+                 "panels": "ink", "enter": "groovy", "still": True, "click": True, "ul": "12px", "pip_r": 60},
+    # pixel: 8-bit video-game UI - RPG dialogue boxes, stepped pixel shadows, segmented HP bars
+    "pixel":    {"accent": "#FFEC27", "accent2": "#FF004D", "on": "#1D2B53", "backdrop": "kit", "cap": "pixel",
+                 "grad": "#FFEC27", "stops": [], "scrim": 0, "caption": "pixel", "typography": "pixel",
+                 "panels": "dark", "enter": "pixel", "still": True, "click": True, "ul": "", "pip_r": 0},
+    # superhero: comic-movie hero look - red & gold metal, shiny 3D titles, energy glow, smash-in with shake + bass hit
+    "hero":     {"accent": "#FFC83D", "accent2": "#E2231A", "on": "#3a0600", "backdrop": "kit", "cap": "hero",
+                 "grad": "#FFC83D", "stops": [], "scrim": 0, "caption": "hero", "typography": "hero",
+                 "panels": "dark", "enter": "smash", "still": True, "impact": True, "ul": "", "pip_r": 12},
 }
-THEME = dict(THEMES["midnight"])
+THEME = dict(THEMES["paper"])
+
+# one-line descriptions, shown by `styles` and when asking the user which style to use
+STYLE_INFO = {
+    "paper": "Paper explainer - notebook paper, torn edges, tape, sticky notes, marker handwriting (default)",
+    "comic": "Comic book - halftone dots, action bursts, speech bubbles, bold comic lettering",
+    "brutal": "Bold Pop - bright flat colours, thick black outlines, hard shadows, punchy captions",
+    "neon": "Neon sign - glowing pink/cyan tubes on a dark brick wall, flickers on",
+    "retro": "Retro 70s - cream paper, rainbow arcs, chunky groovy titles, bouncy",
+    "blueprint": "Blueprint - engineering drawing, white grid on blue, technical labels",
+    "terminal": "Terminal - hacker / coding look, green monospace on black, scanlines",
+    "chalk": "Chalkboard - classroom slate, chalk handwriting, hand-drawn boxes",
+    "pixel": "Pixel - 8-bit video-game UI, RPG dialogue boxes, HP-bar charts",
+    "hero": "Superhero - red & gold metal, shiny 3D titles, energy glow, smash-in with camera shake",
+}
 
 
 def set_theme(name: str):
     global THEME, ACCENT
-    THEME = dict(THEMES.get(name, THEMES["midnight"]), name=name)
+    THEME = dict(THEMES.get(name, THEMES["paper"]), name=name)
     ACCENT = THEME["accent"]
-    mg.STYLE = "paper" if is_paper() else ""
-
-
-def is_paper() -> bool:
-    return THEME.get("name") == "paper"
+    mg.UNDERLINE = THEME.get("ul") or ""
 
 
 INK, STICKY, TAPE = "#1d1b17", "#FFD84D", "rgba(255,236,168,.82)"
@@ -110,8 +155,8 @@ PAPER_CSS = f"""
 .dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important;
          background-image: linear-gradient(90deg, transparent 126px, #e0574a70 126px, #e0574a70 130px, transparent 130px),
                            repeating-linear-gradient(180deg, transparent 0 66px, #6f9fd450 66px 69px) !important; }}
-.grid .gbg {{ background: {PAPER_NOISE}, linear-gradient(170deg, #fdfcf8 0%, #f3f0e6 100%) !important; }}
-.grid .dots {{ background-image: repeating-linear-gradient(0deg, #8fb3dc40 0 2px, transparent 2px 60px),
+.alt .gbg {{ background: {PAPER_NOISE}, linear-gradient(170deg, #fdfcf8 0%, #f3f0e6 100%) !important; }}
+.alt .dots {{ background-image: repeating-linear-gradient(0deg, #8fb3dc40 0 2px, transparent 2px 60px),
                                  repeating-linear-gradient(90deg, #8fb3dc40 0 2px, transparent 2px 60px) !important; }}
 .pin.sheet {{ box-shadow: 0 30px 80px #000a; }}
 .pin.torn {{ background: #fbf8f0; }}
@@ -172,6 +217,471 @@ PAPER_CSS = f"""
 """
 
 
+# ---- Bold Pop (neo-brutalism)
+BK = "#111111"
+POP_BG, POP_PINK, POP_YEL, POP_BLUE = "#FFF1DC", "#FF4D8D", "#FFD23F", "#3D7BFF"
+HARD = f"8px 8px 0 {BK}"
+BRUTAL_CSS = f"""
+#root {{ background: {POP_BG}; }}
+.gbg {{ background: {POP_BG} !important; }}
+.alt .gbg {{ background: #CFEFEA !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important; background-size: 44px 44px !important;
+         background-image: radial-gradient({BK}26 3px, transparent 3.6px) !important; }}
+.ptitle, .mg-title, .slabel, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span, .blabel, .ring-lab {{
+  font-family: Poppins, Nastaliq !important; font-weight: 900 !important; font-style: normal !important; text-transform: uppercase; letter-spacing: 0 !important; }}
+.itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .quote, .doc-h, .tl-s, .ksub, .qby, .lttitle {{
+  font-family: Inter, Nastaliq !important; font-weight: 800 !important; font-style: normal !important; letter-spacing: -0.01em !important; }}
+.ptitle, .mg-title, .kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .cmph {{ color: {BK} !important; text-shadow: none !important; }}
+.ksub, .tl-s, .srch-rs {{ color: #3a3a3a !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 16px;
+  background: linear-gradient({POP_YEL}, {POP_YEL}) no-repeat 0 62% / 100% 100%; background-size: 100% 100%; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+.mg-card, .cmpcol, .doc, .logotile, .icobox, .item, .mail, .code, .phone, .srch-bar {{ background: #fff !important;
+  border: 6px solid {BK} !important; border-radius: 18px !important; box-shadow: {HARD} !important; }}
+.code, .phone {{ background: #1b1b1b !important; }}
+.item {{ padding: 10px 26px 10px 14px; }}
+.fl-ico {{ background: {POP_YEL} !important; border: 5px solid {BK}; border-radius: 14px !important; }}
+.fl-arrow {{ background: {BK} !important; }} .fl-arrow:after {{ border-top-color: {BK} !important; }}
+.tl-line {{ background: {BK}22 !important; }} .tl-fill {{ background: {BK} !important; }}
+.tl-dot {{ background: {POP_PINK} !important; box-shadow: 0 0 0 6px {BK} !important; }}
+.bar-track {{ background: #fff !important; border: 5px solid {BK}; border-radius: 14px !important; box-shadow: 6px 6px 0 {BK}; }}
+.bar-fill {{ background: {POP_PINK}; border-radius: 0 !important; }}
+.dd-b {{ border: 5px solid {BK}; border-radius: 12px !important; }}
+.chk {{ background: #fff !important; border: 5px solid {BK}; border-radius: 14px !important; color: {BK} !important; }}
+.stat {{ color: {POP_PINK} !important; -webkit-text-stroke: 7px {BK}; paint-order: stroke fill; text-shadow: 10px 10px 0 {BK} !important; }}
+.ring-num {{ font-family: Poppins !important; font-weight: 900 !important; }}
+.hlw {{ background: {POP_PINK} !important; color: #fff !important; border: 5px solid {BK}; border-radius: 12px !important; box-shadow: 5px 5px 0 {BK}; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ border: 6px solid {BK} !important; border-radius: 16px !important;
+  color: {BK} !important; box-shadow: {HARD} !important; }}
+.pill, .cardtitle span, .stklabel {{ background: {POP_YEL} !important; }}
+.ltname, .blabel {{ background: #fff !important; }}
+.lttitle {{ background: {POP_PINK} !important; color: #fff !important; border: 5px solid {BK}; border-radius: 12px !important; box-shadow: 5px 5px 0 {BK}; }}
+.ltbar {{ display: none; }}
+.stktile {{ border: 6px solid {BK}; border-radius: 30px !important; box-shadow: {HARD} !important; rotate: -5deg; }}
+#ring {{ border-color: {BK} !important; border-width: 30px !important; box-shadow: 18px 18px 0 {BK} !important; }}
+.cutout video {{ filter: drop-shadow(6px 0 0 {BK}) drop-shadow(-6px 0 0 {BK}) drop-shadow(0 6px 0 {BK}) drop-shadow(0 -6px 0 {BK}) drop-shadow(16px 16px 0 {BK}); }}
+.flash {{ background: {POP_YEL}; }}
+#prog {{ background: {POP_PINK} !important; height: 12px; }}
+"""
+
+# ---- Terminal (hacker / coding)
+T_BG, T_GRN, T_TXT, T_DIM, T_AMB = "#050b07", "#39FF88", "#C8FFD4", "#6FAE84", "#FFB000"
+MONO = "Mono, Nastaliq"
+TERMINAL_CSS = f"""
+#root {{ background: {T_BG}; }}
+.gbg {{ background: radial-gradient(ellipse at 50% 42%, #0d2216 0%, #07130c 55%, {T_BG} 100%) !important; }}
+.alt .gbg {{ background: radial-gradient(ellipse at 50% 42%, #221a06 0%, #120d03 60%, #080601 100%) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important;
+         background-image: repeating-linear-gradient(0deg, #00000066 0 2px, transparent 2px 5px),
+                           repeating-linear-gradient(90deg, {T_GRN}08 0 1px, transparent 1px 60px),
+                           repeating-linear-gradient(0deg, {T_GRN}08 0 1px, transparent 1px 60px) !important; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span,
+.blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .doc-name,
+.ksub, .tl-s, .qby, .srch-rs, .lttitle, .ph-item, .chk {{
+  font-family: {MONO} !important; font-weight: 700 !important; font-style: normal !important; letter-spacing: -0.02em !important; text-transform: none; }}
+.ptitle, .mg-title {{ color: {T_GRN} !important; text-shadow: 0 0 18px {T_GRN}66 !important; }}
+.mg-title::before, .ptitle::before {{ content: '> '; color: {T_AMB}; }}
+.mg-title::after, .ptitle::after {{ content: ''; display: inline-block; width: 0.5em; height: 0.95em; margin-left: 10px; vertical-align: -0.12em; background: {T_GRN}; }}
+.kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .cmph, .mg-ink {{ color: {T_TXT} !important; text-shadow: 0 0 10px {T_GRN}33 !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub {{ color: {T_DIM} !important; }}
+.stat {{ color: {T_GRN} !important; text-shadow: 0 0 30px {T_GRN}88 !important; }}
+.qby {{ color: {T_AMB} !important; }}
+.mg-card, .cmpcol, .item, .logotile, .icobox, .srch-bar {{ background: #0b1a10 !important; border: 3px solid {T_GRN}55 !important;
+  border-radius: 6px !important; box-shadow: 0 0 30px {T_GRN}1a !important; }}
+.logotile, .stktile {{ background: #e9fff0 !important; }}
+.item {{ padding: 8px 24px 8px 12px; }}
+.srch-q {{ color: {T_TXT} !important; font-family: {MONO} !important; }}
+.fl-ico {{ background: {T_GRN} !important; border-radius: 6px !important; }}
+.fl-arrow {{ background: {T_GRN} !important; }} .fl-arrow:after {{ border-top-color: {T_GRN} !important; }}
+.tl-line {{ background: {T_GRN}22 !important; }} .tl-fill {{ background: {T_GRN} !important; }}
+.tl-dot {{ background: {T_GRN} !important; border-radius: 4px !important; box-shadow: 0 0 16px {T_GRN} !important; }}
+.bar-track {{ background: {T_GRN}12 !important; border: 2px solid {T_GRN}66; border-radius: 4px !important; }}
+.bar-fill {{ background: repeating-linear-gradient(90deg, {T_GRN} 0 22px, transparent 22px 30px) !important; border-radius: 0 !important; }}
+.chk {{ background: transparent !important; border: 3px solid {T_GRN}; border-radius: 4px !important; color: {T_GRN} !important; }}
+.hlw {{ background: {T_GRN} !important; color: #04110a !important; border-radius: 0 !important; text-shadow: none !important; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ background: #04110aee !important; color: {T_GRN} !important;
+  border: 3px solid {T_GRN} !important; border-radius: 6px !important; box-shadow: 0 0 34px {T_GRN}44 !important; text-shadow: 0 0 12px {T_GRN}88; }}
+.hookl:nth-child(odd) {{ background: {T_GRN} !important; color: #04110a !important; text-shadow: none; }}
+.lttitle {{ background: {T_AMB} !important; color: #120d03 !important; border-radius: 4px !important; }}
+.ltbar {{ background: {T_GRN} !important; border-radius: 2px !important; width: 18px !important; height: auto !important; align-self: stretch; }}
+.stktile {{ border: 3px solid {T_GRN}; border-radius: 10px !important; box-shadow: 0 0 34px {T_GRN}55 !important; }}
+#ring {{ border-color: {T_GRN} !important; border-width: 14px !important; box-shadow: 0 0 60px {T_GRN}66 !important; }}
+.cutout video {{ filter: drop-shadow(0 0 4px {T_GRN}) drop-shadow(0 0 18px {T_GRN}88); }}
+.flash {{ background: {T_GRN}; }}
+#prog {{ background: {T_GRN} !important; height: 8px; box-shadow: 0 0 14px {T_GRN}; }}
+"""
+
+# ---- Chalkboard
+C_BOARD, C_CHALK, C_YEL, C_PINK, C_BLUE = "#23382c", "#F4F1E8", "#FFE27A", "#FF8FB1", "#7FD1FF"
+CHALK_DUST = ("url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'>"
+              "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/>"
+              "<feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 -.05'/></filter>"
+              "<rect width='100%' height='100%' filter='url(%23n)'/></svg>\")")
+CHALK_MASK = ("url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>"
+              "<filter id='m'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/>"
+              "<feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -3.2 0 0 0 2.6'/></filter>"
+              "<rect width='100%' height='100%' filter='url(%23m)'/></svg>\")")
+CHALK_LINE = SQUIGGLE.replace("%23E0402F", "%23FFE27A")
+HANDBOX = "border-radius: 18px 30px 16px 34px / 30px 16px 34px 18px"
+CHALK_CSS = f"""
+#root {{ background: {C_BOARD}; }}
+.gbg {{ background: {CHALK_DUST}, radial-gradient(ellipse at 28% 72%, #ffffff12 0%, transparent 38%),
+        radial-gradient(ellipse at 74% 22%, #ffffff0e 0%, transparent 34%),
+        radial-gradient(ellipse at 50% 45%, #2f4a3a 0%, {C_BOARD} 60%, #172219 100%) !important; }}
+.alt .gbg {{ background: {CHALK_DUST}, radial-gradient(ellipse at 30% 70%, #ffffff10 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 45%, #33363a 0%, #222427 62%, #151618 100%) !important; }}
+.dots {{ display: none; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname,
+.cardtitle span, .blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .chk {{
+  font-family: {MARKER} !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0.01em !important; }}
+.ksub, .tl-s, .qby, .srch-rs, .lttitle {{ font-family: Hand, Nastaliq !important; font-weight: 700 !important; font-size-adjust: 0.5; }}
+.ptitle, .mg-title, .kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .cmph, .mg-ink,
+.stat, .hookl, .pill, .stklabel, .ltname, .cardtitle span, .blabel {{
+  color: {C_CHALK} !important; text-shadow: 0 0 3px #ffffff55 !important; -webkit-mask-image: {CHALK_MASK}; mask-image: {CHALK_MASK}; }}
+.ksub, .tl-s, .srch-rs, .mg-sub {{ color: #c9d6cc !important; }}
+.stat {{ color: {C_YEL} !important; }} .qby, .lttitle {{ color: {C_YEL} !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 12px 26px;
+  background: {CHALK_LINE} no-repeat 0 100% / 100% 26px; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+.mg-card, .cmpcol, .item, .logotile, .icobox, .doc, .mail, .code, .phone, .srch-bar {{ background: #ffffff0a !important;
+  border: 4px solid {C_CHALK}cc !important; {HANDBOX} !important; box-shadow: none !important; }}
+.logotile, .stktile {{ background: {C_CHALK} !important; }}
+.doc, .mail {{ background: {C_CHALK} !important; }}
+.srch-q {{ color: {C_CHALK} !important; }}
+.item {{ padding: 8px 24px 8px 12px; }}
+.fl-ico {{ background: transparent !important; border: 4px solid {C_YEL}; border-radius: 50% 46% 54% 48% / 48% 54% 46% 52% !important; }}
+.fl-arrow {{ background: {C_CHALK} !important; }} .fl-arrow:after {{ border-top-color: {C_CHALK} !important; }}
+.tl-line {{ background: #ffffff22 !important; }} .tl-fill {{ background: {C_YEL} !important; }}
+.tl-dot {{ background: {C_PINK} !important; box-shadow: none !important; border-radius: 50% 46% 54% 48% !important; }}
+.bar-track {{ background: transparent !important; border: 4px solid {C_CHALK}aa; {HANDBOX} !important; }}
+.bar-fill {{ background: repeating-linear-gradient(45deg, {C_YEL} 0 10px, {C_YEL}77 10px 16px) !important; border-radius: 8px 18px 10px 16px !important; }}
+.dd-b {{ background: transparent !important; border: 4px solid currentColor; border-radius: 50% 46% 54% 48% !important; }}
+.chk {{ background: transparent !important; border: 4px solid {C_CHALK}; border-radius: 50% 46% 54% 48% / 48% 54% 46% 52% !important; color: {C_CHALK} !important; }}
+.hlw {{ background: linear-gradient(transparent 68%, {C_PINK} 68%, {C_PINK} 84%, transparent 84%) !important; color: {C_CHALK} !important; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ background: {C_BOARD}f2 !important; border: 4px solid {C_CHALK}cc !important;
+  {HANDBOX} !important; box-shadow: 0 16px 40px #0008 !important; -webkit-mask-image: none; mask-image: none; }}
+.hookl:nth-child(odd), .pill {{ color: {C_YEL} !important; }}
+.ltbar {{ display: none; }}
+.stktile {{ border: 4px solid {C_CHALK}; {HANDBOX} !important; box-shadow: 0 16px 40px #0008 !important; rotate: -4deg; }}
+#ring {{ border-color: #8a5a32 !important; border-width: 40px !important;
+  box-shadow: inset 0 0 0 6px #6b4424, 0 24px 60px #000a !important; }}
+.cutout video {{ filter: drop-shadow(5px 0 0 {C_CHALK}) drop-shadow(-5px 0 0 {C_CHALK}) drop-shadow(0 5px 0 {C_CHALK}) drop-shadow(0 -5px 0 {C_CHALK}) drop-shadow(0 20px 30px #0008); }}
+.flash {{ background: {C_CHALK}; }}
+#prog {{ background: {C_YEL} !important; height: 10px; }}
+"""
+
+# ---- Comic book: halftone dots, action-line bursts, narration boxes, speech bubbles, Bangers lettering
+CM_INK, CM_RED, CM_YEL, CM_BLUE, CM_PAPER = "#111111", "#E6392E", "#FFD23F", "#1E6BFF", "#FFF6E0"
+COMIC = "Bangers, Nastaliq"
+COMIC_HARD = f"10px 10px 0 {CM_INK}"
+COMIC_CSS = f"""
+#root {{ background: {CM_PAPER}; }}
+.gbg {{ background: repeating-conic-gradient(from 0deg at 50% 46%, #FFE27A 0 5deg, #FFD23F 5deg 10deg) !important; }}
+.alt .gbg {{ background: repeating-conic-gradient(from 0deg at 50% 46%, #BFE6FF 0 5deg, #A6DBFF 5deg 10deg) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important; background-size: 30px 30px !important;
+         background-image: radial-gradient({CM_RED}38 32%, transparent 36%) !important;
+         -webkit-mask-image: radial-gradient(ellipse at 50% 46%, transparent 30%, #000 85%); mask-image: radial-gradient(ellipse at 50% 46%, transparent 30%, #000 85%); }}
+.alt .dots {{ background-image: radial-gradient({CM_BLUE}38 32%, transparent 36%) !important; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span,
+.blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .doc-name, .chk, .lttitle {{
+  font-family: {COMIC} !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0.03em !important; text-transform: uppercase; }}
+.ksub, .tl-s, .qby, .srch-rs, .ph-item {{ font-family: Inter, Nastaliq !important; font-weight: 800 !important; font-style: normal !important; }}
+.kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .cmph, .mg-ink {{ color: {CM_INK} !important; text-shadow: none !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub {{ color: #333 !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 4px 26px;
+  color: {CM_INK} !important; text-shadow: none !important; border: 6px solid {CM_INK}; box-shadow: 8px 8px 0 {CM_INK}; rotate: -1.5deg;
+  background: linear-gradient(#fff, #fff) no-repeat 0 0 / 100% 100%, {CM_YEL}; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+.mg-card, .cmpcol, .doc, .logotile, .icobox, .item, .mail, .code, .phone, .srch-bar {{ background: #fff !important;
+  border: 6px solid {CM_INK} !important; border-radius: 4px !important; box-shadow: {COMIC_HARD} !important; }}
+.code, .phone {{ background: #1b1b1b !important; }}
+.item {{ padding: 10px 26px 10px 14px; }}
+.item:nth-child(even), .cmpcol:last-child {{ rotate: 1deg; }} .item:nth-child(odd), .cmpcol:first-child {{ rotate: -1deg; }}
+.fl-ico {{ background: {CM_YEL} !important; border: 5px solid {CM_INK}; border-radius: 50% !important; }}
+.fl-arrow {{ background: {CM_INK} !important; }} .fl-arrow:after {{ border-top-color: {CM_INK} !important; }}
+.tl-line {{ background: {CM_INK}22 !important; }} .tl-fill {{ background: {CM_RED} !important; }}
+.tl-dot {{ background: {CM_YEL} !important; box-shadow: 0 0 0 6px {CM_INK} !important; }}
+.bar-track {{ background: #fff !important; border: 5px solid {CM_INK}; border-radius: 4px !important; box-shadow: 6px 6px 0 {CM_INK}; }}
+.bar-fill {{ background: radial-gradient(#00000030 30%, transparent 34%) 0 0 / 16px 16px, {CM_RED} !important; border-radius: 0 !important; }}
+.dd-b {{ border: 5px solid {CM_INK}; border-radius: 50% !important; }}
+.chk {{ background: {CM_YEL} !important; border: 5px solid {CM_INK}; border-radius: 50% !important; color: {CM_INK} !important; }}
+.stat {{ color: {CM_YEL} !important; font-size: 300px !important; -webkit-text-stroke: 10px {CM_INK}; paint-order: stroke fill;
+  text-shadow: 14px 14px 0 {CM_RED}, 20px 20px 0 {CM_INK} !important; rotate: -4deg; }}
+.ring-num {{ font-size: 150px !important; }}
+.hlw {{ background: {CM_RED} !important; color: #fff !important; border: 5px solid {CM_INK}; border-radius: 4px !important; box-shadow: 5px 5px 0 {CM_INK}; }}
+/* speech bubbles and narration boxes */
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ position: relative; border: 6px solid {CM_INK} !important;
+  color: {CM_INK} !important; box-shadow: {COMIC_HARD} !important; }}
+.hookl, .pill {{ background: #fff !important; border-radius: 48px !important; }}
+.hookl:nth-child(odd) {{ background: {CM_YEL} !important; }}
+.pill::after {{ content: ''; position: absolute; left: 70px; bottom: -44px; border-left: 22px solid transparent; border-right: 22px solid transparent;
+  border-top: 40px solid {CM_INK}; rotate: 14deg; }}
+.cardtitle span, .stklabel, .blabel {{ background: {CM_YEL} !important; border-radius: 2px !important; }}
+.ltname {{ background: #fff !important; border-radius: 2px !important; rotate: -1.5deg; }}
+.lttitle {{ background: {CM_RED} !important; color: #fff !important; border: 5px solid {CM_INK}; border-radius: 2px !important; box-shadow: 5px 5px 0 {CM_INK}; }}
+.ltbar {{ display: none; }}
+.stktile {{ border: 6px solid {CM_INK}; border-radius: 50% !important; box-shadow: {COMIC_HARD} !important; rotate: -6deg; }}
+#ring {{ border-color: {CM_INK} !important; border-width: 22px !important; box-shadow: 0 0 0 12px {CM_YEL}, 16px 16px 0 12px {CM_INK} !important; }}
+.cutout video {{ filter: drop-shadow(8px 0 0 #fff) drop-shadow(-8px 0 0 #fff) drop-shadow(0 8px 0 #fff) drop-shadow(0 -8px 0 #fff)
+  drop-shadow(5px 0 0 {CM_INK}) drop-shadow(-5px 0 0 {CM_INK}) drop-shadow(0 -5px 0 {CM_INK}) drop-shadow(16px 16px 0 {CM_INK}); }}
+.flash {{ background: #fff; }}
+#prog {{ background: {CM_RED} !important; height: 12px; }}
+"""
+
+# ---- Blueprint: engineering drawing - blue paper, white grid, technical mono labels, outlined numbers
+BP_BG, BP_LINE, BP_YEL, BP_CYAN = "#0d3b78", "#EAF4FF", "#FFD166", "#7FDBFF"
+BP_GRID = (f"repeating-linear-gradient(0deg, #ffffff2e 0 2px, transparent 2px 150px), repeating-linear-gradient(90deg, #ffffff2e 0 2px, transparent 2px 150px), "
+           f"repeating-linear-gradient(0deg, #ffffff12 0 1px, transparent 1px 30px), repeating-linear-gradient(90deg, #ffffff12 0 1px, transparent 1px 30px)")
+BP_CORNERS = (f"linear-gradient({BP_LINE}, {BP_LINE}) 0 0 / 34px 4px no-repeat, linear-gradient({BP_LINE}, {BP_LINE}) 0 0 / 4px 34px no-repeat, "
+              f"linear-gradient({BP_LINE}, {BP_LINE}) 100% 100% / 34px 4px no-repeat, linear-gradient({BP_LINE}, {BP_LINE}) 100% 100% / 4px 34px no-repeat")
+BLUEPRINT_CSS = f"""
+#root {{ background: {BP_BG}; }}
+.gbg {{ background: radial-gradient(ellipse at 50% 40%, #1a5aa8 0%, {BP_BG} 62%, #072650 100%) !important; }}
+.alt .gbg {{ background: radial-gradient(ellipse at 50% 40%, #16324f 0%, #0b1f36 62%, #06121f 100%) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important; background-image: {BP_GRID} !important; }}
+.ptitle, .mg-title, .slabel, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span, .blabel, .ring-lab,
+.itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .doc-h, .doc-name, .chk, .lttitle {{
+  font-family: {MONO} !important; font-weight: 700 !important; font-style: normal !important; letter-spacing: 0.06em !important; text-transform: uppercase; }}
+.ksub, .tl-s, .qby, .srch-rs, .ph-item, .quote {{ font-family: Hand, Nastaliq !important; font-weight: 700 !important; font-style: normal !important; font-size-adjust: 0.5; }}
+.ptitle, .mg-title, .kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-lab, .dd-i, .bar-lab, .cmph, .mg-ink {{ color: {BP_LINE} !important; text-shadow: none !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub, .qby {{ color: {BP_CYAN} !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 30px 22px;
+  background: linear-gradient({BP_YEL}, {BP_YEL}) no-repeat 0 100% / 100% 5px; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+.mg-card, .cmpcol, .item, .icobox, .srch-bar {{ background: {BP_CORNERS}, #ffffff0c !important;
+  border: 2px dashed {BP_LINE}aa !important; border-radius: 0 !important; box-shadow: none !important; }}
+.logotile, .stktile {{ background: {BP_LINE} !important; border-radius: 0 !important; box-shadow: 0 0 0 4px {BP_BG}, 0 0 0 7px {BP_LINE} !important; }}
+.doc, .mail, .code, .phone {{ border: 3px solid {BP_LINE} !important; border-radius: 6px !important; box-shadow: 14px 14px 0 #ffffff1f !important; }}
+.item {{ padding: 8px 24px 8px 12px; }}
+.fl-ico {{ background: transparent !important; border: 3px solid {BP_YEL}; border-radius: 50% !important; }}
+.fl-arrow {{ background: {BP_LINE} !important; }} .fl-arrow:after {{ border-top-color: {BP_LINE} !important; }}
+.tl-line {{ background: repeating-linear-gradient(180deg, {BP_LINE}66 0 10px, transparent 10px 18px) !important; }} .tl-fill {{ background: {BP_YEL} !important; }}
+.tl-dot {{ background: {BP_BG} !important; border: 4px solid {BP_YEL}; box-shadow: 0 0 0 8px {BP_BG}, 0 0 0 10px {BP_LINE}66 !important; }}
+.bar-track {{ background: transparent !important; border: 3px solid {BP_LINE}; border-radius: 0 !important; }}
+.bar-fill {{ background: repeating-linear-gradient(45deg, {BP_YEL} 0 6px, transparent 6px 14px) !important; border-radius: 0 !important; }}
+.dd-b {{ background: transparent !important; border: 3px solid currentColor; border-radius: 0 !important; }}
+.chk {{ background: transparent !important; border: 3px solid {BP_YEL}; border-radius: 0 !important; color: {BP_YEL} !important; }}
+.stat, .ring-num {{ font-family: {MONO} !important; font-weight: 700 !important; color: transparent !important;
+  -webkit-text-stroke: 4px {BP_LINE}; text-shadow: none !important; letter-spacing: -0.02em !important; }}
+.stat {{ background: linear-gradient({BP_YEL}, {BP_YEL}) no-repeat 50% 100% / 70% 5px; padding-bottom: 20px; }}
+.hlw {{ background: transparent !important; color: {BP_YEL} !important; border: 3px solid {BP_YEL}; border-radius: 50% !important; padding: 0 20px; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ background: {BP_CORNERS}, {BP_BG}f0 !important; color: {BP_LINE} !important;
+  border: 3px solid {BP_LINE} !important; border-radius: 0 !important; box-shadow: 10px 10px 0 #00000055 !important; }}
+.hookl:nth-child(odd), .pill {{ color: {BP_YEL} !important; }}
+.lttitle {{ background: {BP_YEL} !important; color: {BP_BG} !important; border-radius: 0 !important; }}
+.ltbar {{ display: none; }}
+#ring {{ border-color: {BP_LINE} !important; border-width: 6px !important; box-shadow: 0 0 0 14px {BP_BG}, 0 0 0 17px {BP_LINE}88, 0 24px 50px #0008 !important; }}
+.cutout video {{ filter: drop-shadow(4px 0 0 {BP_LINE}) drop-shadow(-4px 0 0 {BP_LINE}) drop-shadow(0 4px 0 {BP_LINE}) drop-shadow(0 -4px 0 {BP_LINE}) drop-shadow(18px 18px 0 #00000055); }}
+.flash {{ background: {BP_LINE}; }}
+#prog {{ background: {BP_YEL} !important; height: 8px; }}
+"""
+
+# ---- Neon sign: glowing tubes on a dark brick wall
+NE_BG, NE_PINK, NE_CYAN, NE_YEL, NE_WHITE = "#08060d", "#FF3EA5", "#2DE2E6", "#FFE45E", "#FFF2FA"
+NEON = "TiltNeon, Nastaliq"
+def glow(c, s=1.0):
+    return f"0 0 {4*s:.0f}px #fff, 0 0 {10*s:.0f}px {c}, 0 0 {24*s:.0f}px {c}, 0 0 {48*s:.0f}px {c}"
+NE_BRICK = ("repeating-linear-gradient(0deg, #00000088 0 4px, transparent 4px 64px), "
+            "repeating-linear-gradient(90deg, #00000088 0 4px, transparent 4px 140px)")
+NEON_CSS = f"""
+#root {{ background: {NE_BG}; }}
+.gbg {{ background: radial-gradient(ellipse at 50% 38%, #3a1640 0%, #1a0d22 45%, {NE_BG} 100%) !important; }}
+.alt .gbg {{ background: radial-gradient(ellipse at 50% 38%, #0f3240 0%, #0a1a24 45%, #05080c 100%) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: .55 !important; background-image: {NE_BRICK} !important; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span,
+.blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .doc-name, .chk, .lttitle,
+.ksub, .tl-s, .qby, .srch-rs {{ font-family: {NEON} !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0.02em !important; }}
+.ptitle, .mg-title, .stat, .hookl, .pill, .cardtitle span {{ color: {NE_WHITE} !important; text-shadow: {glow(NE_PINK)} !important; }}
+.kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .cmph, .mg-ink, .stklabel, .ltname, .blabel {{
+  color: #EFFFFF !important; text-shadow: {glow(NE_CYAN, .8)} !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub, .qby {{ color: {NE_YEL} !important; text-shadow: 0 0 10px {NE_YEL}88 !important; }}
+.mg-card, .cmpcol, .item, .icobox, .srch-bar {{ background: #ffffff06 !important; border: 4px solid #CFFFFF !important; border-radius: 28px !important;
+  box-shadow: 0 0 10px {NE_CYAN}, 0 0 26px {NE_CYAN}88, inset 0 0 14px {NE_CYAN}66 !important; }}
+.cmpcol:last-child {{ border-color: #FFD6EE !important; box-shadow: 0 0 10px {NE_PINK}, 0 0 26px {NE_PINK}88, inset 0 0 14px {NE_PINK}66 !important; }}
+.cmpcol:last-child .cmph {{ text-shadow: {glow(NE_PINK, .8)} !important; }}
+.logotile, .stktile {{ border-radius: 40px !important; box-shadow: 0 0 0 5px #FFD6EE, 0 0 22px 6px {NE_PINK}, 0 0 60px {NE_PINK}88 !important; }}
+.doc, .mail, .code, .phone {{ border-radius: 20px !important; box-shadow: 0 0 0 4px #CFFFFF, 0 0 24px {NE_CYAN}, 0 0 60px {NE_CYAN}66 !important; }}
+.item {{ padding: 8px 26px 8px 14px; }}
+.fl-ico {{ background: transparent !important; border: 4px solid #FFD6EE; border-radius: 50% !important; box-shadow: 0 0 12px {NE_PINK}, inset 0 0 10px {NE_PINK}; }}
+.fl-arrow {{ background: {NE_YEL} !important; box-shadow: 0 0 12px {NE_YEL}; }} .fl-arrow:after {{ border-top-color: {NE_YEL} !important; }}
+.tl-line {{ background: #ffffff14 !important; }} .tl-fill {{ background: #FFD6EE !important; box-shadow: 0 0 14px {NE_PINK}, 0 0 30px {NE_PINK}; }}
+.tl-dot {{ background: {NE_YEL} !important; box-shadow: 0 0 14px {NE_YEL}, 0 0 34px {NE_YEL} !important; }}
+.bar-track {{ background: #ffffff08 !important; border: 3px solid #CFFFFF; border-radius: 999px !important; box-shadow: 0 0 12px {NE_CYAN}88; }}
+.bar-fill {{ background: #FFD6EE !important; border-radius: 999px !important; box-shadow: 0 0 14px {NE_PINK}, 0 0 30px {NE_PINK}; }}
+.dd-b {{ background: transparent !important; border: 4px solid currentColor; border-radius: 50% !important; box-shadow: 0 0 14px currentColor; }}
+.chk {{ background: transparent !important; border: 4px solid #CFFFFF; border-radius: 50% !important; color: #EFFFFF !important; box-shadow: 0 0 12px {NE_CYAN}; }}
+.stat {{ font-size: 280px !important; }}
+.hlw {{ background: transparent !important; color: {NE_WHITE} !important; text-shadow: {glow(NE_PINK)} !important; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ background: #0b0712e6 !important; border: 4px solid #FFD6EE !important; border-radius: 26px !important;
+  box-shadow: 0 0 12px {NE_PINK}, 0 0 30px {NE_PINK}88, inset 0 0 12px {NE_PINK}66 !important; }}
+.stklabel, .ltname, .blabel {{ border-color: #CFFFFF !important; box-shadow: 0 0 12px {NE_CYAN}, 0 0 30px {NE_CYAN}88, inset 0 0 12px {NE_CYAN}66 !important; }}
+.lttitle {{ background: transparent !important; color: {NE_YEL} !important; border: 3px solid {NE_YEL}; border-radius: 999px !important; text-shadow: 0 0 12px {NE_YEL}; box-shadow: 0 0 14px {NE_YEL}88; }}
+.ltbar {{ display: none; }}
+#ring {{ border-color: #FFD6EE !important; border-width: 8px !important; box-shadow: 0 0 16px {NE_PINK}, 0 0 46px {NE_PINK}, inset 0 0 16px {NE_PINK} !important; }}
+.cutout video {{ filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px {NE_PINK}) drop-shadow(0 0 30px {NE_PINK}); }}
+.flash {{ background: #FFD6EE; }}
+#prog {{ background: {NE_PINK} !important; height: 8px; box-shadow: 0 0 16px {NE_PINK}; }}
+"""
+
+# ---- Retro 70s: cream paper, groovy rainbow arcs, chunky Shrikhand titles, stacked offset shadows
+RT_CREAM, RT_BROWN, RT_ORG, RT_RUST, RT_MUST, RT_TEAL = "#F6E7C8", "#4A2513", "#E8742A", "#C8442A", "#F2B33D", "#2A8C82"
+SHRIKHAND = "Shrikhand, Nastaliq"
+RT_ARCS = (f"radial-gradient(circle at 0% 100%, {RT_RUST} 0 150px, {RT_ORG} 150px 230px, {RT_MUST} 230px 310px, {RT_TEAL} 310px 390px, transparent 390px), "
+           f"radial-gradient(circle at 100% 0%, {RT_TEAL} 0 110px, {RT_MUST} 110px 180px, {RT_ORG} 180px 250px, {RT_RUST} 250px 320px, transparent 320px)")
+RETRO_CSS = f"""
+#root {{ background: {RT_CREAM}; }}
+.gbg {{ background: {PAPER_NOISE}, radial-gradient(ellipse at 50% 42%, #FBF1DC 0%, {RT_CREAM} 60%, #EBD5AA 100%) !important; }}
+.alt .gbg {{ background: {PAPER_NOISE}, repeating-linear-gradient(90deg, #F2D9A6 0 60px, #F6E2B8 60px 120px) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important; background-image: {RT_ARCS} !important; }}
+.alt .dots {{ display: none; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span, .blabel, .quote {{
+  font-family: {SHRIKHAND} !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0 !important; }}
+.tl-t, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .doc-h, .doc-name, .chk, .lttitle,
+.ksub, .tl-s, .qby, .srch-rs, .ph-item {{ font-family: Poppins, Nastaliq !important; font-weight: 800 !important; font-style: normal !important; letter-spacing: -0.01em !important; }}
+.ptitle, .mg-title, .kw, .slabel, .cmph, .quote {{ color: {RT_BROWN} !important; text-shadow: 4px 4px 0 {RT_MUST} !important; }}
+.itxt, .fl-txt, .cmpi, .tl-t, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .mg-ink {{ color: {RT_BROWN} !important; text-shadow: none !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub {{ color: #8A5A3A !important; }}
+.qby {{ color: {RT_RUST} !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 18px 24px;
+  background: linear-gradient({RT_ORG}, {RT_ORG}) no-repeat 0 100% / 100% 12px; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+.mg-card, .cmpcol, .doc, .logotile, .icobox, .item, .mail, .code, .phone, .srch-bar {{ background: #FFF6E4 !important;
+  border: 5px solid {RT_BROWN} !important; border-radius: 34px !important; box-shadow: 9px 9px 0 {RT_ORG}, 9px 9px 0 5px {RT_BROWN} !important; }}
+.code, .phone {{ background: #2b1a10 !important; }}
+.cmpcol:last-child {{ background: {RT_MUST} !important; }}
+.item {{ padding: 10px 28px 10px 14px; border-radius: 999px !important; }}
+.fl-ico {{ background: {RT_MUST} !important; border: 5px solid {RT_BROWN}; border-radius: 50% !important; }}
+.fl-arrow {{ background: {RT_BROWN} !important; }} .fl-arrow:after {{ border-top-color: {RT_BROWN} !important; }}
+.tl-line {{ background: {RT_BROWN}22 !important; }} .tl-fill {{ background: linear-gradient(180deg, {RT_RUST}, {RT_ORG}, {RT_MUST}, {RT_TEAL}) !important; }}
+.tl-dot {{ background: {RT_ORG} !important; box-shadow: 0 0 0 6px #FFF6E4, 0 0 0 11px {RT_BROWN} !important; }}
+.bar-track {{ background: #FFF6E4 !important; border: 5px solid {RT_BROWN}; border-radius: 999px !important; }}
+.bar-fill {{ background: linear-gradient(90deg, {RT_RUST}, {RT_ORG}, {RT_MUST}) !important; border-radius: 999px !important; }}
+.dd-b {{ border: 5px solid {RT_BROWN}; border-radius: 50% !important; }}
+.chk {{ background: {RT_TEAL} !important; border: 5px solid {RT_BROWN}; border-radius: 50% !important; color: #fff !important; }}
+.stat {{ color: {RT_CREAM} !important; font-size: 270px !important; -webkit-text-stroke: 8px {RT_BROWN}; paint-order: stroke fill;
+  text-shadow: 6px 6px 0 {RT_MUST}, 12px 12px 0 {RT_ORG}, 18px 18px 0 {RT_RUST}, 24px 24px 0 {RT_BROWN} !important; }}
+.hlw {{ background: {RT_ORG} !important; color: #FFF6E4 !important; border-radius: 999px !important; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ border: 5px solid {RT_BROWN} !important; border-radius: 999px !important;
+  color: {RT_BROWN} !important; box-shadow: 8px 8px 0 {RT_BROWN} !important; text-shadow: none !important; }}
+.hookl, .ltname, .blabel {{ background: #FFF6E4 !important; }}
+.hookl:nth-child(odd), .pill, .cardtitle span, .stklabel {{ background: {RT_MUST} !important; }}
+.lttitle {{ background: {RT_ORG} !important; color: #FFF6E4 !important; border: 4px solid {RT_BROWN}; border-radius: 999px !important; }}
+.ltbar {{ display: none; }}
+.stktile {{ border: 5px solid {RT_BROWN}; border-radius: 50% !important; box-shadow: 8px 8px 0 {RT_BROWN} !important; rotate: -6deg; }}
+#ring {{ border-color: {RT_ORG} !important; border-width: 22px !important;
+  box-shadow: 0 0 0 10px {RT_MUST}, 0 0 0 20px {RT_TEAL}, 0 0 0 26px {RT_BROWN}, 14px 18px 0 26px #4A251355 !important; }}
+.cutout video {{ filter: drop-shadow(7px 0 0 #FFF6E4) drop-shadow(-7px 0 0 #FFF6E4) drop-shadow(0 7px 0 #FFF6E4) drop-shadow(0 -7px 0 #FFF6E4)
+  drop-shadow(14px 14px 0 {RT_ORG}); }}
+.flash {{ background: {RT_MUST}; }}
+#prog {{ background: {RT_ORG} !important; height: 12px; }}
+"""
+
+# ---- Pixel: 8-bit video-game UI - RPG dialogue boxes, stepped pixel shadows, segmented HP bars
+PX_NAVY, PX_PLUM, PX_RED, PX_ORG, PX_YEL, PX_GRN, PX_BLUE, PX_WHITE, PX_BK = "#1D2B53", "#7E2553", "#FF004D", "#FFA300", "#FFEC27", "#00E436", "#29ADFF", "#FFF1E8", "#000000"
+PIXEL = "Pixel, Nastaliq"
+PX_BOX = f"0 0 0 6px {PX_BK}, 12px 12px 0 6px {PX_BK}"
+PIXEL_CSS = f"""
+#root {{ background: {PX_NAVY}; }}
+.gbg {{ background: linear-gradient(180deg, #0b1230 0 22%, #121c40 22% 44%, {PX_NAVY} 44% 66%, #25356a 66% 84%, #2e4380 84% 100%) !important; }}
+.alt .gbg {{ background: linear-gradient(180deg, #2a0b22 0 22%, #3d1030 22% 44%, #561840 44% 66%, {PX_PLUM} 66% 84%, #93305f 84% 100%) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important; background-size: 48px 48px !important;
+         background-image: conic-gradient(#ffffff0a 25%, transparent 0 50%, #ffffff0a 0 75%, transparent 0) !important; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span,
+.blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .doc-name, .chk, .lttitle,
+.ksub, .tl-s, .qby, .srch-rs, .ph-item {{ font-family: {PIXEL} !important; font-weight: 700 !important; font-style: normal !important; letter-spacing: 0.02em !important; }}
+.ksub, .tl-s, .qby, .srch-rs {{ font-weight: 500 !important; }}
+.ptitle, .mg-title {{ color: {PX_YEL} !important; text-shadow: 5px 5px 0 {PX_RED}, 10px 10px 0 {PX_BK} !important; }}
+.kw, .slabel, .itxt, .fl-txt, .cmpi, .tl-t, .quote, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .cmph, .mg-ink {{ color: {PX_WHITE} !important; text-shadow: 4px 4px 0 {PX_BK} !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub, .qby {{ color: {PX_BLUE} !important; }}
+.mg-card, .cmpcol, .item, .icobox, .srch-bar {{ background: {PX_NAVY} !important; border: 6px solid {PX_WHITE} !important; border-radius: 0 !important; box-shadow: {PX_BOX} !important; }}
+.cmpcol:last-child {{ background: {PX_PLUM} !important; }}
+.logotile, .stktile {{ border-radius: 0 !important; box-shadow: 0 0 0 8px {PX_WHITE}, 0 0 0 14px {PX_BK}, 16px 16px 0 14px {PX_BK} !important; }}
+.doc, .mail, .code, .phone {{ border-radius: 0 !important; box-shadow: 0 0 0 6px {PX_WHITE}, 0 0 0 12px {PX_BK}, 16px 16px 0 12px {PX_BK} !important; }}
+.item {{ padding: 8px 26px 8px 14px; }}
+.fl-ico {{ background: {PX_ORG} !important; border: 5px solid {PX_BK}; border-radius: 0 !important; }}
+.fl-arrow {{ background: {PX_YEL} !important; }} .fl-arrow:after {{ border-top-color: {PX_YEL} !important; }}
+.tl-line {{ background: #ffffff22 !important; }} .tl-fill {{ background: {PX_GRN} !important; }}
+.tl-dot {{ background: {PX_YEL} !important; border-radius: 0 !important; box-shadow: 0 0 0 6px {PX_BK} !important; }}
+.bar-track {{ background: {PX_BK} !important; border: 6px solid {PX_WHITE}; border-radius: 0 !important; box-shadow: 0 0 0 6px {PX_BK}; }}
+.bar-fill {{ background: repeating-linear-gradient(90deg, {PX_GRN} 0 24px, #008751 24px 30px) !important; border-radius: 0 !important; }}
+.dd-b {{ border: 5px solid {PX_BK}; border-radius: 0 !important; }}
+.chk {{ background: {PX_GRN} !important; border: 5px solid {PX_BK}; border-radius: 0 !important; color: {PX_BK} !important; }}
+.stat {{ color: {PX_YEL} !important; text-shadow: 8px 8px 0 {PX_RED}, 16px 16px 0 {PX_BK} !important; }}
+.hlw {{ background: {PX_RED} !important; color: {PX_WHITE} !important; border-radius: 0 !important; box-shadow: 5px 5px 0 {PX_BK}; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ background: {PX_NAVY} !important; color: {PX_WHITE} !important;
+  border: 6px solid {PX_WHITE} !important; border-radius: 0 !important; box-shadow: {PX_BOX} !important; text-shadow: 4px 4px 0 {PX_BK}; }}
+.hookl:nth-child(odd), .pill, .stklabel {{ color: {PX_YEL} !important; }}
+.lttitle {{ background: {PX_RED} !important; color: {PX_WHITE} !important; border-radius: 0 !important; box-shadow: 0 0 0 5px {PX_BK}; }}
+.ltbar {{ display: none; }}
+#ring {{ border-color: {PX_WHITE} !important; border-width: 12px !important; border-radius: 0 !important; box-shadow: 0 0 0 10px {PX_BK}, 16px 16px 0 10px {PX_BK} !important; }}
+.cutout video {{ filter: drop-shadow(6px 0 0 {PX_WHITE}) drop-shadow(-6px 0 0 {PX_WHITE}) drop-shadow(0 6px 0 {PX_WHITE}) drop-shadow(0 -6px 0 {PX_WHITE})
+  drop-shadow(12px 12px 0 {PX_BK}); }}
+.flash {{ background: {PX_WHITE}; }}
+#prog {{ background: repeating-linear-gradient(90deg, {PX_GRN} 0 24px, #008751 24px 30px) !important; height: 12px; }}
+"""
+
+# ---- Superhero: comic-movie hero look - red & gold metal, shiny 3D titles, energy glow, speed lines,
+#      smash-in entrances with camera shake and a bass impact (original design, no studio branding)
+HR_BLACK, HR_RED, HR_DRED, HR_GOLD, HR_WHITE = "#0a0203", "#E2231A", "#6E0A0A", "#FFC83D", "#FFF8EC"
+HERO = "Anton, Nastaliq"
+HR_METAL = "linear-gradient(180deg, #FFFBE6 0%, #FFE27A 30%, #F5A90F 52%, #B86E00 58%, #FFD95A 78%, #FFF4C2 100%)"
+HR_PLATE = f"linear-gradient(180deg, #B3140F 0%, #7A0B0B 55%, #4A0505 100%)"
+HR_3D = f"drop-shadow(0 3px 0 #7a1200) drop-shadow(0 6px 0 #3a0600) drop-shadow(0 0 26px {HR_RED}cc)"
+HR_SPEED = "repeating-conic-gradient(from 0deg at 50% 42%, #ffffff10 0 0.6deg, transparent 0.6deg 7deg)"
+HR_SPARKS = ", ".join(f"radial-gradient(circle at {x}% {y}%, #FFE9A8 0 {r}px, {HR_GOLD}66 {r + 1}px, transparent {r * 4}px)"
+                      for x, y, r in [(12, 18, 3), (84, 12, 2), (70, 34, 2), (22, 62, 2), (90, 70, 3), (8, 86, 2), (58, 92, 2), (40, 8, 2)])
+HERO_CSS = f"""
+#root {{ background: {HR_BLACK}; }}
+#speaker {{ filter: contrast(1.12) saturate(1.15); }}
+.gbg {{ background: radial-gradient(ellipse 70% 40% at 50% 42%, #ff3b2a66 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 42%, #5a0808 0%, #2a0405 45%, {HR_BLACK} 100%) !important; }}
+.alt .gbg {{ background: radial-gradient(ellipse 70% 40% at 50% 42%, {HR_GOLD}55 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 42%, #3a2a06 0%, #1a1203 50%, #080501 100%) !important; }}
+.dots {{ left: 0; top: 0; right: 0; bottom: 0; opacity: 1 !important; background-image: {HR_SPARKS}, {HR_SPEED} !important; }}
+.ptitle, .mg-title, .slabel, .stat, .ring-num, .cmph, .dd-h, .tl-t, .kw, .hookl, .pill, .stklabel, .ltname, .cardtitle span,
+.blabel, .itxt, .fl-txt, .cmpi, .dd-i span, .srch-rt, .bar-lab, .bar-lab span, .ring-lab, .quote, .doc-h, .doc-name, .chk, .lttitle {{
+  font-family: {HERO} !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0.02em !important; text-transform: uppercase; }}
+.ksub, .tl-s, .qby, .srch-rs, .ph-item {{ font-family: Inter, Nastaliq !important; font-weight: 700 !important; letter-spacing: 0.02em !important; }}
+.ptitle, .mg-title, .stat, .ring-num, .cmph, .quote, .slabel {{ color: transparent !important; background: {HR_METAL} !important;
+  -webkit-background-clip: text !important; background-clip: text !important; text-shadow: none !important; filter: {HR_3D}; }}
+.ptitle, .mg-title {{ font-size-adjust: 0.62; }}
+.kw, .itxt, .fl-txt, .cmpi, .tl-t, .ring-lab, .dd-i, .bar-lab, .doc-h, .mg-ink {{ color: {HR_WHITE} !important; text-shadow: 0 3px 0 #000, 0 0 18px #000 !important; }}
+.ksub, .tl-s, .srch-rs, .mg-sub, .qby {{ color: {HR_GOLD} !important; }}
+.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 10px; }}
+.content > .ptitle:not(.ctr) {{ margin-left: 0; }}
+.mg-card, .cmpcol, .item, .icobox, .srch-bar {{ background: {HR_PLATE} !important; border: 4px solid {HR_GOLD} !important; border-radius: 10px !important;
+  box-shadow: 0 0 0 3px #3a0600, 0 0 34px {HR_RED}88, inset 0 2px 0 #ffffff40, inset 0 -6px 14px #00000066 !important; }}
+.cmpcol:last-child {{ background: linear-gradient(180deg, #1c2a4a, #0c1428) !important; }}
+.logotile, .stktile {{ border-radius: 50% !important; box-shadow: 0 0 0 8px {HR_GOLD}, 0 0 0 14px {HR_RED}, 0 0 60px {HR_RED}, 0 30px 60px #000 !important; }}
+.doc, .mail, .code, .phone {{ border-radius: 14px !important; box-shadow: 0 0 0 5px {HR_GOLD}, 0 0 50px {HR_RED}aa, 0 40px 80px #000 !important; }}
+.item {{ padding: 8px 28px 8px 14px; }}
+.fl-ico {{ background: {HR_METAL} !important; border-radius: 50% !important; box-shadow: 0 0 0 4px #3a0600, 0 0 22px {HR_GOLD}; }}
+.fl-arrow {{ background: {HR_GOLD} !important; }} .fl-arrow:after {{ border-top-color: {HR_GOLD} !important; }}
+.tl-line {{ background: #ffffff1a !important; }} .tl-fill {{ background: linear-gradient(180deg, {HR_GOLD}, {HR_RED}) !important; box-shadow: 0 0 20px {HR_RED}; }}
+.tl-dot {{ background: {HR_GOLD} !important; box-shadow: 0 0 0 5px {HR_DRED}, 0 0 0 8px {HR_GOLD}, 0 0 30px {HR_GOLD} !important; }}
+.bar-track {{ background: #00000066 !important; border: 3px solid {HR_GOLD}; border-radius: 8px !important; }}
+.bar-fill {{ background: linear-gradient(180deg, #ff6a4a, {HR_RED} 50%, #8a0c0c) !important; border-radius: 4px !important; box-shadow: 0 0 22px {HR_RED}; }}
+.dd-b {{ border: 3px solid {HR_GOLD}; border-radius: 50% !important; }}
+.chk {{ background: {HR_METAL} !important; border-radius: 50% !important; color: #3a0600 !important; box-shadow: 0 0 16px {HR_GOLD}aa; }}
+.stat {{ font-size: 300px !important; }}
+.hlw {{ background: {HR_METAL} !important; color: #3a0600 !important; border-radius: 6px !important; }}
+.hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ background: {HR_PLATE} !important; color: {HR_WHITE} !important;
+  border: 4px solid {HR_GOLD} !important; border-radius: 8px !important; text-shadow: 0 3px 0 #3a0600 !important;
+  box-shadow: 0 0 0 3px #3a0600, 0 0 40px {HR_RED}aa, inset 0 2px 0 #ffffff40, 0 24px 50px #000c !important; }}
+.hookl:nth-child(odd), .pill, .stklabel {{ color: {HR_GOLD} !important; }}
+.lttitle {{ background: {HR_METAL} !important; color: #3a0600 !important; border-radius: 6px !important; text-shadow: none !important; }}
+.ltbar {{ display: none; }}
+#ring {{ border-color: {HR_GOLD} !important; border-width: 10px !important; box-shadow: 0 0 0 6px {HR_RED}, 0 0 50px {HR_RED}, 0 30px 70px #000 !important; }}
+.cutout video {{ filter: drop-shadow(0 0 3px {HR_GOLD}) drop-shadow(0 0 22px {HR_RED}) drop-shadow(0 0 50px {HR_RED}88); }}
+.flash {{ background: radial-gradient(circle at 50% 45%, #fff 0%, {HR_GOLD} 45%, {HR_RED} 100%); }}
+#prog {{ background: linear-gradient(90deg, {HR_RED}, {HR_GOLD}) !important; height: 10px; box-shadow: 0 0 16px {HR_RED}; }}
+"""
+
+STYLE_CSS = {"paper": PAPER_CSS, "brutal": BRUTAL_CSS, "terminal": TERMINAL_CSS, "chalk": CHALK_CSS,
+             "comic": COMIC_CSS, "blueprint": BLUEPRINT_CSS, "neon": NEON_CSS, "retro": RETRO_CSS,
+             "pixel": PIXEL_CSS, "hero": HERO_CSS}
+
+
 def torn_clip(pin_h: int, edge: str, seed: int, inner: bool = False) -> str:
     """Jagged paper-tear polygon for a split panel ('bottom' or 'top' edge). inner=True is the coloured paper
     surface, a few px further in, so the white fibrous core of the tear shows between the two edges."""
@@ -193,6 +703,7 @@ def torn_clip(pin_h: int, edge: str, seed: int, inner: bool = False) -> str:
 
 
 EMPHASIS: set = set()   # words forced to get the editorial emphasis (fx "emphasis")
+VFX_EVENTS: list = []   # style-matched effects (tools/vfx.py), planned in cmd_hyper
 CAPTION: dict = {}   # {"style": pill|karaoke|box|neon|pop|color, "color": "#hex"} - overrides the theme's caption look
 
 
@@ -240,6 +751,73 @@ def caption_css(style: str, color: str | None) -> str:
 .cw.lat {{ font: 400 64px Marker; line-height: 1.35; }}
 .cw.ur {{ font-size: 84px; line-height: 1.85; }}
 .cw.on {{ background: {color or STICKY}; color: {INK} !important; }}
+"""
+    if style == "brutal":  # white sticker box, thick outline, hard shadow; spoken word on a pink block
+        return f""".capin {{ background: #fff; border: 6px solid {BK}; border-radius: 18px; padding: 6px 26px; gap: 0 12px; box-shadow: {HARD}; }}
+.cw {{ color: {BK} !important; text-shadow: none !important; padding: 0 8px; border-radius: 10px; }}
+.cw.lat {{ font: 900 60px Poppins; text-transform: uppercase; line-height: 1.3; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ background: {color or POP_PINK}; color: #fff !important; }}
+"""
+    if style == "terminal":  # console line; the spoken word is "selected" (inverted)
+        return f""".capin {{ background: {T_BG}e6; border: 2px solid {T_GRN}77; border-radius: 6px; padding: 6px 24px; gap: 0 14px; box-shadow: 0 0 30px {T_GRN}22; }}
+.cw {{ color: {T_TXT} !important; text-shadow: 0 0 10px {T_GRN}55 !important; padding: 0 6px; }}
+.cw.lat {{ font: 700 56px Mono; line-height: 1.4; }}
+.cw.ur {{ font-size: 82px; line-height: 1.85; }}
+.cw.on {{ background: {color or T_GRN}; color: #04110a !important; text-shadow: none !important; }}
+"""
+    if style == "chalk":  # chalk on a slate strip; spoken word in yellow chalk with an underline
+        return f""".capin {{ background: {C_BOARD}ee; border: 4px solid {C_CHALK}bb; {HANDBOX}; padding: 6px 30px 10px; gap: 0 14px; box-shadow: 0 16px 36px #0009; }}
+.cw {{ color: {C_CHALK} !important; text-shadow: 0 0 3px #ffffff55 !important; padding: 0 6px; }}
+.cw.lat {{ font: 400 62px Marker; line-height: 1.35; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ color: {color or C_YEL} !important; background: linear-gradient(transparent 82%, {color or C_YEL} 82%, {color or C_YEL} 90%, transparent 90%); }}
+"""
+    if style == "comic":  # yellow narration box, comic lettering; the spoken word turns red and pops
+        return f""".capin {{ background: {CM_YEL}; border: 6px solid {CM_INK}; border-radius: 2px; padding: 4px 26px; gap: 0 14px; box-shadow: {COMIC_HARD}; rotate: -1deg; }}
+.cap:nth-of-type(odd) .capin {{ rotate: 1deg; }}
+.cw {{ color: {CM_INK} !important; text-shadow: none !important; padding: 0 6px; }}
+.cw.lat {{ font: 400 70px Bangers; letter-spacing: .03em; text-transform: uppercase; line-height: 1.3; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ color: {color or CM_RED} !important; }}
+"""
+    if style == "blueprint":  # white technical label on blueprint blue; the spoken word is boxed in yellow
+        return f""".capin {{ background: {BP_CORNERS}, {BP_BG}ee; border: 3px solid {BP_LINE}; padding: 6px 26px; gap: 0 14px; box-shadow: 10px 10px 0 #00000055; }}
+.cw {{ color: {BP_LINE} !important; text-shadow: none !important; padding: 0 8px; outline: 3px solid transparent; }}
+.cw.lat {{ font: 700 56px Mono; text-transform: uppercase; letter-spacing: .04em; line-height: 1.4; }}
+.cw.ur {{ font-size: 82px; line-height: 1.85; }}
+.cw.on {{ color: {color or BP_YEL} !important; outline-color: {color or BP_YEL}; }}
+"""
+    if style == "neon-sign":  # glowing words in a dark tube frame; the spoken word lights up pink
+        return f""".capin {{ background: #0b0712d9; border: 3px solid #CFFFFF; border-radius: 30px; padding: 4px 30px; gap: 0 16px;
+  box-shadow: 0 0 10px {NE_CYAN}, 0 0 26px {NE_CYAN}77, inset 0 0 12px {NE_CYAN}55; }}
+.cw {{ color: #EFFFFF !important; text-shadow: 0 0 8px {NE_CYAN}aa !important; }}
+.cw.lat {{ font: 400 66px TiltNeon; line-height: 1.35; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ color: {NE_WHITE} !important; text-shadow: {glow(color or NE_PINK)} !important; }}
+"""
+    if style == "retro":  # cream pill, chunky groovy words; the spoken word on an orange blob
+        return f""".capin {{ background: #FFF6E4; border: 5px solid {RT_BROWN}; border-radius: 999px; padding: 4px 38px; gap: 0 12px; box-shadow: 8px 8px 0 {RT_BROWN}; }}
+.cw {{ color: {RT_BROWN} !important; text-shadow: none !important; padding: 0 12px; border-radius: 999px; }}
+.cw.lat {{ font: 400 62px Shrikhand; line-height: 1.4; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ background: {color or RT_ORG}; color: #FFF6E4 !important; }}
+"""
+    if style == "pixel":  # RPG dialogue box; the spoken word turns yellow
+        return f""".capin {{ background: {PX_NAVY}; border: 6px solid {PX_WHITE}; padding: 4px 26px; gap: 0 16px; box-shadow: {PX_BOX}; }}
+.cw {{ color: {PX_WHITE} !important; text-shadow: 4px 4px 0 {PX_BK} !important; }}
+.cw.lat {{ font: 700 60px Pixel; line-height: 1.4; }}
+.cw.ur {{ font-size: 84px; line-height: 1.85; }}
+.cw.on {{ color: {color or PX_YEL} !important; }}
+"""
+    if style == "hero":  # heavy white caps with a dark outline; the spoken word turns shiny gold
+        return f""".capin {{ gap: 0 18px; padding: 10px 70px; background: linear-gradient(90deg, transparent, #0a0203d9 18%, #0a0203d9 82%, transparent);
+  border-top: 2px solid; border-bottom: 2px solid; border-image: linear-gradient(90deg, transparent, {HR_GOLD} 30%, {HR_GOLD} 70%, transparent) 1; }}
+.cw {{ color: {HR_WHITE} !important; -webkit-text-stroke: 3px #1a0000; paint-order: stroke fill;
+  text-shadow: 0 5px 0 #1a0000, 0 0 24px #000c !important; }}
+.cw.lat {{ font: 400 84px Anton; text-transform: uppercase; letter-spacing: .02em; line-height: 1.2; }}
+.cw.ur {{ font-size: 86px; line-height: 1.85; -webkit-text-stroke: 0; }}
+.cw.on {{ color: {color or HR_GOLD} !important; text-shadow: 0 5px 0 #7a1200, 0 0 30px {HR_RED}, 0 0 60px {HR_RED}aa !important; }}
 """
     if style == "pill":
         bg = f"background: {color};" if color else "background: var(--grad);"
@@ -299,8 +877,7 @@ def theme_css() -> str:
 .lttitle { border-radius: 999px !important; padding: 8px 26px !important; margin-left: 8px; }
 .pill { border: none !important; box-shadow: 0 16px 44px #0009, inset 0 0 0 3px #ffffff33 !important; }
 """
-    if is_paper():
-        extra += PAPER_CSS
+    extra += STYLE_CSS.get(t.get("name"), "")
     return root + css + extra
 
 
@@ -367,7 +944,7 @@ def speaker_state(layout: dict) -> dict:
         pp = g["pip"]
         corner = "tr" if PLATFORM == "reels" else layout.get("corner", "tr")  # reels: content needs the left column
         x = pp["x"] if corner == "tr" else W - pp["x"] - W * pp["s"]
-        return {**FULL, "inset": (0, 0, H - CROP_BOTTOM, 0, 40 if is_paper() else 250), "x": x, "y": pp["y"], "s": pp["s"], "ring": 1, "ms": 1.25, "my": 120}
+        return {**FULL, "inset": (0, 0, H - CROP_BOTTOM, 0, THEME.get("pip_r", 250)), "x": x, "y": pp["y"], "s": pp["s"], "ring": 1, "ms": 1.25, "my": 120}
     if t == "pip_circle":
         c, r = g["circle"], 560
         s = c["r"] / r
@@ -765,6 +1342,13 @@ CSS_TEMPLATE = """
 @font-face { font-family: "Naskh"; font-weight: 400 700; src: url("assets/fonts/NotoNaskhArabic.ttf"); }
 @font-face { font-family: "Marker"; src: url("assets/fonts/PermanentMarker-Regular.woff2") format("woff2"); font-display: block; }
 @font-face { font-family: "Hand"; font-weight: 700; src: url("assets/fonts/Caveat-Bold.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Mono"; font-weight: 400; src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Mono"; font-weight: 700; src: url("assets/fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Bangers"; src: url("assets/fonts/Bangers-Regular.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Shrikhand"; src: url("assets/fonts/Shrikhand-Regular.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Pixel"; font-weight: 400 700; src: url("assets/fonts/PixelifySans.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Anton"; src: url("assets/fonts/Anton-Regular.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "TiltNeon"; src: url("assets/fonts/TiltNeon-Regular.woff2") format("woff2"); font-display: block; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
 #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050505; }
@@ -880,11 +1464,11 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
     lb = zones.get("label")
     inner = []
     kind = pn.get("kind")
-    paper = is_paper()
+    paper = THEME.get("backdrop") == "kit"   # a style kit (paper, brutal, terminal, chalk)
     # panel box (canvas px) and the sliding sheet ("pin") inside it. Paper splits get a torn edge that overlaps
     # the speaker a little, plus room for the paper's drop shadow.
     TEAR, SH = 44, 40
-    torn = paper and t in ("split", "split_reverse")
+    torn = bool(THEME.get("torn")) and t in ("split", "split_reverse")
     if torn and t == "split_reverse":
         p_top, p_h, pin_top, pin_h = 0, h + TEAR + SH, 0, h + TEAR
     elif torn:
@@ -913,7 +1497,7 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
     else:
         dots = B.uid("dt")
         inner.append(f'<div class="gbg"{clip_in}></div><div class="dots" id="{dots}"{clip_in}></div>')
-        if not paper:  # ruled paper lines stay still
+        if not THEME.get("still"):  # kit backgrounds (ruled paper, scanlines...) stay still
             B.tw(f'tl.fromTo("#{dots}",{{x:0,y:0}},{{x:52,y:52,duration:{e - s:.3f},ease:"none"}},{s:.3f});')
         if b is None:
             b = (60, 160, 960, 1600)
@@ -1010,9 +1594,9 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
             inner.append(f'<div class="content" id="{cid}" style="{box}"><div id="{qid}"><div class="quote">“{esc(pn.get("text", ""))}”</div>{by}</div></div>')
     pin = B.uid("pi")
     theme = pn.get("theme") or L.get("theme") or ve.CFG.get("brand", {}).get("panel_theme", "dark")
-    if paper:  # always ink on paper: default = ruled notebook sheet, "light" = grid paper
-        cls = "panel light" + (" grid" if theme == "light" else "")
-        pcls = "pin torn" if torn else "pin sheet"
+    if paper:  # kit panels: "ink" = dark text on light, "dark" = light text on dark; "light" panels -> .alt variant
+        cls = "panel" + (" light" if THEME.get("panels") == "ink" else "") + (" alt" if theme == "light" else "")
+        pcls = "pin torn" if torn else ("pin sheet" if THEME.get("enter") == "sheet" else "pin")
     else:
         cls, pcls = "panel" + (" light" if theme == "light" else ""), "pin"
     pstyle = (f'top:{p_top}px;height:{p_h}px;visibility:hidden'
@@ -1021,9 +1605,42 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
                   f'<div class="{pcls}" id="{pin}" style="top:{pin_top}px;height:{pin_h}px;{clip_out}">{"".join(inner)}</div></div>')
     B.tw(f'tl.set("#{pid}",{{autoAlpha:1}},{s - 0.05:.3f});')
     B.tw(f'tl.set("#{pid}",{{autoAlpha:0}},{s - 0.05 + dur:.3f});')
-    if paper and not torn:  # a sheet of paper slides in crooked, and is pulled away sideways
+    enter = THEME.get("enter") if paper and not torn and t not in ("split", "split_reverse") else None
+    if enter == "sheet":  # a sheet of paper slides in crooked, and is pulled away sideways
         B.tw(f'tl.fromTo("#{pin}",{{yPercent:104,rotation:7}},{{yPercent:0,rotation:0,duration:0.55,ease:"power3.out"}},{s:.3f});')
         B.tw(f'tl.to("#{pin}",{{xPercent:-112,rotation:-9,duration:0.45,ease:"power3.in"}},{e:.3f});')
+    elif enter == "slide":  # hard, snappy slide up with a little overshoot
+        B.tw(f'tl.fromTo("#{pin}",{{yPercent:100}},{{yPercent:0,duration:0.5,ease:"back.out(1.3)"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{yPercent:-100,duration:0.4,ease:"power3.in"}},{e:.3f});')
+    elif enter == "wipe":  # drawn on left to right, erased right to left
+        B.tw(f'tl.fromTo("#{pin}",{{clipPath:"inset(0% 100% 0% 0%)"}},{{clipPath:"inset(0% 0% 0% 0%)",duration:0.6,ease:"power2.inOut"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{clipPath:"inset(0% 0% 0% 100%)",duration:0.45,ease:"power2.in"}},{e:.3f});')
+    elif enter == "flicker":  # CRT power-on flicker / power-off
+        B.tw(f'tl.fromTo("#{pin}",{{opacity:0,scaleY:0.02}},{{opacity:1,scaleY:1,duration:0.35,ease:"steps(5)"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{opacity:0,scaleY:0.02,duration:0.3,ease:"steps(4)"}},{e:.3f});')
+    elif enter == "pop":  # comic panel punches in, tilted, and flies out
+        B.tw(f'tl.fromTo("#{pin}",{{scale:0.4,rotation:-12,opacity:0}},{{scale:1,rotation:0,opacity:1,duration:0.45,ease:"back.out(2.2)"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{scale:1.3,rotation:8,opacity:0,duration:0.35,ease:"power3.in"}},{e:.3f});')
+    elif enter == "plot":  # plotted top to bottom like a printer, wiped away upwards
+        B.tw(f'tl.fromTo("#{pin}",{{clipPath:"inset(0% 0% 100% 0%)"}},{{clipPath:"inset(0% 0% 0% 0%)",duration:0.7,ease:"power1.inOut"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{clipPath:"inset(100% 0% 0% 0%)",duration:0.4,ease:"power2.in"}},{e:.3f});')
+    elif enter == "neon":  # tube sign stutters on, then switches off
+        for k, (dt, op) in enumerate([(0, 0), (0.05, 0.7), (0.1, 0.1), (0.16, 0.9), (0.21, 0.3), (0.28, 1)]):
+            B.tw(f'tl.set("#{pin}",{{opacity:{op}}},{s + dt:.3f});')
+        B.tw(f'tl.set("#{pin}",{{opacity:0.4}},{e:.3f});')
+        B.tw(f'tl.set("#{pin}",{{opacity:1}},{e + 0.06:.3f});')
+        B.tw(f'tl.to("#{pin}",{{opacity:0,duration:0.2,ease:"power2.in"}},{e + 0.12:.3f});')
+    elif enter == "pixel":  # blocky stepped zoom in / out
+        B.tw(f'tl.fromTo("#{pin}",{{scale:0,opacity:1}},{{scale:1,duration:0.35,ease:"steps(6)"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{scale:0,duration:0.3,ease:"steps(5)"}},{e:.3f});')
+    elif enter == "smash":  # smashes in from big and blurred, the frame shakes on impact, blasts out
+        B.tw(f'tl.fromTo("#{pin}",{{scale:2.2,opacity:0,filter:"blur(30px)"}},{{scale:1,opacity:1,filter:"blur(0px)",duration:0.28,ease:"power4.in"}},{s:.3f});')
+        for k, (dx, dy) in enumerate([(-18, 10), (14, -12), (-10, 6), (7, -5), (-3, 2), (0, 0)]):
+            B.tw(f'tl.to("#{pin}",{{x:{dx},y:{dy},duration:0.04,ease:"none"}},{s + 0.28 + k * 0.04:.3f});')
+        B.tw(f'tl.to("#{pin}",{{scale:1.4,opacity:0,filter:"blur(18px)",duration:0.3,ease:"power3.in"}},{e:.3f});')
+    elif enter == "groovy":  # bouncy swirl in, swirl out
+        B.tw(f'tl.fromTo("#{pin}",{{scale:0.7,rotation:-8,yPercent:30,opacity:0}},{{scale:1,rotation:0,yPercent:0,opacity:1,duration:0.6,ease:"elastic.out(1,0.6)"}},{s:.3f});')
+        B.tw(f'tl.to("#{pin}",{{scale:0.7,rotation:8,yPercent:-30,opacity:0,duration:0.4,ease:"back.in(1.6)"}},{e:.3f});')
     else:
         to_val = "opacity:1" if frm.startswith("opacity") else frm.split(":")[0] + ":0"
         B.tw(f'tl.fromTo("#{pin}",{{{frm}}},{{{to_val},duration:0.45,ease:"power3.out"}},{s:.3f});')
@@ -1075,7 +1692,7 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
         frm = prev_state if L["start"] - prev_end < 0.6 else FULL
         B.tw(f'tl.fromTo("#spk-clip",{st_js(frm)},{{...{st_js(st)},duration:{D},ease:"power3.inOut",immediateRender:false}},{L["start"]:.3f});')
         B.tw(f'tl.fromTo("#spk-move",{{y:0,scale:1}},{{y:{st["my"]},scale:{st["ms"]},duration:{D},ease:"power3.inOut",immediateRender:false}},{L["start"]:.3f});')
-        B.tw(f'tl.set("#spk-punch",{{scale:1}},{L["start"]:.3f});')
+        B.tw(f'tl.set("#spk-punch",{{scale:1,rotation:0,x:0}},{L["start"]:.3f});')
         if st["ring"]:
             t_, r_, b_, l_, rad = st["inset"]
             # ring lives in canvas space: offset = clip transform + scaled inset (clip-path is scaled with the clip)
@@ -1106,11 +1723,14 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
     def in_layout(t):
         return any(L["start"] - 0.1 <= t <= L["end"] + 0.5 for L in layouts)
 
-    # punch zoom on jump cuts (full layout only) + emphasis zooms
-    punch = ve.CFG.get("brand", {}).get("punch_zoom", 1.1)
-    for k, c in enumerate(cuts):
-        if not in_layout(c):
-            B.tw(f'tl.set("#spk-punch",{{scale:{punch if k % 2 == 0 else 1}}},{c:.3f});')
+    # the style's edit grammar (tools/grammar.py): jump-cut camera moves + signature transitions
+    G = grammar.get(THEME.get("name", ""))
+    cut_events = []
+    grammar.cut_moves(B, G, cuts, in_layout, total, cut_events)
+    grammar.transitions(B, G, layouts, total, cut_events)
+    for ev in cut_events:
+        ev.setdefault("colors", vfx.RECIPES.get(THEME.get("name", ""), {}).get("colors", ["#ffffff", "#FFD84D"]))
+    VFX_EVENTS.extend(cut_events)
     for z in zooms:
         B.tw(f'tl.to("#spk-punch",{{scale:{z["scale"]},duration:0.45,ease:"power2.out"}},{z["start"]:.3f});')
         B.tw(f'tl.to("#spk-punch",{{scale:1,duration:0.35,ease:"power2.inOut"}},{max(z["start"] + 0.5, z["end"] - 0.35):.3f});')
@@ -1121,6 +1741,24 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
             if L["start"] <= t < L["end"]:
                 return L["type"]
         return "full"
+
+    def join_spans(spans, rtl):
+        # In RTL captions, keep runs of consecutive Latin words in reading order (e.g. "Cloud Primero").
+        if not rtl:
+            return "".join(spans)
+        out, run = [], []
+        for sp in spans + [None]:
+            if sp is not None and ' lat"' in sp:
+                run.append(sp)
+                continue
+            if len(run) > 1:
+                out.append('<span class="ltrrun" style="display:inline-flex;direction:ltr;gap:inherit;align-items:inherit">' + "".join(run) + '</span>')
+            else:
+                out.extend(run)
+            run = []
+            if sp is not None:
+                out.append(sp)
+        return "".join(out)
 
     for c in cues:
         cid = B.uid("cp")
@@ -1148,8 +1786,8 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
                 B.tw(f'tl.set("#{wid}",{{attr:{{class:"cw {cls}"}},scale:1}},{max(we, ws + 0.04):.3f});')
         B.html.append(f'<div id="{cid}" class="clip cap" data-start="{c["s"]:.3f}" data-duration="{max(0.1, c["e"] - c["s"]):.3f}" '
                       f'data-track-index="4" style="left:{box[0]}px;width:{box[2]}px;top:{box[1]}px"><div class="capin" id="{cid}i" style="direction:{"rtl" if rtl else "ltr"}">'
-                      f'{"".join(spans)}</div></div>')
-        B.tw(f'tl.fromTo("#{cid}i",{{scale:0.8}},{{scale:1,duration:0.16,ease:"back.out(2.5)"}},{c["s"]:.3f});')
+                      f'{join_spans(spans, rtl)}</div></div>')
+        B.tw(grammar.cap_in(G, f"#{cid}i", c["s"]))
 
     # overlays
     for o in overlays:
@@ -1206,6 +1844,7 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
         B.html.append(f'<div id="{fid}w" class="clip" data-start="{f:.3f}" data-duration="0.4" data-track-index="6" style="position:absolute;inset:0;z-index:60">'
                       f'<div class="flash" id="{fid}"></div></div>')
         B.tw(f'tl.fromTo("#{fid}",{{opacity:0.9}},{{opacity:0,duration:0.35,ease:"power2.out"}},{f:.3f});')
+    vfx.render(B, VFX_EVENTS)
     B.html.append('<div id="prog"></div>')
     B.tw(f'tl.fromTo("#prog",{{scaleX:0}},{{scaleX:1,duration:{total:.3f},ease:"none"}},0);')
     for k, (t, src, vol) in enumerate(sfx_list):
@@ -1259,7 +1898,7 @@ def cmd_hyper(args):
     PLATFORM = args.platform or fx.get("platform") or ve.CFG.get("brand", {}).get("platform", "reels")
     wide = [a for a in (fx.get("avoid") or []) if a[2] >= W * 0.5 and a[1] > H * 0.4]
     CROP_BOTTOM = min([a[1] for a in wide] + [H])
-    theme = getattr(args, "theme", None) or fx.get("theme") or ve.CFG.get("brand", {}).get("theme", "midnight")
+    theme = getattr(args, "theme", None) or fx.get("theme") or ve.CFG.get("brand", {}).get("theme", "paper")
     set_theme(theme)
     # a theme with its own look (paper) wins over the config defaults; fx.json / CLI still override it
     THEME["typography"] = fx.get("typography") or THEME.get("typography") or ve.CFG.get("brand", {}).get("typography", "default")
@@ -1280,7 +1919,8 @@ def cmd_hyper(args):
         (hf / "assets" / "base.mp4").unlink()
         link_or_copy(base, hf / "assets" / "base.mp4")
     for f in ("NotoNastaliqUrdu.ttf", "Poppins-Black.ttf", "Poppins-ExtraBold.ttf", "Inter.ttf", "PlayfairDisplay-Italic.ttf",
-              "NotoNaskhArabic.ttf", "PermanentMarker-Regular.woff2", "Caveat-Bold.woff2"):
+              "NotoNaskhArabic.ttf", "PermanentMarker-Regular.woff2", "Caveat-Bold.woff2", "JetBrainsMono-Regular.woff2",
+              "JetBrainsMono-Bold.woff2", "Bangers-Regular.woff2", "Shrikhand-Regular.woff2", "TiltNeon-Regular.woff2", "PixelifySans.woff2", "Anton-Regular.woff2"):
         link_or_copy(ve.FONTS / f, hf / "assets" / "fonts" / f)
     for f in (ve.ASSETS / "sfx").glob("*.mp3"):
         link_or_copy(f, hf / "assets" / "sfx" / f.name)
@@ -1342,8 +1982,10 @@ def cmd_hyper(args):
         sfx += [(0.0, SFX("whoosh-cinematic"), 0.45), (0.12, SFX("impact-bass-1"), 0.3)]
     for L in layouts:
         sfx.append((L["start"], SFX("riser") if L["type"] == "bg_swap" else SFX("whoosh-short"), 0.35))
-        if is_paper():  # the sheet lands / the card clicks into place
+        if THEME.get("click"):  # the sheet lands / the card clicks into place
             sfx.append((L["start"] + 0.45, SFX("click-soft"), 0.5))
+        elif THEME.get("impact"):  # bass hit when the panel smashes in
+            sfx.append((L["start"] + 0.28, SFX("impact-bass-1"), 0.5))
         for t in (L["panel"].get("times") or []):
             sfx.append((t, SFX("click-soft"), 0.55))
         if L["panel"].get("kind") in ("stat", "logo", "icon"):
@@ -1360,6 +2002,15 @@ def cmd_hyper(args):
     for f in flashes:
         sfx.append((f, SFX("impact-bass-1"), 0.35))
     sfx = sorted(x for x in sfx if x[0] < total - 0.3)
+
+    manual = []
+    for m in fx.get("vfxEvents", []):
+        t = ve.remap_time(float(m["at"]), segs)
+        if t is not None:
+            manual.append(dict(m, at=t))
+    VFX_EVENTS[:] = vfx.plan(THEME.get("name", ""), layouts, overlays, flashes, total, str(fx.get("vfx", "normal")), manual)
+    if VFX_EVENTS:
+        print(f"vfx: {len(VFX_EVENTS)} effects ({THEME.get('name')} style)")
 
     problems = validate(layouts, overlays, cues, cap_full, fx.get("avoid") or [], layout_at, total)
     for r in report:
@@ -1506,6 +2157,93 @@ def cmd_gallery(args):
     cmd_hyper(a)
 
 
+DEMO_WORDS = ("So today I will show you how to get your first internship . "
+              "First build strong basics then apply on LinkedIn every day . "
+              "Most students never do this . Eighty percent skip it").split()
+
+
+def cmd_styles(args):
+    """Style board: the same short demo (hook, split + flow, pip + list, stat) rendered in every style,
+    4 snapshots per style -> output/_styles/style-board.jpg (+ one JPG per style). With a video/project,
+    the demo uses a 16 s clip of it, so the user sees their own footage in each style."""
+    themes = [t.strip() for t in args.only.split(",")] if args.only else list(STYLE_INFO)
+    bad = [t for t in themes if t not in THEMES]
+    if bad:
+        sys.exit(f"unknown style(s): {bad} - choose from {list(THEMES)}")
+    out = ve.OUT / "_styles"
+    out.mkdir(parents=True, exist_ok=True)
+    dur = 16.5
+    demo = ve.WORK / "_styles_demo.mp4"
+    if args.video:
+        src = ve.resolve_video(args.video)
+        at = args.at if args.at is not None else min(20.0, max(0.0, ve.probe(src)["duration"] - dur - 1))
+        vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1"
+        ve.run([ve.FFMPEG, "-y", "-v", "error", "-ss", f"{at:.2f}", "-t", f"{dur}", "-i", src, "-vf", vf, "-r", "30",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", demo])
+    else:
+        ve.run([ve.FFMPEG, "-y", "-v", "error", "-f", "lavfi", "-i", f"gradients=s=1080x1920:r=30:d={dur}:speed=0.01",
+                "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{dur}", "-c:v", "libx264", "-preset", "veryfast",
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", demo])
+    # demo transcript (English) and edit
+    segs, cur, t = [], [], 0.4
+    for w in DEMO_WORDS:
+        if w == ".":
+            segs.append({"start": cur[0]["start"], "end": cur[-1]["end"], "text": " ".join(x["word"] for x in cur), "words": cur})
+            cur, t = [], t + 0.35
+            continue
+        cur.append({"start": round(t, 2), "end": round(t + 0.3, 2), "word": w, "prob": 1.0})
+        t += 0.36
+    if cur:
+        segs.append({"start": cur[0]["start"], "end": cur[-1]["end"], "text": " ".join(x["word"] for x in cur), "words": cur})
+    fx = {"hook": {"text": "Your FIRST\ninternship", "duration": 2.8},
+          "layouts": [
+              {"start": 3.2, "end": 7.8, "type": "split_reverse", "panel": {
+                  "kind": "flow", "title": "The Plan", "at": [3.6, 4.4, 5.2],
+                  "steps": [{"text": "Learn basics", "icon": "📚"}, {"text": "Apply daily", "icon": "🚀"}, {"text": "Get hired", "icon": "🎉"}]}},
+              {"start": 8.3, "end": 12.3, "type": "pip", "panel": {
+                  "kind": "list", "title": "Your CV", "items": ["Real projects", "GitHub link", "One page"], "at": [8.6, 9.0, 9.4]}},
+              {"start": 12.8, "end": 16.2, "type": "broll", "panel": {"kind": "stat", "value": 80, "suffix": "%", "label": "skip this step"}}]}
+    snaps = "1.6,6.6,11.2,15.0"
+    board_rows = []
+    base_from = None
+    for th in themes:
+        d = ve.WORK / f"_style-{th}"
+        d.mkdir(parents=True, exist_ok=True)
+        src = d / "source.mp4"
+        src.unlink(missing_ok=True)
+        link_or_copy(demo, src)
+        ve.save_json(d / "transcript.json", {"language": "en", "segments": segs})
+        ve.save_json(d / "fx.json", dict(fx, theme=th))
+        (d / "edl.json").unlink(missing_ok=True)
+        if base_from and not (d / "base.mp4").exists():   # the cut/cleaned base video is the same for every style
+            for f in ("base.mp4", "base.stamp"):
+                shutil.copy2(base_from / f, d / f)
+        print(f"\n=== style: {th} - {STYLE_INFO.get(th, '')}")
+        cmd_hyper(_default_args(str(src), snap=snaps, snap_only=True, theme=th))
+        base_from = base_from or d
+        shots = ve.WORK / f"_style-{th}" / "hf" / ".hyperframes" / "artifacts" / "snapshots"
+        latest = max(shots.iterdir(), key=lambda p: p.stat().st_mtime)
+        frames = sorted(latest.glob("frame-*.png"))[:4]
+        row = out / f"{th}.jpg"
+        label = STYLE_INFO.get(th, th).replace(":", "\\:").replace("'", "").replace(",", "\\,")
+        inputs = sum([["-i", str(f)] for f in frames], [])
+        filt = "".join(f"[{i}:v]scale=360:640[s{i}];" for i in range(len(frames)))
+        filt += "".join(f"[s{i}]" for i in range(len(frames))) + f"hstack=inputs={len(frames)},pad=iw:ih+90:0:90:color=0x141414," \
+                f"drawtext=fontfile=assets/fonts/Poppins-Black.ttf:text='{label}':x=24:y=28:fontsize=28:fontcolor=white"
+        ve.run([ve.FFMPEG, "-y", "-v", "error", *inputs, "-filter_complex", filt, "-frames:v", "1", "-q:v", "3", row],
+               cwd=ve.ROOT)
+        board_rows.append(row)
+        shutil.rmtree(ve.OUT / f"_style-{th}", ignore_errors=True)   # demo captions .srt, not needed
+    if len(board_rows) > 1:
+        inputs = sum([["-i", str(r)] for r in board_rows], [])
+        ve.run([ve.FFMPEG, "-y", "-v", "error", *inputs, "-filter_complex",
+                "".join(f"[{i}:v]" for i in range(len(board_rows))) + f"vstack=inputs={len(board_rows)}",
+                "-frames:v", "1", "-q:v", "3", out / "style-board.jpg"])
+    print("\nSTYLE BOARD:", out / ("style-board.jpg" if len(board_rows) > 1 else board_rows[0].name))
+    for r in board_rows:
+        print("  ", r)
+
+
 def cmd_clean(args):
     name = args.video.strip("/\\")
     if (ve.RAW / name).is_dir():          # project: never merge just to delete
@@ -1549,7 +2287,7 @@ def add_parsers(sub):
     p.add_argument("--platform", choices=["reels", "youtube"], help="reels = keep text clear of TikTok/Reels/Shorts UI")
     p.add_argument("--preview", action="store_true", help="build, then open the browser preview instead of rendering")
     p.add_argument("--theme", choices=list(THEMES), help="visual theme (default from fx.json / config brand.theme)")
-    p.add_argument("--caption-style", choices=["editorial", "pill", "karaoke", "box", "neon", "pop", "color", "paper"])
+    p.add_argument("--caption-style", choices=["editorial", "pill", "karaoke", "box", "neon", "pop", "color", "paper", "brutal", "terminal", "chalk", "comic", "blueprint", "neon-sign", "retro", "pixel", "hero"])
     p.add_argument("--caption-color", help="highlight colour of the spoken word, e.g. #FFE14D")
     p.set_defaults(fn=cmd_hyper)
 
@@ -1563,6 +2301,12 @@ def add_parsers(sub):
     p.add_argument("--render", action="store_true")
     p.add_argument("--theme", choices=list(THEMES), help="theme to show the templates in")
     p.set_defaults(fn=cmd_gallery)
+
+    p = sub.add_parser("styles", help="style board: the same demo in every edit style (to pick a style before editing)")
+    p.add_argument("video", nargs="?", help="project / video to use as the demo footage (default: a plain gradient)")
+    p.add_argument("--at", type=float, help="start second of the 16 s demo clip taken from the video")
+    p.add_argument("--only", help="comma-separated styles, e.g. paper,brutal")
+    p.set_defaults(fn=cmd_styles)
 
     p = sub.add_parser("clean", help="delete work/<video>/ (keeps raw original and output)")
     p.add_argument("video")

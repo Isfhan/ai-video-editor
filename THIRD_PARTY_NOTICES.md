@@ -12,6 +12,12 @@ The project's own code is licensed under Apache-2.0 (see `LICENSE`). The followi
 | Inter | `assets/fonts/` | SIL Open Font License 1.1 |
 | Playfair Display | `assets/fonts/` | SIL Open Font License 1.1 |
 | Caveat (bold, latin subset) | `assets/fonts/Caveat-Bold.woff2` | SIL Open Font License 1.1 (`OFL-Caveat.txt`) |
+| JetBrains Mono | `assets/fonts/JetBrainsMono-*.woff2` | SIL Open Font License 1.1 (`OFL-JetBrainsMono.txt`) |
+| Bangers | `assets/fonts/Bangers-Regular.woff2` | SIL Open Font License 1.1 (`OFL-Bangers.txt`) |
+| Shrikhand | `assets/fonts/Shrikhand-Regular.woff2` | SIL Open Font License 1.1 (`OFL-Shrikhand.txt`) |
+| Pixelify Sans | `assets/fonts/PixelifySans.woff2` | SIL Open Font License 1.1 (`OFL-PixelifySans.txt`) |
+| Anton | `assets/fonts/Anton-Regular.woff2` | SIL Open Font License 1.1 (`OFL-Anton.txt`) |
+| Tilt Neon | `assets/fonts/TiltNeon-Regular.woff2` | SIL Open Font License 1.1 (`OFL-TiltNeon.txt`) |
 | Permanent Marker | `assets/fonts/PermanentMarker-Regular.woff2` | Apache-2.0 (`LICENSE-PermanentMarker.txt`) |
 | simple-icons (brand icon paths, exported to JSON) | `assets/icons/simple-icons.json` | CC0 1.0 (`assets/icons/SIMPLE-ICONS-LICENSE.md`). Brand marks remain trademarks of their owners. |
 | Sound effects (pop, whoosh, riser, impact, sparkle, click) | `assets/sfx/` | Pixabay Content License (`assets/sfx/CREDITS.md`), sourced via the HyperFrames media skill. Free for commercial use; do not redistribute them as a standalone sound pack. |

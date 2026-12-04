@@ -6,7 +6,8 @@ description: Edit the user's videos from raw/<project>/ - merge shots, fix the t
 # Edit video
 
 Follow the **Workflow** section of `AGENTS.md` in the repository root, step by step (0 Project, 1 Inspect,
-2 Transcribe + fix, 3 Cut, 4 Design fx.json, 5 Build + look, 6 Render + verify). Read `LOCAL.md` first if it
+2 Transcribe + fix, 3 Cut, 4 Ask the style (show the style board), 5 Design fx.json, 6 Build + look +
+browser preview, wait for the user's OK, 7 Render + verify). Read `LOCAL.md` first if it
 exists (the user's personal preferences).
 
 Quality bar: every video must look like a premium, professionally edited reel. Decide every effect from what is

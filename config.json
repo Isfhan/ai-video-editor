@@ -29,8 +29,8 @@
   },
 
   "brand": {
-    "theme": "mono",
-    "typography": "editorial",
+    "theme": "paper",
+    "typography": "default",
     "accent": "#FF3B30",
     "highlight": "#FFD400",
     "title_font": "Arial Black",
@@ -40,7 +40,7 @@
 
   "captions": {
     "style": "classic",
-    "highlight_style": "editorial",
+    "highlight_style": "pill",
     "fonts": {
       "ur": "Noto Nastaliq Urdu",
       "hi": "Nirmala UI",

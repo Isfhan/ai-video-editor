@@ -37,8 +37,8 @@ runs a health check. It is safe to run again. Details and troubleshooting: [SETU
 ## Edit your first video
 1. Tell your agent: **"new project my-first-video"**.
 2. Put your clips in `raw\my-first-video\` (several shots are merged in order).
-3. Tell your agent: **"edit my-first-video"**. Add a style if you like: *"in the paper style"*,
-   *"midnight theme"*, *"karaoke captions"*.
+3. Tell your agent: **"edit my-first-video"**. It shows you the style board and asks which style you want
+   (or say it up front: *"in the paper style"*, *"terminal style"*).
 4. Look at the snapshots it shows you, ask for changes, watch the browser preview, then let it render.
 5. When you are happy: *"clean my-first-video"* removes the large working files.
 
@@ -59,15 +59,34 @@ runs a health check. It is safe to run again. Details and troubleshooting: [SETU
 | `raw/` `work/` `output/` | Your clips, temporary working files, finished videos. **Never committed.** |
 
 ## Looks
-- **Themes:** `mono` (Mono Pro, default: black & white, red accent), `paper` (paper explainer: notebook and grid
-  paper, torn edges, tape, sticky notes, marker handwriting, cards that click in), `midnight`, `sunset`,
-  `emerald` (animated shader backgrounds), `classic`.
-- **Captions:** Editorial Emphasis (default), paper, pill, karaoke, box, neon, pop. Urdu/Arabic-script aware.
+- **10 edit styles** (your agent asks which one before every edit):
+
+  | style | look |
+  |---|---|
+  | `paper` | notebook / grid paper, torn edges, tape, sticky notes, marker handwriting (default) |
+  | `comic` | comic book: halftone dots, action bursts, speech bubbles |
+  | `neon` | glowing neon signs on a dark brick wall |
+  | `retro` | 70s groovy: rainbow arcs, chunky titles, bouncy |
+  | `hero` | superhero movie: red & gold metal, shiny 3D titles, sparks, smash-ins |
+  | `pixel` | 8-bit video-game UI, RPG dialogue boxes |
+  | `blueprint` | engineering drawing: white grid on blue, technical labels |
+  | `brutal` | Bold Pop: bright flat colours, thick black outlines, hard shadows |
+  | `terminal` | hacker / coding: green monospace on black, scanlines |
+  | `chalk` | chalkboard: slate, chalk handwriting, hand-drawn boxes |
+
+  **See them all on your own footage:** `.venv\Scripts\python.exe tools\ve.py styles <project>` writes
+  `output\_styles\style-board.jpg`.
+- **Captions:** each style has a matching caption look (paper strip, narration box, neon tube, groovy pill,
+  blueprint label, sticker box, console, chalk, pill, karaoke, box, pop). Urdu/Arabic-script aware.
 - **Layouts:** split screen, reversed split, picture-in-picture (box or circle), framed card, full-screen
   cutaway, background swap (speaker cut out, big words behind them).
 - **16 explainer templates:** flow, timeline, bar chart, percentage ring, do/don't, CV mockup, typing email,
   code editor, search, phone app, list, compare, stat, logo, kinetic text, quote. See them all:
   `.venv\Scripts\python.exe tools\ve.py gallery --theme paper`.
+- **Edit grammar per style:** each style cuts differently: its own jump-cut camera moves, transitions and
+  caption motion (comic panel smashes, hero whip-pans, retro iris, pixel blocks, ...).
+- **VFX per style:** confetti, comic POW! bursts, neon flicker, film grain, scan lines, glitches, chalk dust,
+  pixel bursts, hero sparks and shockwaves, timed to the graphics automatically.
 - **Also:** official logos, stickers, name cards, hook titles, zooms, flash transitions, sound effects, safe
   zones for the TikTok/Reels/Shorts buttons, GPU (NVENC) rendering.
 
@@ -92,6 +111,7 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |
 | `hyper <name>` | Final render to `output/<name>/` |
+| `styles [<name>]` | Style board: the same demo in every style, to pick one |
 | `gallery [--theme X]` | Snapshot every graphic template |
 | `clean <name> [--all]` | Delete the working files of a project |
 

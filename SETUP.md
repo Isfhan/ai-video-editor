@@ -64,7 +64,7 @@ You are setting up AI Video Editor in the current folder on Windows. Follow thes
    - ffmpeg and ffprobe paths are found
    - `faster-whisper: 1.2.1`
    - `CUDA devices: 1` on an NVIDIA PC (0 is fine on a CPU-only PC)
-   - all 8 fonts are listed (Poppins x2, Inter, Playfair, Noto Nastaliq, Noto Naskh, Permanent Marker, Caveat)
+   - all 15 fonts are listed (Poppins x2, Inter, Playfair, Noto Nastaliq, Noto Naskh, Permanent Marker, Caveat, JetBrains Mono x2, Bangers, Shrikhand, Tilt Neon, Pixelify Sans, Anton)
    - `nvenc : yes` needs NVIDIA driver 610 or newer; otherwise CPU encoding is used automatically
 4. **Smoke test** (optional, about 2 minutes): `.venv\Scripts\python.exe tools\ve.py gallery` builds the template gallery and must print `lint: 0 error(s)`. If you can view images, look at the contact-sheet JPG it prints.
 5. **Secrets:** the user puts `PIXABAY_API_KEY=...` in `.env`. Never print or commit it (it is git-ignored).

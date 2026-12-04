@@ -24,13 +24,13 @@ import json
 import re
 
 KINDS = {"flow", "timeline", "bars", "ring", "dodont", "doc", "email", "code", "search", "phone"}
-STYLE = ""   # "paper" when the paper theme is active (set by hyper.set_theme)
+UNDERLINE = ""   # height of the theme's title underline/marker ("26px", "100%"), "" = none (set by hyper.set_theme)
 
 
 def title_fx(tw, tid: str, t: float):
-    """Paper theme: the red marker squiggle under a title draws itself on."""
-    if STYLE == "paper":
-        tw(f'tl.fromTo("#{tid}",{{backgroundSize:"0% 26px"}},{{backgroundSize:"100% 26px",duration:0.5,ease:"power2.inOut"}},{t + 0.3:.3f});')
+    """Style kits (paper, chalk, brutal): the marker stroke under/behind a title draws itself on."""
+    if UNDERLINE:
+        tw(f'tl.fromTo("#{tid}",{{backgroundSize:"0% {UNDERLINE}"}},{{backgroundSize:"100% {UNDERLINE}",duration:0.5,ease:"power2.inOut"}},{t + 0.3:.3f});')
 
 CSS = """
 .mg-title { font: 900 78px Poppins; color: ACCENT; margin-bottom: 36px; line-height: 1.1; text-align: center; }

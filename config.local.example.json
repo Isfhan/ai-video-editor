@@ -5,7 +5,7 @@
     "Wrongname": "RightName"
   },
   "brand": {
-    "theme": "mono",
+    "theme": "paper",
     "accent": "#FF3B30"
   }
 }

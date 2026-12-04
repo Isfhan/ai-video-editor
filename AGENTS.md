@@ -17,8 +17,10 @@ are the video editor. All tools are plain command-line programs, so any agent th
 - One folder per project: everything lives in `work/<project>/`; finished videos go to `output/<project>/`.
   `clean <project>` removes the work folder once the user is happy.
 - Always read and fix the transcript before designing the edit; you decide every effect from what is said.
-- Always build and look at snapshots (`--snap-only`) before rendering; offer the browser preview before the
-  final render. The overlap validator must be clean (no `OVERLAP` lines) and lint must show 0 errors.
+- Ask which edit style the user wants for every video (step 4) and show them the style board first.
+- Always build and look at snapshots (`--snap-only`) before rendering. Then **always open the browser preview
+  (`preview <name>`), give the user the link and wait for their OK before the final render** - every video, every
+  re-render. The overlap validator must be clean (no `OVERLAP` lines) and lint must show 0 errors.
 - Everything runs locally. Do not upload videos anywhere. Stock b-roll needs `PIXABAY_API_KEY` in `.env` -
   never print or commit it.
 - Do not install other third-party video plugins or agent skills without asking the user.
@@ -61,7 +63,32 @@ before editing.
 good take) and off-topic parts with `cut <name> --remove A-B` (original seconds), `--drop i j`, `--add A-B`.
 Tell the user briefly what you cut.
 
-### 4. Design the edit: write `work/<name>/fx.json`
+### 4. Choose the edit style (ask the user, every video)
+Unless the user already named a style, **ask which edit style they want before designing the edit**, and show
+them the style board so they can see each look first:
+- `styles <name>` renders the same 16 s demo (hook, split + flow, picture-in-picture + list, stat) in every style
+  using a clip of their own video (`--at <second>` picks the clip, `--only paper,brutal` limits the styles), and
+  writes `output/_styles/style-board.jpg` (plus one JPG per style). Look at it yourself, then point the user to it.
+- The styles (fx.json `"theme"`):
+
+| style | look | good for |
+|---|---|---|
+| `paper` | notebook / grid paper, torn edges, tape, sticky notes, marker handwriting (default) | explainers, tips, storytelling |
+| `comic` | comic book: halftone dots, action-line bursts, speech bubbles, narration-box captions | stories, fun tips, reactions |
+| `neon` | glowing pink/cyan neon tubes on a dark brick wall, panels flicker on | night vibe, motivation, hype |
+| `retro` | 70s groovy: cream paper, rainbow arcs, chunky Shrikhand titles, bouncy entrances | lifestyle, nostalgia, warm talks |
+| `blueprint` | engineering drawing: white grid on blue, mono labels, outlined numbers, plotted in | how things work, systems, plans |
+| `hero` | superhero movie: red & gold metal, shiny 3D titles, energy sparks, smash-in with camera shake + bass hit | motivation, big wins, success stories |
+| `pixel` | 8-bit video-game UI: RPG dialogue boxes, stepped pixel shadows, HP-bar charts | gaming, coding, fun challenges |
+| `brutal` | Bold Pop: bright flat colours, thick black outlines, hard shadows, caps captions | energetic tips, lists, hooks |
+| `terminal` | green monospace on black, scanlines, `> prompt` titles, inverted highlights | coding, tech, developer careers |
+| `chalk` | classroom slate, chalk handwriting, hand-drawn boxes, wooden frame | teaching, concepts, lessons |
+
+Every style is a kit that brings their own captions and typography, so leave
+`captionStyle` unset with them. Their panels: `"theme": "light"` on a panel switches to the kit's alternate
+background (grid paper, mint, blue halftone, amber terminal, black slate, ...) for rhythm.
+
+### 5. Design the edit: write `work/<name>/fx.json`
 Times are ORIGINAL video seconds; use exact word times from `transcript.json`. The full schema is in the
 docstrings at the top of `tools/hyper.py` and `tools/mg.py`.
 
@@ -88,21 +115,32 @@ only when real footage clearly helps. `gallery` renders every template.
 
 Layouts: `split_reverse` (panel top, speaker bottom), `pip` (speaker box + panel), `pip_circle`, `broll`
 (full-screen panel or footage, voice continues), `card`, `bg_swap`, `split` (b-roll only in reels mode).
+**Edit grammar:** a style changes how the video is cut, not just its look (`tools/grammar.py`): jump-cut camera
+moves (paper gentle punch-ins, comic tilted punches, retro slow drift, pixel stepped zooms, hero whip-pan punches,
+terminal glitch cuts, neon flicker cuts), a signature transition at every switch between speaker and graphic (paper
+sheet, comic panel smash, colour bars, retro iris, blueprint grid wipe, chalk eraser, pixel blocks, hero light
+streak, glitch, flicker) and how captions arrive. When you change a video's style, also re-think the fx.json plan
+for it (e.g. comic: more bg_swap words and callouts; hero: more stats, zooms and big moments; chalk/blueprint:
+more flows and diagrams) instead of only swapping `"theme"`.
+**VFX:** every style has its own effects layer (`tools/vfx.py`), fired automatically on the hook, when a graphic
+arrives, on punchline graphics (stat / ring / logo / card), on flashes and on callouts: paper confetti, comic
+POW!/BAM! starbursts, neon flicker, retro film grain + rainbow shockwaves, blueprint scan lines, terminal glitches,
+chalk dust, pixel bursts + LEVEL UP!, hero sparks + gold shockwaves + light streaks. fx.json `"vfx"`: `off` / `low` /
+`normal` (default) / `high`; `"vfxEvents": [{"at": 12.3, "kind": "burst"}]` adds one at an exact moment (kinds:
+burst, ring, sweep, scan, word (+ `"text"`), glitch, flicker). Check effect moments with `--snap`.
 Overlays: `hook` (from frame 0), `callouts`, `stickers`, `lowerThirds` (a new speaker), `flashes` (shot or
 topic changes), `zooms` (punchlines, full shots only).
 
 Style rules:
-- Default look (`config.json`): theme **Mono Pro** (black & white, red accent) and **Editorial Emphasis**
-  captions and typography: word-by-word reveal with one big key word per caption, Playfair italic titles. Other
-  themes: `midnight`, `sunset`, `emerald` (animated mesh-gradient shader), `classic`, and `paper`.
-  Caption looks: `pill`, `karaoke`, `box`, `neon`, `pop`, `paper`. Set them per video with `"theme"`,
+- Default look (`config.json`): the **paper** style. Other styles: see the table in step 4.
+  Caption looks: `pill`, `karaoke`, `box`, `neon`, `pop` (each kit uses its own). Set them per video with `"theme"`,
   `"captionStyle"`, `"captionColor"` and `"emphasis": [words]` in fx.json, or `--theme` / `--caption-style` /
   `--caption-color`. Use `"theme": "light"` (white) on some panels for rhythm.
 - **Paper theme** (`"theme": "paper"`, for "paper / paper-cut / notebook / collage explainer" requests): panels
   become notebook paper (`"theme": "light"` panels become grid paper) that slide in like sheets; split screens get
   torn paper edges; cards are taped and click in; titles are marker handwriting with a red underline; hook and
   callouts are sticky notes; the speaker becomes a polaroid in `pip` and a die-cut sticker in `bg_swap`. It brings
-  its own paper-strip captions, so leave `captionStyle` unset. Preview it with `gallery --theme paper`.
+  its own paper-strip captions, so leave `captionStyle` unset. Preview any style with `gallery --theme <style>`.
 - Change the visual every ~8-20 s. Graphics or b-roll should cover ~35-50% of the runtime, never wall-to-wall,
   and the same layout should not repeat twice in a row.
 - B-roll must match the words; generic stock hurts retention. Use concrete English queries, e.g.
@@ -111,14 +149,14 @@ Style rules:
   `--platform youtube` for long-form. The planner and validator enforce zones and report moved or dropped items.
 - Keep callouts and stickers to ~1 per 15-30 s; never two things in the top band at once.
 
-### 5. Build and look (no render)
+### 6. Build and look (no render)
 `hyper <name> --snap-only` prints the planner report, runs the overlap validator and lint, and snapshots every
 layout. **Look at the snapshots and fix anything ugly** (cramped text, covered faces, bad b-roll). Add frames
 with `--snap 12.5,40` (edited-timeline seconds).
 **Browser preview:** `preview <name>` opens the live HyperFrames preview (free, local, at `127.0.0.1:3002`).
 Stop it with `preview <name> --stop`.
 
-### 6. Render and verify
+### 7. Render and verify
 `hyper <name>` writes `output/<name>/<name>_final.mp4` and `.srt` (GPU NVENC encoding when the NVIDIA driver is
 610+, otherwise CPU). Then `frames output/<name>/<name>_final.mp4 --count 8` and check loudness (~ -14 LUFS).
 Report the path, duration before -> after, and the effects used.
@@ -131,7 +169,7 @@ Report the path, duration before -> after, and the effects used.
 - `tools/ve.py` - toolkit (probe, frames, transcribe, fix, plan, cut, render, clips, projects, doctor)
 - `tools/hyper.py` - HyperFrames engine (layouts, zones, overlap validator, themes, captions, panels, preview,
   gallery, background swap, logos, clean)
-- `tools/mg.py` - motion-graphics templates; `tools/stock.py` - stock b-roll + progress
+- `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
 - `assets/` - fonts (OFL), icons (simple-icons, CC0), sfx (Pixabay), shaders (MIT), user folders: logo/, music/,
