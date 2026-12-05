@@ -1,0 +1,102 @@
+{
+ "name": "Isometric Infographic",
+ "about": "a flat isometric diorama on cream, pinned labels with leaders, icon counts, colour-coded like a legend",
+ "bg": "#F2E6D0",
+ "bg2": "#EBDDC2",
+ "alt": "#E3EEF6",
+ "texture": "dots",
+ "tex": "#3B2F2A14",
+ "ink": "#3B2F2A",
+ "sub": "#7A6A58",
+ "card": "#FBF6EC",
+ "card_ink": "#3B2F2A",
+ "accent": "#3C82C4",
+ "accent2": "#D9A13A",
+ "accent3": "#4F8C40",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Poppins",
+ "body_font": "Poppins",
+ "title_weight": 600,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.12em",
+ "line": 2,
+ "line_color": "#3B2F2A",
+ "radius": 10,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FBF6EC",
+  "ink": "#3B2F2A",
+  "hi": "#3C82C4",
+  "hi_ink": "#FFFFFF",
+  "line": 2,
+  "radius": 10,
+  "upper": false,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "contrast(1.03) saturate(.95)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#3C82C4",
+   "#D9A13A",
+   "#6BA85A",
+   "#C8503A"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#3C82C4",
+     "width": 10
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D9A13A",
+     "width": 12
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#3C82C4"
+    }
+   ]
+  ]
+ }
+}

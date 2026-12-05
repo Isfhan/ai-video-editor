@@ -1,0 +1,89 @@
+{
+ "name": "Paper-cut Lightbox",
+ "about": "layered cut paper in a backlit box, cool night ladder, warm amber windows, one seal red",
+ "bg": "#0A1330",
+ "bg2": "#16204A",
+ "alt": "#3F5A92",
+ "texture": "paper",
+ "tex": "#FFFFFF0A",
+ "dark": true,
+ "ink": "#F6EBD8",
+ "sub": "#9DB0D8",
+ "card": "#16204A",
+ "card_ink": "#F6EBD8",
+ "accent": "#FFB862",
+ "accent2": "#C8372D",
+ "accent3": "#FFB862",
+ "accent3_ink": "#0A1330",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 0,
+ "radius": 4,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "glow",
+ "caption": {
+  "bg": "#0A1330",
+  "ink": "#F6EBD8",
+  "hi": "#FFB862",
+  "hi_ink": "#0A1330",
+  "radius": 6,
+  "font": "title",
+  "size": 56
+ },
+ "speaker": "contrast(1.05) saturate(.9) sepia(.15) brightness(.98)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.3
+ },
+ "enter": "sheet",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.04,
+  "trans": "iris",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#FFB862",
+   "#FFD9A0",
+   "#C8372D"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#FFB862"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFB862",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 10,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

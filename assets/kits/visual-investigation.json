@@ -1,0 +1,81 @@
+{
+ "name": "Visual Investigation",
+ "about": "a cold evidence desk: greyscale sources on one clock, frames circled in red, the key line highlighted",
+ "bg": "#0B0C0E",
+ "bg2": "#141619",
+ "alt": "#1B1E22",
+ "texture": "none",
+ "dark": true,
+ "ink": "#ECEAE4",
+ "sub": "#8B9097",
+ "card": "#141619",
+ "card_ink": "#ECEAE4",
+ "accent": "#FF4A2E",
+ "accent_ink": "#0B0C0E",
+ "accent2": "#4A4F57",
+ "accent3": "#E4E0D4",
+ "accent3_ink": "#1D1D1B",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 500,
+ "tracking": "-0.01em",
+ "line": 1,
+ "line_color": "#2E3238",
+ "radius": 2,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#141619",
+  "ink": "#ECEAE4",
+  "hi": "#FF4A2E",
+  "hi_ink": "#0B0C0E",
+  "line": 1,
+  "radius": 2,
+  "font": "title",
+  "size": 56
+ },
+ "speaker": "grayscale(1) contrast(1.15) brightness(.96)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.04,
+  "trans": "flicker",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#FF4A2E",
+   "#ECEAE4"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FF4A2E",
+     "width": 6
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF4A2E",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

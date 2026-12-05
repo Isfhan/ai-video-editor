@@ -1,0 +1,84 @@
+{
+ "name": "Watercolor Brush",
+ "about": "a field-journal page that paints itself: see-through brush strokes on warm cotton paper, handwritten notes",
+ "bg": "#F4EBDA",
+ "bg2": "#EDE1CA",
+ "alt": "#E2EAEE",
+ "texture": "paper",
+ "tex": "#5F748614",
+ "ink": "#3A2E24",
+ "sub": "#6E5D4C",
+ "card": "#FAF4E8",
+ "card_ink": "#3A2E24",
+ "accent": "#C8442A",
+ "accent_ink": "#FAF4E8",
+ "accent2": "#5F7486",
+ "accent3": "#8EA860",
+ "accent3_ink": "#2A2219",
+ "title_font": "PlayfairI",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 18,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F4EBDA",
+  "ink": "#3A2E24",
+  "hi": "#C8442A",
+  "hi_ink": "#FAF4E8",
+  "radius": 18,
+  "font": "title",
+  "size": 58
+ },
+ "speaker": "saturate(.9) contrast(1.02) sepia(.1) brightness(1.03)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.18
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.04,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#9FB4C4",
+   "#8EA860",
+   "#C8442A",
+   "#E8C27A"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C8442A",
+     "width": 6
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ]
+ }
+}

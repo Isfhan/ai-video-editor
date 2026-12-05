@@ -283,8 +283,8 @@ cuts, transitions, effects, a film texture and the speaker's colour come from th
   camera, transitions) and its poster, then write `assets/kits/<slug>.json` in your own words and values: palette,
   texture, fonts (the bundled ones: Poppins, Inter, PlayfairI, Marker, Hand, Mono, Bangers, Shrikhand, Pixel, Anton,
   TiltNeon), box/caption shapes, `speaker` filter (e.g. `grayscale(1)` for black-and-white film), `overlay`,
-  `grammar` (cut, transition, caption motion) and `vfx`. Check it with `styles <name> --only lemo:<slug>` and look at
-  the board before you design the edit. Ask the user before committing a new kit to the repo.
+  `grammar` (cut, transition, caption motion) and `vfx`. Run `kits --check --only <slug>` (allowed values, fonts, text contrast), then
+  `styles <name> --only lemo:<slug>` and look at the board before you design the edit. Ask the user before committing a new kit to the repo.
 - Design fx.json for the look (e.g. newsreel: place/date `card`s and `timeline`s; blueprint: `flow`s and diagrams;
   caption-news: big `text` panels and `stat`s). Optional, ask first (several minutes each): 3-6 animated scene clips
   made with the library's toolkit (method 3, sized 1080x960 for `split_reverse`, 1080x1920 for `broll`) for the

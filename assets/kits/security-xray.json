@@ -1,0 +1,88 @@
+{
+ "name": "Security X-ray",
+ "about": "checkpoint scanner console: dark navy, plain mono machine text, amber flags, green clears, scan wipes",
+ "bg": "#080F1A",
+ "bg2": "#0E1828",
+ "alt": "#13213A",
+ "texture": "grid",
+ "tex": "#9FB4D60C",
+ "dark": true,
+ "ink": "#EEF2F7",
+ "sub": "#8696AE",
+ "card": "#0E1828",
+ "card_ink": "#EEF2F7",
+ "accent": "#FFB23A",
+ "accent2": "#60E88C",
+ "accent3": "#60E88C",
+ "accent3_ink": "#080F1A",
+ "title_font": "Mono",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 700,
+ "upper": true,
+ "tracking": "0.06em",
+ "line": 1,
+ "line_color": "#8696AE66",
+ "radius": 4,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0A1220",
+  "ink": "#EEF2F7",
+  "hi": "#FFB23A",
+  "hi_ink": "#080F1A",
+  "radius": 2,
+  "size": 54
+ },
+ "speaker": "contrast(1.08) saturate(.85)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.2
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "bars",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#8EC5FF",
+   "#FFB23A",
+   "#60E88C"
+  ],
+  "hook": [
+   [
+    "scan",
+    {
+     "color": "#8EC5FF"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {
+     "color": "#8EC5FF"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFB23A",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "glitch",
+    {}
+   ]
+  ]
+ }
+}

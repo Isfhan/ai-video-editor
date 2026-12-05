@@ -1,0 +1,88 @@
+{
+ "name": "Vintage Engraving Collage",
+ "about": "old engravings cut out with a white margin, laid over torn flat colour and moved like paper puppets",
+ "bg": "#ECDFC2",
+ "bg2": "#E3D2AE",
+ "alt": "#E1AB3B",
+ "texture": "paper",
+ "tex": "#221C1712",
+ "ink": "#221C17",
+ "sub": "#5A4C3E",
+ "card": "#F6EEDB",
+ "card_ink": "#221C17",
+ "accent": "#C65F3A",
+ "accent_ink": "#F6EEDB",
+ "accent2": "#2F7F7A",
+ "accent3": "#E1AB3B",
+ "accent3_ink": "#221C17",
+ "title_font": "PlayfairI",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 0,
+ "shadow": "soft",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#221C17",
+  "ink": "#F6EEDB",
+  "hi": "#E1AB3B",
+  "hi_ink": "#221C17",
+  "radius": 0,
+  "size": 54
+ },
+ "speaker": "sepia(.3) contrast(1.1) saturate(.75)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.2
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.07,
+  "trans": "whip",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#C65F3A",
+   "#2F7F7A",
+   "#E1AB3B",
+   "#F6EEDB"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C65F3A",
+     "width": 14
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 10
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#2F7F7A"
+    }
+   ]
+  ]
+ }
+}

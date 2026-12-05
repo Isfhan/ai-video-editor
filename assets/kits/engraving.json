@@ -1,0 +1,88 @@
+{
+ "name": "Copperplate Engraving",
+ "about": "a fine-line intaglio print on cream paper, tone from hatching, a thin watercolour wash added by hand",
+ "bg": "#F1E8D2",
+ "bg2": "#E8DDC2",
+ "alt": "#F4EDDB",
+ "texture": "hatch",
+ "tex": "#1C151016",
+ "ink": "#1C1510",
+ "sub": "#5E4A38",
+ "card": "#F4EDDB",
+ "card_ink": "#1C1510",
+ "accent": "#9A6A34",
+ "accent2": "#A9C3CF",
+ "accent3": "#D9962A",
+ "accent3_ink": "#1C1510",
+ "title_font": "PlayfairI",
+ "body_font": "PlayfairI",
+ "title_weight": 700,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.12em",
+ "line": 1,
+ "line_color": "#1C1510",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#F4EDDB",
+  "ink": "#1C1510",
+  "hi": "#D9962A",
+  "hi_ink": "#1C1510",
+  "radius": 2,
+  "size": 58,
+  "upper": false
+ },
+ "speaker": "grayscale(.6) sepia(.35) contrast(1.12)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "sheet",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#9A6A34",
+   "#D9962A",
+   "#A9C3CF"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#D9962A"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#1C1510",
+     "width": 4
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#A9C3CF"
+    }
+   ]
+  ]
+ }
+}

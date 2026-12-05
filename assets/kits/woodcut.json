@@ -1,0 +1,84 @@
+{
+ "name": "Woodcut Print",
+ "about": "black relief block on laid paper, light carved out with knife and gouge, one burning colour at most",
+ "bg": "#EFE6D2",
+ "bg2": "#E6DAC0",
+ "alt": "#F6EFDF",
+ "texture": "hatch",
+ "tex": "#14121014",
+ "ink": "#141210",
+ "sub": "#4A4238",
+ "card": "#F6EFDF",
+ "card_ink": "#141210",
+ "accent": "#C4541F",
+ "accent_ink": "#141210",
+ "accent2": "#141210",
+ "accent3": "#141210",
+ "accent3_ink": "#EFE6D2",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.03em",
+ "line": 3,
+ "line_color": "#141210",
+ "radius": 0,
+ "shadow": "hard",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#EFE6D2",
+  "ink": "#141210",
+  "hi": "#C4541F",
+  "hi_ink": "#141210",
+  "radius": 0,
+  "font": "title",
+  "size": 58
+ },
+ "speaker": "grayscale(1) contrast(1.35) brightness(1.02) sepia(.08)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.22
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.07,
+  "trans": "sheet",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#141210",
+   "#C4541F",
+   "#EFE6D2"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C4541F",
+     "width": 14
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#141210"
+    }
+   ]
+  ]
+ }
+}

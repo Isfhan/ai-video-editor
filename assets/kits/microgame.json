@@ -1,0 +1,114 @@
+{
+ "name": "Microgame Frenzy",
+ "about": "loud game-show stage, shouted command words, outlined lettering, every beat faster than the last",
+ "bg": "#2A0F5C",
+ "bg2": "#3D168F",
+ "alt": "#5A1440",
+ "texture": "lines",
+ "tex": "#FFFFFF10",
+ "dark": true,
+ "ink": "#FFFFFF",
+ "sub": "#FFC9A3",
+ "card": "#1A1030",
+ "card_ink": "#FFFFFF",
+ "accent": "#FF2E88",
+ "accent2": "#1FD1D1",
+ "accent3": "#FFC928",
+ "accent3_ink": "#1A1030",
+ "title_font": "Bangers",
+ "body_font": "Poppins",
+ "title_weight": 400,
+ "body_weight": 800,
+ "upper": true,
+ "tracking": "0.03em",
+ "line": 4,
+ "line_color": "#1A1030",
+ "radius": 18,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#1A1030",
+  "hi": "#FF2E88",
+  "hi_ink": "#FFFFFF",
+  "line": 4,
+  "radius": 18,
+  "upper": false,
+  "size": 60
+ },
+ "speaker": "saturate(1.15) contrast(1.06)",
+ "enter": "smash",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.12,
+  "trans": "panel",
+  "cap": "slam"
+ },
+ "vfx": {
+  "colors": [
+   "#FF2E88",
+   "#FFC928",
+   "#1FD1D1"
+  ],
+  "hook": [
+   [
+    "word",
+    {
+     "text": "GO!"
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 20
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 10,
+     "spread": 220
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFC928",
+     "width": 16
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 22
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFC928"
+    }
+   ]
+  ]
+ }
+}

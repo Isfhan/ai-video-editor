@@ -1,0 +1,82 @@
+{
+ "name": "Silhouette Rhythm",
+ "about": "flat black figures against a sinking sunset sky, poses and words landing hard on the beat",
+ "bg": "#FFB347",
+ "bg2": "#E0245C",
+ "alt": "#FFD08A",
+ "texture": "none",
+ "ink": "#090307",
+ "sub": "#380A52",
+ "card": "#FFF6DC",
+ "card_ink": "#090307",
+ "accent": "#090307",
+ "accent2": "#380A52",
+ "accent3": "#FFF6DC",
+ "accent3_ink": "#090307",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 700,
+ "upper": true,
+ "tracking": "0.02em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#1A083D",
+  "ink": "#FFF6DC",
+  "hi": "#FFB347",
+  "hi_ink": "#090307",
+  "radius": 0,
+  "size": 60
+ },
+ "speaker": "contrast(1.12) saturate(1.1) sepia(.18) brightness(.98)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.12
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "whip",
+  "cap": "pop"
+ },
+ "vfx": {
+  "colors": [
+   "#FFF6DC",
+   "#FFB347",
+   "#FC4D2B"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FFF6DC",
+     "width": 10,
+     "glow": true
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFB347",
+     "width": 14,
+     "glow": true
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#090307"
+    }
+   ]
+  ]
+ }
+}

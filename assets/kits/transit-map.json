@@ -1,0 +1,93 @@
+{
+ "name": "Transit Map",
+ "about": "a metro diagram on a printed sheet: lines at 45 degree steps, white stops, outlined interchange capsules",
+ "bg": "#F2EEE5",
+ "bg2": "#EAE4D7",
+ "alt": "#BCD6EA",
+ "texture": "paper",
+ "tex": "#1B1C1E0d",
+ "ink": "#1B1C1E",
+ "sub": "#4A4740",
+ "card": "#FFFFFF",
+ "card_ink": "#1B1C1E",
+ "accent": "#E3002B",
+ "accent_ink": "#FFFFFF",
+ "accent2": "#24346E",
+ "accent3": "#FFC20E",
+ "accent3_ink": "#1B1C1E",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "tracking": "-0.01em",
+ "line": 3,
+ "line_color": "#1B1C1E",
+ "radius": 40,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#1B1C1E",
+  "hi": "#E3002B",
+  "hi_ink": "#FFFFFF",
+  "line": 3,
+  "radius": 40,
+  "size": 56
+ },
+ "speaker": "contrast(1.03) saturate(.95)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.2
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "iris",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#E3002B",
+   "#0098D4",
+   "#00A651",
+   "#FFC20E",
+   "#8E3E98"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#E3002B",
+     "width": 8
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#1B1C1E",
+     "width": 6
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#E3002B",
+     "width": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#0098D4",
+     "width": 6
+    }
+   ]
+  ]
+ }
+}

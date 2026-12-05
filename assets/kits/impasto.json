@@ -1,0 +1,98 @@
+{
+ "name": "Impasto Oil Painting",
+ "about": "a moving oil painting of thick knife strokes: warm sunset light, cool violet shade, one vivid subject",
+ "bg": "#F1D3A2",
+ "bg2": "#E7B987",
+ "alt": "#C9B8E0",
+ "texture": "hatch",
+ "tex": "#8A5A3A1a",
+ "ink": "#2E2238",
+ "sub": "#5B4A63",
+ "card": "#F7E6C8",
+ "card_ink": "#2E2238",
+ "accent": "#D8342B",
+ "accent2": "#3F6FB5",
+ "accent3": "#F2C14E",
+ "accent3_ink": "#2E2238",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 4,
+ "shadow": "soft",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#F7E6C8",
+  "ink": "#2E2238",
+  "hi": "#D8342B",
+  "hi_ink": "#F7E6C8",
+  "radius": 6,
+  "font": "title",
+  "size": 60
+ },
+ "speaker": "saturate(1.1) contrast(1.05) sepia(.08)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.2
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#D8342B",
+   "#F2C14E",
+   "#3F6FB5",
+   "#2F9E7A"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F2C14E",
+     "width": 14
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 16
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F2C14E"
+    }
+   ]
+  ]
+ }
+}

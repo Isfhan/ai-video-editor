@@ -1,0 +1,80 @@
+{
+ "name": "Crayon World 3D",
+ "about": "a 3D world redrawn in crayon a dozen times a second, scribbled hatching on still paper",
+ "bg": "#F6F0E2",
+ "bg2": "#EDE5D2",
+ "alt": "#E7F1F8",
+ "texture": "hatch",
+ "tex": "#2C2F6B12",
+ "ink": "#2C2F6B",
+ "sub": "#5A5D8F",
+ "card": "#FBF7EC",
+ "card_ink": "#2C2F6B",
+ "accent": "#C8452F",
+ "accent2": "#6CB24A",
+ "accent3": "#F2D43A",
+ "accent3_ink": "#2C2F6B",
+ "title_font": "Hand",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 3,
+ "line_color": "#2C2F6B",
+ "radius": 10,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#FBF7EC",
+  "ink": "#2C2F6B",
+  "hi": "#F2D43A",
+  "hi_ink": "#2C2F6B",
+  "radius": 10,
+  "size": 58
+ },
+ "speaker": "contrast(1.03) saturate(1.05)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "erase",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#C8452F",
+   "#F2D43A",
+   "#8CC3E8",
+   "#6CB24A"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C8452F",
+     "width": 10
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#8CC3E8"
+    }
+   ]
+  ]
+ }
+}

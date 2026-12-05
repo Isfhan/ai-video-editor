@@ -1,0 +1,79 @@
+{
+ "name": "Engineering Briefing Board",
+ "about": "a white enamel board with pinned photos, marker notes, blue measurements and one red verdict",
+ "bg": "#F3F1EB",
+ "bg2": "#E6E3DB",
+ "alt": "#FFFFFF",
+ "texture": "grain",
+ "tex": "#23272E0e",
+ "ink": "#23272E",
+ "sub": "#6C727B",
+ "card": "#FFFFFF",
+ "card_ink": "#23272E",
+ "accent": "#1F4FC8",
+ "accent2": "#D33A21",
+ "accent3": "#D33A21",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Marker",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 4,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F3F1EB",
+  "ink": "#23272E",
+  "hi": "#1F4FC8",
+  "hi_ink": "#FFFFFF",
+  "radius": 8,
+  "size": 58
+ },
+ "speaker": "contrast(1.04) saturate(.95)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.15
+ },
+ "enter": "sheet",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#1F4FC8",
+   "#D33A21",
+   "#23272E"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#D33A21",
+     "width": 8
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D33A21",
+     "width": 8
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#1F4FC8"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "name": "Art Deco",
+ "about": "gold keylines on warm black, sunbursts and stepped frames that open symmetrically from the centre",
+ "bg": "#0D0B09",
+ "bg2": "#1C160D",
+ "alt": "#10231F",
+ "texture": "lines",
+ "tex": "#C9A24B1f",
+ "dark": true,
+ "ink": "#F2E8D5",
+ "sub": "#C9A24B",
+ "card": "#15110C",
+ "card_ink": "#F3D98B",
+ "accent": "#C9A24B",
+ "accent2": "#8E1B2E",
+ "accent3": "#F3D98B",
+ "accent3_ink": "#0D0B09",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 600,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.14em",
+ "line": 2,
+ "line_color": "#C9A24B",
+ "radius": 0,
+ "shadow": "glow",
+ "title_mark": "underline",
+ "stat": "glow",
+ "caption": {
+  "bg": "#0D0B09",
+  "ink": "#F2E8D5",
+  "hi": "#C9A24B",
+  "hi_ink": "#0D0B09",
+  "radius": 0,
+  "size": 58,
+  "line": 2
+ },
+ "speaker": "contrast(1.08) saturate(.85) sepia(.15)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.3
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "bars",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#C9A24B",
+   "#F3D98B",
+   "#FFF4D2"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#F3D98B"
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C9A24B",
+     "width": 6,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#C9A24B"
+    }
+   ]
+  ]
+ }
+}

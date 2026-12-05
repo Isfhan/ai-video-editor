@@ -1,0 +1,88 @@
+{
+ "name": "Instruction Manual Art",
+ "about": "flat isometric line art on a printed page, big step numbers, one yellow for the part that matters",
+ "bg": "#F4F1EA",
+ "bg2": "#ECE8DF",
+ "alt": "#FFFFFF",
+ "texture": "none",
+ "ink": "#1E1D1B",
+ "sub": "#6B6862",
+ "card": "#FFFFFF",
+ "card_ink": "#1E1D1B",
+ "accent": "#F2C230",
+ "accent2": "#1E1D1B",
+ "accent3": "#F7D35A",
+ "accent3_ink": "#1E1D1B",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 3,
+ "line_color": "#1E1D1B",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#F4F1EA",
+  "ink": "#1E1D1B",
+  "hi": "#F2C230",
+  "hi_ink": "#1E1D1B",
+  "radius": 0,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "contrast(1.04) saturate(.9)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "sheet",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#F2C230",
+   "#1E1D1B",
+   "#2C66AC"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#F2C230",
+     "width": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F2C230",
+     "width": 12
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 160
+    }
+   ]
+  ]
+ }
+}

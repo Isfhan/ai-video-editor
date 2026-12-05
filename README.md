@@ -107,6 +107,7 @@ good model.
 | `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
 | `tools/stock.py` | Optional stock footage from Pixabay / Pexels. |
 | `tools/look.py` | Colour grades, DSLR light, background blur / swap, studio voice. |
+| `tools/lemokit.py`, `assets/kits/` | Lemo-Opuscar looks as full edit kits (the whole video in that look). |
 | `tools/parts.py` | Splits long videos into parts for Reels / Shorts. |
 | `tools/studio.py`, `tools/stylepicker.py` | The browser Studio and its style picker (one local page server). |
 | `tools/film.py` | Animated-film mode. |
@@ -167,6 +168,7 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `prepare`, `probe`, `frames` | Merge shots, inspect the video |
 | `transcribe`, `fix` | Speech to text, then correct it |
 | `plan`, `cut` | Find silences and bad takes, cut them |
+| `kits` | List the Lemo-Opuscar edit kits (`--check` validates them); use one with `"theme": "lemo:<look>"` |
 | `split <name>` | Over 3 min after cuts? Split into Reels/Shorts parts at sentence ends (`--parts 3`, `--parts 1` = keep full) |
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |

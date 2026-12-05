@@ -1,0 +1,97 @@
+{
+ "name": "Blob Simulation",
+ "about": "soft round critters on a printed lab board, five team colours, one mint result, clean rounded type",
+ "bg": "#EFE8DC",
+ "bg2": "#E9E2D5",
+ "alt": "#E0D7C7",
+ "texture": "grid",
+ "tex": "#C4B49A40",
+ "ink": "#262A3B",
+ "sub": "#5C5F6E",
+ "card": "#F4EEE3",
+ "card_ink": "#262A3B",
+ "accent": "#4A6FE3",
+ "accent2": "#E0607E",
+ "accent3": "#4FBF8F",
+ "accent3_ink": "#262A3B",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 0,
+ "radius": 22,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#ECE6DA",
+  "ink": "#262A3B",
+  "hi": "#4FBF8F",
+  "hi_ink": "#262A3B",
+  "radius": 18,
+  "size": 58
+ },
+ "speaker": "saturate(.95) contrast(1.03) brightness(1.02)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.1
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.07,
+  "trans": "iris",
+  "cap": "bounce"
+ },
+ "vfx": {
+  "colors": [
+   "#4A6FE3",
+   "#8B67D6",
+   "#E0607E",
+   "#F2604A",
+   "#F6BE45"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#4FBF8F",
+     "width": 10
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#4FBF8F",
+     "width": 5
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F6BE45"
+    }
+   ]
+  ]
+ }
+}

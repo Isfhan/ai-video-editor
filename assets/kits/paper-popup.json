@@ -1,0 +1,99 @@
+{
+ "name": "Paper Pop-up Book",
+ "about": "outlined storybook paper cards standing up from a real book, saturated colour under warm lamp light",
+ "bg": "#FFFAF0",
+ "bg2": "#F5EEDC",
+ "alt": "#DFF1D2",
+ "texture": "paper",
+ "tex": "#3A26180F",
+ "ink": "#3A2618",
+ "sub": "#6E5440",
+ "card": "#FFFFFF",
+ "card_ink": "#3A2618",
+ "accent": "#E8413A",
+ "accent2": "#3E8FD0",
+ "accent3": "#FFD23F",
+ "accent3_ink": "#3A2618",
+ "title_font": "Poppins",
+ "body_font": "Poppins",
+ "title_weight": 900,
+ "body_weight": 600,
+ "line": 4,
+ "line_color": "#3A2618",
+ "radius": 22,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#FFFAF0",
+  "ink": "#3A2618",
+  "hi": "#FFD23F",
+  "hi_ink": "#3A2618",
+  "line": 4,
+  "radius": 22,
+  "size": 58
+ },
+ "speaker": "saturate(1.05) contrast(1.04) sepia(.08) brightness(1.02)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.2
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "sheet",
+  "cap": "bounce"
+ },
+ "vfx": {
+  "colors": [
+   "#E8413A",
+   "#FFD23F",
+   "#9FD57A",
+   "#3E8FD0"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E8413A",
+     "width": 12
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFD23F"
+    }
+   ]
+  ]
+ }
+}

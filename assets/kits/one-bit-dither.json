@@ -1,0 +1,88 @@
+{
+ "name": "1-bit Dither",
+ "about": "two inks only, tone made of dots, chunky low-res type, inversion flashes for impact",
+ "bg": "#E9E6D6",
+ "bg2": "#E9E6D6",
+ "alt": "#DEDAC6",
+ "texture": "dots",
+ "tex": "#16161A22",
+ "ink": "#16161A",
+ "sub": "#16161A",
+ "card": "#E9E6D6",
+ "card_ink": "#16161A",
+ "accent": "#16161A",
+ "accent2": "#16161A",
+ "accent3": "#16161A",
+ "accent3_ink": "#E9E6D6",
+ "accent_ink": "#E9E6D6",
+ "title_font": "Pixel",
+ "body_font": "Mono",
+ "title_weight": 400,
+ "body_weight": 700,
+ "upper": true,
+ "line": 4,
+ "line_color": "#16161A",
+ "radius": 0,
+ "shadow": "hard",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#16161A",
+  "ink": "#E9E6D6",
+  "hi": "#E9E6D6",
+  "hi_ink": "#16161A",
+  "radius": 0,
+  "size": 54
+ },
+ "speaker": "grayscale(1) contrast(1.6) brightness(1.05)",
+ "overlay": {
+  "kind": "halftone",
+  "opacity": 0.2
+ },
+ "enter": "pixel",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.06,
+  "trans": "blocks",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#16161A",
+   "#E9E6D6"
+  ],
+  "hook": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {
+     "color": "#E9E6D6"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "flicker",
+    {}
+   ],
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 14
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

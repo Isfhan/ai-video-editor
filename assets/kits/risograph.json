@@ -27,7 +27,7 @@
   "bg": "#F4EEE2",
   "ink": "#24305E",
   "hi": "#FF48B0",
-  "hi_ink": "#F4EEE2",
+  "hi_ink": "#24305E",
   "radius": 6,
   "size": 60
  },

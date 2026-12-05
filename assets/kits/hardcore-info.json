@@ -1,0 +1,85 @@
+{
+ "name": "Line-Art Cutaway",
+ "about": "black technical line drawing on gridded white paper, numbered leaders, one orange accent path",
+ "bg": "#F6F5F0",
+ "bg2": "#EDEDEA",
+ "alt": "#FBFBF9",
+ "texture": "grid",
+ "tex": "#1414140d",
+ "ink": "#141414",
+ "sub": "#5A5955",
+ "card": "#FBFBF9",
+ "card_ink": "#141414",
+ "accent": "#FF4D1A",
+ "accent2": "#5A5955",
+ "accent3": "#FF4D1A",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.06em",
+ "line": 2,
+ "line_color": "#141414",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F6F5F0",
+  "ink": "#141414",
+  "hi": "#FF4D1A",
+  "hi_ink": "#FFFFFF",
+  "radius": 0,
+  "upper": false,
+  "font": "title",
+  "size": 58
+ },
+ "speaker": "contrast(1.04) saturate(.82)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#FF4D1A",
+   "#141414"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF4D1A",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FF4D1A"
+    }
+   ]
+  ]
+ }
+}

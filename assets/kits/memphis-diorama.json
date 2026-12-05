@@ -1,0 +1,100 @@
+{
+ "name": "Memphis Diorama",
+ "about": "flat Memphis primaries and pastels on warm white, indigo outlines, tiny patterns, bouncy pop-ins",
+ "bg": "#FFFCF6",
+ "bg2": "#FFF4E2",
+ "alt": "#FFE7A3",
+ "texture": "dots",
+ "tex": "#25214A12",
+ "ink": "#25214A",
+ "sub": "#625E80",
+ "card": "#FFFFFF",
+ "card_ink": "#25214A",
+ "accent": "#2F5BFF",
+ "accent2": "#FF7EB3",
+ "accent3": "#FFD234",
+ "accent3_ink": "#25214A",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 3,
+ "line_color": "#25214A",
+ "radius": 24,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#25214A",
+  "hi": "#FFD234",
+  "hi_ink": "#25214A",
+  "line": 3,
+  "radius": 28,
+  "size": 58
+ },
+ "speaker": "saturate(1.1) contrast(1.04) brightness(1.03)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.14
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "pop"
+ },
+ "vfx": {
+  "colors": [
+   "#FFD234",
+   "#FF7EB3",
+   "#5CC8FF",
+   "#5EDFB0",
+   "#B9A0FF"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF7EB3",
+     "width": 14
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#5CC8FF"
+    }
+   ]
+  ]
+ }
+}

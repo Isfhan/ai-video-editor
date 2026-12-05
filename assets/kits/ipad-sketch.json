@@ -1,0 +1,97 @@
+{
+ "name": "Tablet Sketch Explainer",
+ "about": "graphite lines on one cream page, colour blocks offset under the pencil, coral arrows, mustard highlights",
+ "bg": "#F3EADB",
+ "bg2": "#EFE3CF",
+ "alt": "#FBF5EA",
+ "texture": "paper",
+ "ink": "#43362E",
+ "sub": "#7A6A5E",
+ "card": "#FBF5EA",
+ "card_ink": "#43362E",
+ "accent": "#DC6A4C",
+ "accent2": "#D9C7AA",
+ "accent3": "#F1C04F",
+ "accent3_ink": "#43362E",
+ "title_font": "Hand",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 2,
+ "line_color": "#43362E",
+ "radius": 14,
+ "shadow": "offset",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FBF5EA",
+  "ink": "#43362E",
+  "hi": "#F1C04F",
+  "hi_ink": "#43362E",
+  "radius": 14,
+  "font": "body",
+  "size": 62
+ },
+ "speaker": "contrast(1.03) saturate(.92) sepia(.06)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.12
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "sheet",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#DC6A4C",
+   "#F1C04F",
+   "#43362E"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#DC6A4C",
+     "width": 8
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 160
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F1C04F"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "name": "Silkscreen Travel Poster",
+ "about": "opaque flat inks pulled layer by layer, stepped colour bands, slipped registration on cream stock",
+ "bg": "#F2E8D2",
+ "bg2": "#F6CD98",
+ "alt": "#EE9A73",
+ "texture": "paper",
+ "tex": "#1E3B3F14",
+ "ink": "#1E3B3F",
+ "sub": "#3E7079",
+ "card": "#FBF3E0",
+ "card_ink": "#1E3B3F",
+ "accent": "#E8553D",
+ "accent2": "#3E7079",
+ "accent3": "#F6CD98",
+ "accent3_ink": "#1E3B3F",
+ "title_font": "Anton",
+ "body_font": "Poppins",
+ "title_weight": 400,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.08em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "offset",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#1E3B3F",
+  "ink": "#F2E8D2",
+  "hi": "#F6CD98",
+  "hi_ink": "#1E3B3F",
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "contrast(1.08) saturate(.85) sepia(.1)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.07,
+  "trans": "bars",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#E8553D",
+   "#F6CD98",
+   "#3E7079"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#E8553D"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E8553D",
+     "width": 16
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#3E7079"
+    }
+   ]
+  ]
+ }
+}

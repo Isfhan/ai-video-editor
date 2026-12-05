@@ -1425,6 +1425,8 @@ def main():
     studio.add_parsers(sub)
     import parts  # noqa: E402  (split long videos into Reels/Shorts parts)
     parts.add_parsers(sub)
+    import lemokit  # noqa: E402  (Lemo-Opuscar looks as edit kits)
+    lemokit.add_parsers(sub)
 
     args = ap.parse_args()
     if not getattr(args, "fn", None):

@@ -1,0 +1,81 @@
+{
+ "name": "Pen Plotter",
+ "about": "a machine pen drawing the argument on cream paper: hatching, few inks, one red for the finding",
+ "bg": "#F1ECDF",
+ "bg2": "#E8E1CF",
+ "alt": "#EAE1CC",
+ "texture": "lines",
+ "tex": "#68666222",
+ "ink": "#16161C",
+ "sub": "#5E5C58",
+ "card": "#F7F3E8",
+ "card_ink": "#16161C",
+ "accent": "#CC221A",
+ "accent2": "#763C1A",
+ "accent3": "#E6DCC4",
+ "accent3_ink": "#16161C",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 2,
+ "line_color": "#16161C",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#F7F3E8",
+  "ink": "#16161C",
+  "hi": "#CC221A",
+  "hi_ink": "#FFFFFF",
+  "line": 2,
+  "radius": 0,
+  "size": 54
+ },
+ "speaker": "contrast(1.05) saturate(.8) sepia(.12)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.3
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.05,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#16161C",
+   "#763C1A",
+   "#CC221A"
+  ],
+  "hook": [
+   [
+    "scan",
+    {
+     "color": "#16161C"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#CC221A",
+     "width": 5
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#763C1A",
+     "width": 3
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "name": "Spreadsheet Film",
+ "about": "a plain office grid where cells are pixels, formulas type out the lines and rule colours paint the answer",
+ "bg": "#FFFFFF",
+ "bg2": "#F1F0EB",
+ "alt": "#F1F0EB",
+ "texture": "grid",
+ "tex": "#DAD9D3",
+ "ink": "#17120A",
+ "sub": "#5A574F",
+ "card": "#FFFFFF",
+ "card_ink": "#17120A",
+ "accent": "#2A2F6C",
+ "accent2": "#B8F25A",
+ "accent3": "#FFB21F",
+ "accent3_ink": "#17120A",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 500,
+ "line": 2,
+ "line_color": "#17120A",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FFF8C4",
+  "ink": "#17120A",
+  "hi": "#B8F25A",
+  "hi_ink": "#17120A",
+  "line": 2,
+  "radius": 0,
+  "size": 56
+ },
+ "speaker": "contrast(1.03) saturate(.95)",
+ "overlay": {
+  "kind": "none",
+  "opacity": 0.1
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.06,
+  "trans": "blocks",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#B8F25A",
+   "#E8382D",
+   "#2A2F6C",
+   "#FFB21F"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 8,
+     "spread": 160
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#B8F25A"
+    }
+   ]
+  ]
+ }
+}

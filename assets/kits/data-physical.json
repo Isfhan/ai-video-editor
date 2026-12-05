@@ -1,0 +1,89 @@
+{
+ "name": "Data Physicalization",
+ "about": "numbers built as real stacks of metal, wood and acrylic on a studio sweep, one orange reading",
+ "bg": "#E4E0D9",
+ "bg2": "#CFC9BF",
+ "alt": "#F2EFEA",
+ "texture": "none",
+ "ink": "#1C1D20",
+ "sub": "#55565A",
+ "card": "#F5F3EE",
+ "card_ink": "#1C1D20",
+ "accent": "#D4521C",
+ "accent2": "#9FD3D6",
+ "accent3": "#D2B07A",
+ "accent3_ink": "#1C1D20",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 0,
+ "radius": 10,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F5F3EE",
+  "ink": "#1C1D20",
+  "hi": "#D4521C",
+  "hi_ink": "#FFFFFF",
+  "radius": 6,
+  "size": 58
+ },
+ "speaker": "contrast(1.04) saturate(.92)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.15
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "blocks",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#D4521C",
+   "#C8CCD1",
+   "#D2B07A",
+   "#9FD3D6"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 10
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D4521C",
+     "width": 6
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 160
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#D2B07A"
+    }
+   ]
+  ]
+ }
+}

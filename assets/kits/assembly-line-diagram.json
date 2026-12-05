@@ -1,0 +1,91 @@
+{
+ "name": "Assembly-Line Diagram",
+ "about": "a flat factory cut-away where each step is a machine, spot colours as the legend, numbered stations",
+ "bg": "#F2ECE0",
+ "bg2": "#E9E1D0",
+ "alt": "#FBF7EE",
+ "texture": "none",
+ "ink": "#1D2030",
+ "sub": "#4B4F63",
+ "card": "#FBF7EE",
+ "card_ink": "#1D2030",
+ "accent": "#E04A2F",
+ "accent2": "#2E8D87",
+ "accent3": "#F3B23A",
+ "accent3_ink": "#1D2030",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 700,
+ "upper": true,
+ "tracking": "0.03em",
+ "line": 3,
+ "line_color": "#1D2030",
+ "radius": 3,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FBF7EE",
+  "ink": "#1D2030",
+  "hi": "#F3B23A",
+  "hi_ink": "#1D2030",
+  "radius": 3,
+  "size": 58,
+  "line": 3
+ },
+ "speaker": "contrast(1.05) saturate(.9)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.07,
+  "trans": "whip",
+  "cap": "drop"
+ },
+ "vfx": {
+  "colors": [
+   "#E04A2F",
+   "#F3B23A",
+   "#2E8D87"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F3B23A",
+     "width": 12
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F3B23A"
+    }
+   ]
+  ]
+ }
+}

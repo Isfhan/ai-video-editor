@@ -1,0 +1,108 @@
+{
+ "name": "Firefly Pointillism",
+ "about": "soft warm points of light on black that scatter and gather into shapes, words and scenes",
+ "bg": "#050708",
+ "bg2": "#060907",
+ "alt": "#0B110C",
+ "texture": "dots",
+ "tex": "#F0F5C80f",
+ "dark": true,
+ "ink": "#F5F2E2",
+ "sub": "#A6B279",
+ "card": "#0D120E",
+ "card_ink": "#F5ECC6",
+ "accent": "#F5ECC6",
+ "accent2": "#A3B286",
+ "accent3": "#96AA70",
+ "accent3_ink": "#050708",
+ "title_font": "Hand",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 0,
+ "radius": 28,
+ "shadow": "glow",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#050708",
+  "ink": "#F5ECC6",
+  "hi": "#F0F5C8",
+  "hi_ink": "#050708",
+  "radius": 12,
+  "font": "body",
+  "size": 58,
+  "plain": true
+ },
+ "speaker": "brightness(.92) contrast(1.08) saturate(.85) sepia(.12)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.4
+ },
+ "enter": "neon",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#F5ECC6",
+   "#F0F5C8",
+   "#A3B286"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 40
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 18,
+     "spread": 260
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 30
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#F0F5C8",
+     "width": 6,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 12,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

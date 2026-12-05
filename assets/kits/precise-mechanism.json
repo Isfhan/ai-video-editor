@@ -1,0 +1,77 @@
+{
+ "name": "Color-Coded Mechanism",
+ "about": "soft cel machine diagrams on off-white, each system its own muted hue, one red-orange for the hero part",
+ "bg": "#F3F0EA",
+ "bg2": "#ECE8E0",
+ "alt": "#E4DFD6",
+ "texture": "none",
+ "ink": "#25282D",
+ "sub": "#6E6A63",
+ "card": "#FBF9F5",
+ "card_ink": "#25282D",
+ "accent": "#E8472A",
+ "accent2": "#79B09F",
+ "accent3": "#E6B94F",
+ "accent3_ink": "#25282D",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 500,
+ "tracking": "-0.02em",
+ "line": 2,
+ "line_color": "#B9B2A5",
+ "radius": 14,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F3F0EA",
+  "ink": "#25282D",
+  "hi": "#E6B94F",
+  "hi_ink": "#25282D",
+  "radius": 8,
+  "size": 56
+ },
+ "speaker": "contrast(1.03) saturate(.9)",
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "panel",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#E6B94F",
+   "#79B09F",
+   "#8A97D4",
+   "#E8472A"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#E6B94F"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E8472A",
+     "width": 6
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#8A97D4",
+     "width": 4
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "name": "Mascot Screencast",
+ "about": "a clean light app interface redrawn by hand, a chunky pixel sprite at work, frosted caption pills",
+ "bg": "#F7F5F0",
+ "bg2": "#EFEBE3",
+ "alt": "#FFFFFF",
+ "texture": "none",
+ "ink": "#1F1E1C",
+ "sub": "#6E6B66",
+ "card": "#FFFFFF",
+ "card_ink": "#1F1E1C",
+ "accent": "#E07045",
+ "accent2": "#3A6FD8",
+ "accent3": "#E07045",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "tracking": "-0.02em",
+ "line": 1,
+ "line_color": "#00000017",
+ "radius": 14,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#2B2A28",
+  "ink": "#FFFFFF",
+  "hi": "#E07045",
+  "hi_ink": "#FFFFFF",
+  "radius": 40,
+  "font": "body",
+  "size": 56
+ },
+ "speaker": "contrast(1.03) saturate(.98)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.12,
+  "trans": "blocks",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#E07045",
+   "#1F1E1C",
+   "#3A6FD8"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 16
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E07045",
+     "width": 8
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 14
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#E07045"
+    }
+   ]
+  ]
+ }
+}

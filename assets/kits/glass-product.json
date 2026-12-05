@@ -1,0 +1,93 @@
+{
+ "name": "Glass Product Render",
+ "about": "a glass-and-metal hero in a black studio, strip-light glints, ultra-thin wide-tracked type",
+ "bg": "#050506",
+ "bg2": "#121316",
+ "alt": "#0C0D10",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F2F4F7",
+ "sub": "#8E949C",
+ "card": "#1A1C20",
+ "card_ink": "#F2F4F7",
+ "accent": "#8FD3FF",
+ "accent2": "#B49CFF",
+ "accent3": "#8FD3FF",
+ "accent3_ink": "#050506",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 300,
+ "body_weight": 400,
+ "tracking": "0.12em",
+ "line": 1,
+ "line_color": "#FFFFFF2E",
+ "radius": 28,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#2A2D33",
+  "ink": "#F2F4F7",
+  "hi": "#8FD3FF",
+  "hi_ink": "#050506",
+  "line": 1,
+  "radius": 28,
+  "font": "body",
+  "size": 56
+ },
+ "speaker": "contrast(1.08) saturate(.9)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.4
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "whip",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#8FD3FF",
+   "#B49CFF",
+   "#F2F4F7"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#F2F4F7"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "sweep",
+    {
+     "color": "#8FD3FF"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#8FD3FF",
+     "width": 6,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ]
+ }
+}

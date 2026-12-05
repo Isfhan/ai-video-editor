@@ -1,0 +1,84 @@
+{
+ "name": "Radar Sweep Documentary",
+ "about": "black ground where things appear only when a cold scan passes, thin type, one warm target",
+ "bg": "#05080C",
+ "bg2": "#0B1118",
+ "alt": "#0E141C",
+ "texture": "grid",
+ "tex": "#B3DBFF10",
+ "dark": true,
+ "ink": "#EEF2F6",
+ "sub": "#96A2B0",
+ "card": "#0B1118",
+ "card_ink": "#EEF2F6",
+ "accent": "#F2C48D",
+ "accent2": "#B3DBFF",
+ "accent3": "#B3DBFF",
+ "accent3_ink": "#05080C",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 300,
+ "body_weight": 500,
+ "tracking": "0.01em",
+ "line": 1,
+ "line_color": "#B3DBFF33",
+ "radius": 6,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#05080C",
+  "ink": "#EEF2F6",
+  "hi": "#F2C48D",
+  "hi_ink": "#05080C",
+  "radius": 4,
+  "size": 58
+ },
+ "speaker": "saturate(.55) contrast(1.12) brightness(.96)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.35
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#B3DBFF",
+   "#F2C48D"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F2C48D",
+     "width": 4
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#B3DBFF"
+    }
+   ]
+  ]
+ }
+}

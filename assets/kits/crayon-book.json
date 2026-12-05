@@ -1,0 +1,90 @@
+{
+ "name": "Crayon Picture Book",
+ "about": "a picture-book page drawn in wax crayon on warm paper, wobbly lines and handwritten words",
+ "bg": "#F4EFE3",
+ "bg2": "#ECE5D4",
+ "alt": "#FBFAF4",
+ "texture": "paper",
+ "ink": "#2D3263",
+ "sub": "#5A5F8A",
+ "card": "#FBFAF4",
+ "card_ink": "#2D3263",
+ "accent": "#D4483C",
+ "accent2": "#79ACD9",
+ "accent3": "#F5C63C",
+ "accent3_ink": "#2D3263",
+ "title_font": "Hand",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 3,
+ "line_color": "#2D3263",
+ "radius": 14,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#FBFAF4",
+  "ink": "#2D3263",
+  "hi": "#F5C63C",
+  "hi_ink": "#2D3263",
+  "radius": 14,
+  "size": 58
+ },
+ "speaker": "contrast(1.02) saturate(1.05) brightness(1.03)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.05,
+  "trans": "sheet",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#D4483C",
+   "#F5C63C",
+   "#79ACD9",
+   "#62A24C"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D4483C",
+     "width": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F5C63C"
+    }
+   ]
+  ]
+ }
+}

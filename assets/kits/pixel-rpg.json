@@ -1,0 +1,94 @@
+{
+ "name": "16-bit Pixel RPG",
+ "about": "story told through game UI: blue dialogue boxes, pixel lettering, limited palette, mosaic transitions",
+ "bg": "#1A1C3A",
+ "bg2": "#10122A",
+ "alt": "#2C3E7A",
+ "texture": "dots",
+ "tex": "#FFFFFF0C",
+ "dark": true,
+ "ink": "#F4F4F4",
+ "sub": "#A8B0D8",
+ "card": "#1E2A6E",
+ "card_ink": "#FFFFFF",
+ "accent": "#F8B830",
+ "accent2": "#E0503C",
+ "accent3": "#58C878",
+ "accent3_ink": "#10122A",
+ "title_font": "Pixel",
+ "body_font": "Pixel",
+ "title_weight": 400,
+ "body_weight": 400,
+ "line": 4,
+ "line_color": "#D8D8E8",
+ "radius": 6,
+ "shadow": "hard",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#1E2A6E",
+  "ink": "#FFFFFF",
+  "hi": "#F8B830",
+  "hi_ink": "#10122A",
+  "line": 4,
+  "radius": 6,
+  "size": 48
+ },
+ "speaker": "saturate(1.15) contrast(1.08)",
+ "enter": "pixel",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.08,
+  "trans": "blocks",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#F8B830",
+   "#58C878",
+   "#E0503C",
+   "#FFFFFF"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 20
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#F8B830",
+     "width": 8
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

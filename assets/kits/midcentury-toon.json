@@ -1,0 +1,99 @@
+{
+ "name": "Mid-century Cartoon",
+ "about": "1950s printed cartoon: cream paper, coral, mustard and turquoise cels slightly off their ink line",
+ "bg": "#F4EAD5",
+ "bg2": "#EADBC0",
+ "alt": "#F3D37F",
+ "texture": "grain",
+ "tex": "#2B242014",
+ "ink": "#2B2420",
+ "sub": "#6A5A4C",
+ "card": "#FBF4E4",
+ "card_ink": "#2B2420",
+ "accent": "#E4613F",
+ "accent2": "#3FA7A0",
+ "accent3": "#E8B43A",
+ "accent3_ink": "#2B2420",
+ "title_font": "Shrikhand",
+ "body_font": "Poppins",
+ "title_weight": 400,
+ "body_weight": 600,
+ "line": 3,
+ "line_color": "#2B2420",
+ "radius": 24,
+ "shadow": "offset",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#FBF4E4",
+  "ink": "#2B2420",
+  "hi": "#E8B43A",
+  "hi_ink": "#2B2420",
+  "line": 3,
+  "radius": 26,
+  "size": 58
+ },
+ "speaker": "saturate(.9) contrast(1.05) sepia(.12)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.18
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "pop"
+ },
+ "vfx": {
+  "colors": [
+   "#E4613F",
+   "#E8B43A",
+   "#3FA7A0",
+   "#7F9CC0"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E4613F",
+     "width": 12
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#3FA7A0"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "name": "Tabletop App Flythrough",
+ "about": "app screens as thick paper cards on a dotted desk mat, voxel characters hopping on the beat",
+ "bg": "#E7E4F3",
+ "bg2": "#DAD5EC",
+ "alt": "#FCFBFF",
+ "texture": "dots",
+ "tex": "#807A9638",
+ "ink": "#1D1A2E",
+ "sub": "#6F6985",
+ "card": "#FCFBFF",
+ "card_ink": "#1D1A2E",
+ "accent": "#6B4CE6",
+ "accent2": "#F39A5B",
+ "accent3": "#F2C94C",
+ "accent3_ink": "#1D1A2E",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 22,
+ "shadow": "soft",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#1D1A2E",
+  "ink": "#FFFFFF",
+  "hi": "#6B4CE6",
+  "hi_ink": "#FFFFFF",
+  "radius": 18,
+  "size": 58
+ },
+ "speaker": "contrast(1.04) saturate(1.02)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "whip",
+  "punch": 1.07,
+  "trans": "whip",
+  "cap": "bounce"
+ },
+ "vfx": {
+  "colors": [
+   "#6B4CE6",
+   "#F39A5B",
+   "#5FB4E8",
+   "#F2C94C"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#6B4CE6",
+     "width": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#6B4CE6"
+    }
+   ]
+  ]
+ }
+}

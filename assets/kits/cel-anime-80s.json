@@ -1,0 +1,98 @@
+{
+ "name": "80s Cel Anime",
+ "about": "neon-lit night city in flat cels, chrome titles, glowing signs and a soft videotape haze",
+ "bg": "#140C2E",
+ "bg2": "#3A1450",
+ "alt": "#0E1A3A",
+ "texture": "scanlines",
+ "tex": "#FFFFFF0d",
+ "dark": true,
+ "ink": "#FFF4F8",
+ "sub": "#B9A8D9",
+ "card": "#1E1440",
+ "card_ink": "#FFF4F8",
+ "accent": "#FF4FD8",
+ "accent2": "#2EE6F0",
+ "accent3": "#FFF0A0",
+ "accent3_ink": "#140C2E",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 900,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.01em",
+ "line": 0,
+ "radius": 6,
+ "shadow": "glow",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#140C2E",
+  "ink": "#FFF0A0",
+  "hi": "#FF4FD8",
+  "hi_ink": "#140C2E",
+  "radius": 4,
+  "size": 60,
+  "plain": true
+ },
+ "speaker": "contrast(1.08) saturate(1.15)",
+ "overlay": {
+  "kind": "scanlines",
+  "opacity": 0.18
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "whip",
+  "cap": "pop"
+ },
+ "vfx": {
+  "colors": [
+   "#FF4FD8",
+   "#2EE6F0",
+   "#FFF0A0"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#FF4FD8"
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 10
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#2EE6F0",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 6,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

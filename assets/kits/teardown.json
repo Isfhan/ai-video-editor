@@ -1,0 +1,82 @@
+{
+ "name": "Exploded Teardown",
+ "about": "a studio-lit product floating apart on graphite, parts named by thin leader lines and measured numbers",
+ "bg": "#34363A",
+ "bg2": "#0D0E10",
+ "alt": "#1C1D21",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F1EFE9",
+ "sub": "#A6A49F",
+ "card": "#1C1D21",
+ "card_ink": "#F1EFE9",
+ "accent": "#FF6B3D",
+ "accent_ink": "#0D0E10",
+ "accent2": "#8A8C90",
+ "accent3": "#FF6B3D",
+ "accent3_ink": "#0D0E10",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 600,
+ "body_weight": 500,
+ "tracking": "-0.01em",
+ "line": 1,
+ "line_color": "#F1EFE933",
+ "radius": 6,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "outline",
+ "caption": {
+  "bg": "#0D0E10",
+  "ink": "#F1EFE9",
+  "hi": "#FF6B3D",
+  "hi_ink": "#0D0E10",
+  "radius": 6,
+  "font": "title",
+  "size": 56
+ },
+ "speaker": "contrast(1.08) saturate(.95) brightness(.97)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.32
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.07,
+  "trans": "whip",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#FF6B3D",
+   "#F1EFE9"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF6B3D",
+     "width": 4,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 6,
+     "spread": 140
+    }
+   ]
+  ]
+ }
+}

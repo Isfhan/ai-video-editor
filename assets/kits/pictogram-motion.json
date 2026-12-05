@@ -1,0 +1,93 @@
+{
+ "name": "Pictogram Motion",
+ "about": "broadcast-identity cards: giant heavy titles, disc-grid pattern in tones of one hue, mono HUD text",
+ "bg": "#0F7A6C",
+ "bg2": "#0B6559",
+ "alt": "#1B4D7A",
+ "texture": "dots",
+ "tex": "#FFFFFF14",
+ "dark": true,
+ "ink": "#FBF6EC",
+ "sub": "#A9D8CE",
+ "card": "#0A5A50",
+ "card_ink": "#FBF6EC",
+ "accent": "#F2BA1D",
+ "accent2": "#E2785C",
+ "accent3": "#FBF6EC",
+ "accent3_ink": "#0A5A50",
+ "title_font": "Poppins",
+ "body_font": "Mono",
+ "title_weight": 900,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "-0.03em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0A4A41",
+  "ink": "#FBF6EC",
+  "hi": "#F2BA1D",
+  "hi_ink": "#0A4A41",
+  "radius": 0,
+  "font": "title",
+  "size": 58
+ },
+ "speaker": "saturate(1.05) contrast(1.05)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.12
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.08,
+  "trans": "grid",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#F2BA1D",
+   "#FBF6EC",
+   "#E2785C"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F2BA1D",
+     "width": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F2BA1D"
+    }
+   ]
+  ]
+ }
+}

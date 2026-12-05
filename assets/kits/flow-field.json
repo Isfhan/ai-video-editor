@@ -1,0 +1,88 @@
+{
+ "name": "Flow-field Wind Lines",
+ "about": "engraved streamlines on warm chart paper, blue-black ink, one ramp up to a vermilion verdict",
+ "bg": "#ECE0C4",
+ "bg2": "#E9D3A6",
+ "alt": "#F3EAD4",
+ "texture": "lines",
+ "tex": "#262C381c",
+ "ink": "#262C38",
+ "sub": "#3E525C",
+ "card": "#F3EAD4",
+ "card_ink": "#262C38",
+ "accent": "#C83A24",
+ "accent2": "#9E6828",
+ "accent3": "#C46C26",
+ "accent3_ink": "#F3EAD4",
+ "title_font": "PlayfairI",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 500,
+ "tracking": "0.02em",
+ "line": 2,
+ "line_color": "#262C38",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#ECE0C4",
+  "ink": "#262C38",
+  "hi": "#C83A24",
+  "hi_ink": "#F3EAD4",
+  "radius": 30,
+  "font": "title",
+  "size": 60
+ },
+ "speaker": "sepia(.18) contrast(1.04) saturate(.82)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.18
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "sheet",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#262C38",
+   "#9E6828",
+   "#C46C26",
+   "#C83A24"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#C46C26"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C83A24",
+     "width": 8
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#9E6828"
+    }
+   ]
+  ]
+ }
+}

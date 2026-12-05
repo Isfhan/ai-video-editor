@@ -1,0 +1,76 @@
+{
+ "name": "Text Flash Cuts",
+ "about": "red, black and paper-white title cards slammed in for a few frames, heavy serif words bleeding off the edge",
+ "bg": "#0A0A0C",
+ "bg2": "#1B1B1F",
+ "alt": "#D4162B",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F2EFE8",
+ "sub": "#8D8A84",
+ "card": "#F2EFE8",
+ "card_ink": "#0A0A0C",
+ "accent": "#D4162B",
+ "accent_ink": "#F2EFE8",
+ "accent2": "#F2EFE8",
+ "accent3": "#F2EFE8",
+ "accent3_ink": "#0A0A0C",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 900,
+ "body_weight": 800,
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0A0A0C",
+  "ink": "#F2EFE8",
+  "hi": "#D4162B",
+  "hi_ink": "#F2EFE8",
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "contrast(1.18) saturate(.75)",
+ "overlay": {
+  "kind": "none",
+  "opacity": 0.1
+ },
+ "enter": "smash",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.08,
+  "trans": "flicker",
+  "cap": "slam"
+ },
+ "vfx": {
+  "colors": [
+   "#D4162B",
+   "#F2EFE8",
+   "#0A0A0C"
+  ],
+  "hook": [
+   [
+    "word",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "flicker",
+    {}
+   ],
+   [
+    "word",
+    {}
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

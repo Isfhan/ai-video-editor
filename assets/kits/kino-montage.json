@@ -1,0 +1,96 @@
+{
+ "name": "Constructivist Montage",
+ "about": "two-tone ink-on-paper archive cut hard on the beat, red bands and blocks, slanted slogan type",
+ "bg": "#EDE4D0",
+ "bg2": "#E2D7BE",
+ "alt": "#D52B1E",
+ "texture": "halftone",
+ "tex": "#14121018",
+ "ink": "#141210",
+ "sub": "#4A443C",
+ "card": "#EDE4D0",
+ "card_ink": "#141210",
+ "accent": "#D52B1E",
+ "accent2": "#141210",
+ "accent3": "#D52B1E",
+ "accent3_ink": "#EDE4D0",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 700,
+ "upper": true,
+ "tracking": "0.03em",
+ "line": 0,
+ "line_color": "#141210",
+ "radius": 0,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#141210",
+  "ink": "#EDE4D0",
+  "hi": "#D52B1E",
+  "hi_ink": "#EDE4D0",
+  "radius": 0,
+  "upper": false,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "grayscale(1) contrast(1.3) sepia(.2)",
+ "overlay": {
+  "kind": "halftone",
+  "opacity": 0.15
+ },
+ "enter": "smash",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "bars",
+  "cap": "slam"
+ },
+ "vfx": {
+  "colors": [
+   "#D52B1E",
+   "#141210",
+   "#EDE4D0"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#D52B1E"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "sweep",
+    {
+     "color": "#D52B1E"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#D52B1E",
+     "width": 18
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

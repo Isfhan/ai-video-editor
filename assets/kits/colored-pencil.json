@@ -1,0 +1,80 @@
+{
+ "name": "Colored-Pencil Science Illustration",
+ "about": "a calm science plate in coloured pencil on cream paper, fine hatching, handwritten labels",
+ "bg": "#F8F4EA",
+ "bg2": "#EFE8D8",
+ "alt": "#E6EFF3",
+ "texture": "hatch",
+ "tex": "#33241C12",
+ "ink": "#33241C",
+ "sub": "#6B5644",
+ "card": "#FCFAF0",
+ "card_ink": "#33241C",
+ "accent": "#BD763B",
+ "accent2": "#5E8A3A",
+ "accent3": "#B3D4E6",
+ "accent3_ink": "#33241C",
+ "title_font": "Hand",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 2,
+ "line_color": "#33241C",
+ "radius": 6,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#FCFAF0",
+  "ink": "#33241C",
+  "hi": "#8DAA45",
+  "hi_ink": "#33241C",
+  "radius": 4,
+  "size": 58
+ },
+ "speaker": "contrast(1.02) saturate(.85) sepia(.1)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.14
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#8DAA45",
+   "#BD763B",
+   "#B3D4E6"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#BD763B",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#B3D4E6"
+    }
+   ]
+  ]
+ }
+}

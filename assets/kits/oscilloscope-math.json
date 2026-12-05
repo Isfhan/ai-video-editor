@@ -1,0 +1,99 @@
+{
+ "name": "Oscilloscope Math",
+ "about": "green phosphor beam on a black screen, live readouts, amber cursors, titles traced by light",
+ "bg": "#010402",
+ "bg2": "#0B2412",
+ "alt": "#06140A",
+ "texture": "grid",
+ "tex": "#4DFF8814",
+ "dark": true,
+ "ink": "#8DFFB0",
+ "sub": "#5FC888",
+ "card": "#04100A",
+ "card_ink": "#8DFFB0",
+ "accent": "#4DFF88",
+ "accent2": "#FFB547",
+ "accent3": "#FFB547",
+ "accent3_ink": "#010402",
+ "title_font": "PlayfairI",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 1,
+ "line_color": "#4DFF8866",
+ "radius": 4,
+ "shadow": "glow",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#010402",
+  "ink": "#E6FFEC",
+  "hi": "#4DFF88",
+  "hi_ink": "#010402",
+  "line": 1,
+  "radius": 4,
+  "font": "title",
+  "size": 56
+ },
+ "speaker": "grayscale(.6) sepia(.5) hue-rotate(75deg) saturate(1.3) contrast(1.1)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.3
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "flicker",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#4DFF88",
+   "#E6FFEC",
+   "#FFB547"
+  ],
+  "hook": [
+   [
+    "scan",
+    {
+     "color": "#4DFF88"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {
+     "color": "#4DFF88"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#4DFF88",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#FFB547",
+     "width": 4,
+     "glow": true
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

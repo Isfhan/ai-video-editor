@@ -1,0 +1,90 @@
+{
+ "name": "Bauhaus Shapes",
+ "about": "circles, squares and triangles as amounts on a visible grid, primary colours, few big words",
+ "bg": "#F8F7F3",
+ "bg2": "#EFEDE6",
+ "alt": "#D5DCEE",
+ "texture": "grid",
+ "tex": "#161C3A12",
+ "ink": "#161C3A",
+ "sub": "#4A5070",
+ "card": "#FFFFFF",
+ "card_ink": "#161C3A",
+ "accent": "#2138C8",
+ "accent2": "#0E9F7A",
+ "accent3": "#F4E04D",
+ "accent3_ink": "#161C3A",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 500,
+ "tracking": "-0.03em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F8F7F3",
+  "ink": "#161C3A",
+  "hi": "#2138C8",
+  "hi_ink": "#F8F7F3",
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "contrast(1.05) saturate(.9)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.1
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "grid",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#2138C8",
+   "#0E9F7A",
+   "#F4E04D"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#2138C8",
+     "width": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F4E04D"
+    }
+   ]
+  ]
+ }
+}

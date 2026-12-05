@@ -1,0 +1,96 @@
+{
+ "name": "LiDAR Survey",
+ "about": "a measured point cloud on near-black, a scan front that turns points to surface, amber readings",
+ "bg": "#05080A",
+ "bg2": "#0A1214",
+ "alt": "#0C1A17",
+ "texture": "dots",
+ "tex": "#5C9A7A22",
+ "dark": true,
+ "ink": "#E2F3DC",
+ "sub": "#83A898",
+ "card": "#0B1412",
+ "card_ink": "#E2F3DC",
+ "accent": "#FFB347",
+ "accent2": "#5C9A7A",
+ "accent3": "#D4FFF0",
+ "accent3_ink": "#05080A",
+ "title_font": "Anton",
+ "body_font": "Mono",
+ "title_weight": 400,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.06em",
+ "line": 1,
+ "line_color": "#D4FFF033",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0B1412",
+  "ink": "#E2F3DC",
+  "hi": "#FFB347",
+  "hi_ink": "#05080A",
+  "line": 1,
+  "radius": 0,
+  "upper": false,
+  "font": "body",
+  "size": 56
+ },
+ "speaker": "contrast(1.08) saturate(.7) brightness(.95)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.35
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#D4FFF0",
+   "#5C9A7A",
+   "#FFB347"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFB347",
+     "width": 6
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 24
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#D4FFF0"
+    }
+   ]
+  ]
+ }
+}

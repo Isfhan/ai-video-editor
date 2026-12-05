@@ -1,0 +1,78 @@
+{
+ "name": "Archive Light Table",
+ "about": "real archive items glowing on a cool light table, catalogue numbers, one orange signal mark",
+ "bg": "#F7F9FB",
+ "bg2": "#E8ECF0",
+ "alt": "#EFE6D3",
+ "texture": "grain",
+ "tex": "#15171A10",
+ "ink": "#15171A",
+ "sub": "#5C626B",
+ "card": "#FFFFFF",
+ "card_ink": "#15171A",
+ "accent": "#FF5A1F",
+ "accent2": "#8A9099",
+ "accent3": "#15171A",
+ "accent3_ink": "#F7F9FB",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 1,
+ "line_color": "#15171A33",
+ "radius": 4,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0E0F11",
+  "ink": "#F7F9FB",
+  "hi": "#FF5A1F",
+  "hi_ink": "#0E0F11",
+  "radius": 4,
+  "size": 58,
+  "line": 3
+ },
+ "speaker": "contrast(1.05) saturate(.8)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.12
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "iris",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#FF5A1F",
+   "#15171A"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FF5A1F",
+     "width": 6
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF5A1F",
+     "width": 8
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "scan",
+    {}
+   ]
+  ]
+ }
+}

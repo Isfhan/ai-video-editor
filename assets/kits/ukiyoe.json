@@ -1,0 +1,82 @@
+{
+ "name": "Ukiyo-e",
+ "about": "Edo woodblock print: flat colour blocks over washi, carved ink lines, wiped blue skies and a red seal",
+ "bg": "#F1E6CC",
+ "bg2": "#E6D6B2",
+ "alt": "#DCE6EC",
+ "texture": "paper",
+ "tex": "#1E3F6614",
+ "ink": "#1F1A17",
+ "sub": "#4E4438",
+ "card": "#F7EFD9",
+ "card_ink": "#1F1A17",
+ "accent": "#C2362F",
+ "accent_ink": "#F7EFD9",
+ "accent2": "#1E3F66",
+ "accent3": "#1E3F66",
+ "accent3_ink": "#F7EFD9",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 3,
+ "line_color": "#1F1A17",
+ "radius": 0,
+ "shadow": "offset",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#F7EFD9",
+  "ink": "#1F1A17",
+  "hi": "#1E3F66",
+  "hi_ink": "#F7EFD9",
+  "line": 3,
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "sepia(.18) saturate(.85) contrast(1.06)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.2
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.04,
+  "trans": "sheet",
+  "cap": "drop"
+ },
+ "vfx": {
+  "colors": [
+   "#1E3F66",
+   "#8FB2C9",
+   "#C2362F",
+   "#C9973F"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#1E3F66"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C2362F",
+     "width": 14
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F1E6CC"
+    }
+   ]
+  ]
+ }
+}

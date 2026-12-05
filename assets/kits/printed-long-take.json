@@ -1,0 +1,77 @@
+{
+ "name": "Scratchboard Long Take",
+ "about": "knife-cut ink on warm paper, tone made of parallel lines, one small red subject, a worn print feel",
+ "bg": "#EDE5CD",
+ "bg2": "#E3D9BC",
+ "alt": "#E8DDBF",
+ "texture": "hatch",
+ "tex": "#16171B1F",
+ "ink": "#16171B",
+ "sub": "#3E3F44",
+ "card": "#F3ECD8",
+ "card_ink": "#16171B",
+ "accent": "#C4332B",
+ "accent2": "#16171B",
+ "accent3": "#DFA443",
+ "accent3_ink": "#16171B",
+ "title_font": "PlayfairI",
+ "body_font": "PlayfairI",
+ "title_weight": 800,
+ "body_weight": 700,
+ "line": 3,
+ "line_color": "#16171B",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#16171B",
+  "ink": "#EDE5CD",
+  "hi": "#C4332B",
+  "hi_ink": "#EDE5CD",
+  "radius": 0,
+  "size": 56
+ },
+ "speaker": "grayscale(1) contrast(1.35) sepia(.15) brightness(1.02)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.25
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "sheet",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#16171B",
+   "#EDE5CD",
+   "#C4332B"
+  ],
+  "always": [
+   [
+    "grain",
+    {
+     "opacity": 0.2
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C4332B",
+     "width": 8
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

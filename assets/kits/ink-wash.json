@@ -1,0 +1,81 @@
+{
+ "name": "Chinese Ink Wash",
+ "about": "black ink in five tones on warm rice paper, lots of empty space, one small vermilion seal",
+ "bg": "#F1EADB",
+ "bg2": "#E6DCC6",
+ "alt": "#EAE3D3",
+ "texture": "paper",
+ "ink": "#1C1A17",
+ "sub": "#5E5950",
+ "card": "#F6F1E6",
+ "card_ink": "#1C1A17",
+ "accent": "#1C1A17",
+ "accent2": "#B02E22",
+ "accent3": "#B02E22",
+ "accent3_ink": "#F6F1E6",
+ "title_font": "PlayfairI",
+ "body_font": "PlayfairI",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 2,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F1EADB",
+  "ink": "#1C1A17",
+  "hi": "#B02E22",
+  "hi_ink": "#F6F1E6",
+  "radius": 2,
+  "font": "body",
+  "size": 60
+ },
+ "speaker": "grayscale(.85) sepia(.18) contrast(1.08)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.2
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#1C1A17",
+   "#5E5950",
+   "#B02E22"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 24
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#1C1A17",
+     "width": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 10,
+     "spread": 180
+    }
+   ]
+  ]
+ }
+}

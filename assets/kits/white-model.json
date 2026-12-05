@@ -1,0 +1,82 @@
+{
+ "name": "Projection-Mapped Model",
+ "about": "a white massing model in a dark room, data projected onto it as coloured light one layer at a time",
+ "bg": "#15171B",
+ "bg2": "#0A0B0D",
+ "alt": "#1D2026",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F3F3F1",
+ "sub": "#9097A0",
+ "card": "#1A1C20",
+ "card_ink": "#F3F3F1",
+ "accent": "#FFB04A",
+ "accent_ink": "#0A0B0D",
+ "accent2": "#3FA9F5",
+ "accent3": "#E0569E",
+ "accent3_ink": "#0A0B0D",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 300,
+ "body_weight": 500,
+ "tracking": "-0.02em",
+ "line": 1,
+ "line_color": "#FFFFFF22",
+ "radius": 10,
+ "shadow": "glow",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#0A0B0D",
+  "ink": "#F3F3F1",
+  "hi": "#FFB04A",
+  "hi_ink": "#0A0B0D",
+  "radius": 10,
+  "size": 56
+ },
+ "speaker": "contrast(1.05) saturate(.9) brightness(.97)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.35
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "flicker",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#FFB04A",
+   "#3FA9F5",
+   "#E0569E"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FFB04A",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#3FA9F5",
+     "width": 10,
+     "glow": true
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

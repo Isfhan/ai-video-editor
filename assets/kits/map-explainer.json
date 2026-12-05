@@ -1,0 +1,94 @@
+{
+ "name": "3D Map Explainer",
+ "about": "real relief from orbit over a navy sea, one glowing amber data layer, labels pinned where things are",
+ "bg": "#0E2230",
+ "bg2": "#0A1A26",
+ "alt": "#1F5A5C",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F4E6CF",
+ "sub": "#BCDBE6",
+ "card": "#12293A",
+ "card_ink": "#F4E6CF",
+ "accent": "#FFA63D",
+ "accent2": "#2FA3B0",
+ "accent3": "#FFC36B",
+ "accent3_ink": "#0E2230",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.12em",
+ "line": 0,
+ "radius": 8,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#0E2230",
+  "ink": "#F4E6CF",
+  "hi": "#FFA63D",
+  "hi_ink": "#0E2230",
+  "radius": 6,
+  "upper": false,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "contrast(1.05) saturate(.95) sepia(.05)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.3
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "iris",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#FFA63D",
+   "#FFC36B",
+   "#F4E6CF",
+   "#2FA3B0"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FFA63D",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "sweep",
+    {
+     "color": "#FFC36B"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFA63D",
+     "width": 10,
+     "glow": true
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFA63D"
+    }
+   ]
+  ]
+ }
+}

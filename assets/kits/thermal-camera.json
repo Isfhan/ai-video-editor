@@ -1,0 +1,86 @@
+{
+ "name": "Thermal Camera",
+ "about": "seen through a heat camera: iron-palette glow, sensor noise, spot meters and a colour scale on screen",
+ "bg": "#000008",
+ "bg2": "#120554",
+ "alt": "#1E0A3C",
+ "texture": "scanlines",
+ "tex": "#FFFFFF0a",
+ "dark": true,
+ "ink": "#FFFADB",
+ "sub": "#C7B9D6",
+ "card": "#120554",
+ "card_ink": "#FFFADB",
+ "accent": "#FA7812",
+ "accent_ink": "#000008",
+ "accent2": "#2BD14A",
+ "accent3": "#FFBF21",
+ "accent3_ink": "#000008",
+ "title_font": "Mono",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.04em",
+ "line": 2,
+ "line_color": "#FFFADB",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#000008",
+  "ink": "#FFFADB",
+  "hi": "#FFBF21",
+  "hi_ink": "#000008",
+  "radius": 0,
+  "size": 56
+ },
+ "speaker": "grayscale(1) contrast(1.2) sepia(1) saturate(2.4) hue-rotate(-20deg) brightness(1.05)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.2
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.08,
+  "trans": "bars",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#FA7812",
+   "#FFBF21",
+   "#DB3352",
+   "#FFFADB"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFFADB",
+     "width": 4
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "scan",
+    {}
+   ]
+  ]
+ }
+}

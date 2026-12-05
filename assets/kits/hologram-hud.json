@@ -1,0 +1,94 @@
+{
+ "name": "Sci-fi Hologram HUD",
+ "about": "cyan light wireframes over a black stage, corner brackets, rulers and numbers that lock in warm",
+ "bg": "#04090C",
+ "bg2": "#071317",
+ "alt": "#0A1A1F",
+ "texture": "dots",
+ "tex": "#4FE3F01c",
+ "dark": true,
+ "ink": "#E6FBFF",
+ "sub": "#6FC2CE",
+ "card": "#08161B",
+ "card_ink": "#E6FBFF",
+ "accent": "#4FE3F0",
+ "accent2": "#E8A93C",
+ "accent3": "#4FE3F0",
+ "accent3_ink": "#04090C",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 300,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.18em",
+ "line": 1,
+ "line_color": "#4FE3F066",
+ "radius": 0,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#071317",
+  "ink": "#E6FBFF",
+  "hi": "#E8A93C",
+  "hi_ink": "#04090C",
+  "line": 1,
+  "radius": 0,
+  "upper": true,
+  "font": "title",
+  "size": 56
+ },
+ "speaker": "contrast(1.08) saturate(.75) brightness(.95)",
+ "overlay": {
+  "kind": "scanlines",
+  "opacity": 0.12
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "flicker",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#4FE3F0",
+   "#E6FBFF",
+   "#E8A93C"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#4FE3F0",
+     "width": 6,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "flash": [
+   [
+    "glitch",
+    {}
+   ]
+  ]
+ }
+}

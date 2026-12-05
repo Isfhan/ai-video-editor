@@ -1,0 +1,113 @@
+{
+ "name": "2.5D Pixel Art",
+ "about": "a lit pixel-art miniature at night: cold fog, warm lantern glow, ornate dialogue boxes with typed text",
+ "bg": "#0F1626",
+ "bg2": "#1A2438",
+ "alt": "#24180F",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F3E9D2",
+ "sub": "#A9B6CC",
+ "card": "#141B2A",
+ "card_ink": "#F3E9D2",
+ "accent": "#E8B04A",
+ "accent2": "#C8402A",
+ "accent3": "#FF9A3C",
+ "accent3_ink": "#141B2A",
+ "title_font": "PlayfairI",
+ "body_font": "PlayfairI",
+ "title_weight": 800,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.08em",
+ "line": 2,
+ "line_color": "#C9A45A",
+ "radius": 6,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#141B2A",
+  "ink": "#F3E9D2",
+  "hi": "#E8B04A",
+  "hi_ink": "#141B2A",
+  "line": 2,
+  "radius": 6,
+  "upper": false,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "contrast(1.08) saturate(1.05) sepia(.1) brightness(.96)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.35
+ },
+ "enter": "pixel",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "blocks",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#FF9A3C",
+   "#E8B04A",
+   "#F3E9D2"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 24
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 14,
+     "spread": 220
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E8B04A",
+     "width": 8,
+     "glow": true
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "pixel",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FF9A3C"
+    }
+   ]
+  ]
+ }
+}

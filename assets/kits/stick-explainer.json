@@ -1,0 +1,72 @@
+{
+ "name": "Stick-figure Explainer",
+ "about": "plain line people on warm paper, lots of white space and one red-orange accent for what matters",
+ "bg": "#F3F0EA",
+ "bg2": "#EEEAE2",
+ "alt": "#E2DDD2",
+ "texture": "grain",
+ "tex": "#24242C0a",
+ "ink": "#24242C",
+ "sub": "#6E6A62",
+ "card": "#E9E4DA",
+ "card_ink": "#24242C",
+ "accent": "#EB4A2A",
+ "accent_ink": "#FFFFFF",
+ "accent2": "#9C978C",
+ "accent3": "#24242C",
+ "accent3_ink": "#F3F0EA",
+ "title_font": "Poppins",
+ "body_font": "Poppins",
+ "title_weight": 600,
+ "body_weight": 500,
+ "tracking": "-0.02em",
+ "line": 0,
+ "radius": 4,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F3F0EA",
+  "ink": "#24242C",
+  "hi": "#EB4A2A",
+  "hi_ink": "#FFFFFF",
+  "radius": 4,
+  "size": 58
+ },
+ "speaker": "contrast(1.02) saturate(.9)",
+ "overlay": {
+  "kind": "none",
+  "opacity": 0.1
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.04,
+  "trans": "iris",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#EB4A2A",
+   "#24242C"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#EB4A2A",
+     "width": 8
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#EB4A2A",
+     "width": 8
+    }
+   ]
+  ]
+ }
+}

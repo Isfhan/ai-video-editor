@@ -1,0 +1,82 @@
+{
+ "name": "Live Countdown Split-screen",
+ "about": "real-time split screens around a ticking clock, near-black panels, orange for now and done",
+ "bg": "#06080A",
+ "bg2": "#0B0E11",
+ "alt": "#0B0E11",
+ "texture": "grid",
+ "tex": "#FFFFFF08",
+ "dark": true,
+ "ink": "#F2F5F7",
+ "sub": "#7C878D",
+ "card": "#0B0E11",
+ "card_ink": "#F2F5F7",
+ "accent": "#FF5B1F",
+ "accent2": "#FF3B30",
+ "accent3": "#FF5B1F",
+ "accent3_ink": "#0A0B0C",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.02em",
+ "line": 1,
+ "line_color": "#FFFFFF22",
+ "radius": 4,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0B0E11",
+  "ink": "#F2F5F7",
+  "hi": "#FF5B1F",
+  "hi_ink": "#0A0B0C",
+  "radius": 4,
+  "size": 58,
+  "line": 1
+ },
+ "speaker": "contrast(1.05) saturate(.95)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.05,
+  "trans": "grid",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#FF5B1F",
+   "#F2F5F7"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FF5B1F",
+     "width": 6
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF5B1F",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FF5B1F"
+    }
+   ]
+  ]
+ }
+}

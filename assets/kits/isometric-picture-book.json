@@ -1,0 +1,95 @@
+{
+ "name": "Isometric People Scene",
+ "about": "a warm paper iso place seen from above, tiny faceless people, key words painted on the floor",
+ "bg": "#F1E8D8",
+ "bg2": "#EAE2D3",
+ "alt": "#F2E5CE",
+ "texture": "paper",
+ "ink": "#2A2E29",
+ "sub": "#5E6159",
+ "card": "#FAF4E8",
+ "card_ink": "#2A2E29",
+ "accent": "#D0573A",
+ "accent2": "#3D6B59",
+ "accent3": "#E2AE3A",
+ "accent3_ink": "#2A2E29",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 4,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FAF4E8",
+  "ink": "#2A2E29",
+  "hi": "#D0573A",
+  "hi_ink": "#FAF4E8",
+  "radius": 4,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "contrast(1.03) saturate(.9) sepia(.06)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "sheet",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#D0573A",
+   "#E2AE3A",
+   "#3D6B59"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#D0573A",
+     "width": 10
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D0573A",
+     "width": 12
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 6,
+     "spread": 160
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#E2AE3A"
+    }
+   ]
+  ]
+ }
+}

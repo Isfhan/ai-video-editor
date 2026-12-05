@@ -1,0 +1,88 @@
+{
+ "name": "Under the Microscope",
+ "about": "warm slide glass, true stain colours, one mint reading per screen, scale bars and focus breaths",
+ "bg": "#F4F1EC",
+ "bg2": "#E8E4DC",
+ "alt": "#E3EFEA",
+ "texture": "grid",
+ "tex": "#181B1F0D",
+ "ink": "#181B1F",
+ "sub": "#5A6068",
+ "card": "#FFFFFF",
+ "card_ink": "#181B1F",
+ "accent": "#007A63",
+ "accent2": "#8E3B8F",
+ "accent3": "#78F0CD",
+ "accent3_ink": "#0B0D0F",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 600,
+ "body_weight": 500,
+ "tracking": "-0.01em",
+ "line": 1,
+ "line_color": "#181B1F33",
+ "radius": 14,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0C0E11",
+  "ink": "#F4F1EC",
+  "hi": "#78F0CD",
+  "hi_ink": "#0B0D0F",
+  "radius": 12,
+  "size": 56
+ },
+ "speaker": "contrast(1.04) saturate(.95)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.25
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.12,
+  "trans": "iris",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#78F0CD",
+   "#8E3B8F"
+  ],
+  "hook": [
+   [
+    "scan",
+    {
+     "color": "#78F0CD"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#007A63",
+     "width": 6
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#78F0CD",
+     "width": 4
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "scan",
+    {
+     "color": "#F4F1EC"
+    }
+   ]
+  ]
+ }
+}

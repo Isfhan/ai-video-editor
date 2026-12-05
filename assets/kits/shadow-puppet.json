@@ -1,0 +1,87 @@
+{
+ "name": "Shadow Puppetry",
+ "about": "lamp-lit cotton screen, translucent dyed puppets glowing warm, story placards on dark lacquer",
+ "bg": "#F4DDAE",
+ "bg2": "#E6BD7E",
+ "alt": "#FBE7BE",
+ "texture": "paper",
+ "tex": "#7A4A1E1f",
+ "ink": "#2A1A10",
+ "sub": "#6B4426",
+ "card": "#FBEBC8",
+ "card_ink": "#2A1A10",
+ "accent": "#C8341E",
+ "accent2": "#2E7D5B",
+ "accent3": "#D9922B",
+ "accent3_ink": "#2A1A10",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 2,
+ "line_color": "#2A1A10",
+ "radius": 10,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#22140C",
+  "ink": "#F6E6C4",
+  "hi": "#D9922B",
+  "hi_ink": "#22140C",
+  "line": 2,
+  "radius": 4,
+  "size": 58
+ },
+ "speaker": "sepia(.22) saturate(1.08) contrast(1.05) brightness(1.03)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.32
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.09,
+  "trans": "flicker",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#C8341E",
+   "#D9922B",
+   "#2E7D5B"
+  ],
+  "hook": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D9922B",
+     "width": 12,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 10,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

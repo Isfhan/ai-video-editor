@@ -1,0 +1,92 @@
+{
+ "name": "Sci-Fi Sitcom Toon",
+ "about": "adult TV cartoon: thick boiling outlines, flat sage lab colours, chunky titles, deadpan reaction beats",
+ "bg": "#A7C3B1",
+ "bg2": "#94B3A0",
+ "alt": "#F1E3C6",
+ "texture": "none",
+ "ink": "#1B1422",
+ "sub": "#33403A",
+ "card": "#F1E3C6",
+ "card_ink": "#1B1422",
+ "accent": "#FF7A2F",
+ "accent2": "#FF4F9A",
+ "accent3": "#E8D84A",
+ "accent3_ink": "#1B1422",
+ "title_font": "Poppins",
+ "body_font": "Poppins",
+ "title_weight": 900,
+ "body_weight": 800,
+ "line": 5,
+ "line_color": "#1B1422",
+ "radius": 26,
+ "shadow": "hard",
+ "title_mark": "none",
+ "stat": "offset",
+ "caption": {
+  "bg": "#1B1422",
+  "ink": "#FFFFFF",
+  "hi": "#E8D84A",
+  "hi_ink": "#1B1422",
+  "radius": 22,
+  "size": 60,
+  "plain": true
+ },
+ "speaker": "saturate(1.15) contrast(1.08)",
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "iris",
+  "cap": "pop"
+ },
+ "vfx": {
+  "colors": [
+   "#52E0E0",
+   "#FF4F9A",
+   "#E8D84A"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#52E0E0",
+     "width": 10,
+     "glow": true
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

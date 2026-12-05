@@ -1,0 +1,111 @@
+{
+ "name": "Manga Panels",
+ "about": "black ink and screentone on paper, panels that ink in as cuts, slammed lettering, one red spot colour",
+ "bg": "#F3F0E8",
+ "bg2": "#ECE8DE",
+ "alt": "#FFFFFF",
+ "texture": "halftone",
+ "tex": "#12121226",
+ "ink": "#121212",
+ "sub": "#3A3A3A",
+ "card": "#F3F0E8",
+ "card_ink": "#121212",
+ "accent": "#F03C1E",
+ "accent2": "#121212",
+ "accent3": "#F03C1E",
+ "accent3_ink": "#F3F0E8",
+ "title_font": "Bangers",
+ "body_font": "Poppins",
+ "title_weight": 400,
+ "body_weight": 800,
+ "tracking": "0.03em",
+ "line": 5,
+ "line_color": "#121212",
+ "radius": 0,
+ "shadow": "hard",
+ "title_mark": "none",
+ "stat": "offset",
+ "caption": {
+  "bg": "#F3F0E8",
+  "ink": "#121212",
+  "hi": "#F03C1E",
+  "hi_ink": "#F3F0E8",
+  "line": 5,
+  "radius": 0,
+  "font": "body",
+  "size": 60
+ },
+ "speaker": "grayscale(1) contrast(1.35)",
+ "overlay": {
+  "kind": "halftone",
+  "opacity": 0.18
+ },
+ "enter": "smash",
+ "grammar": {
+  "cut": "tilt",
+  "punch": 1.1,
+  "trans": "panel",
+  "cap": "slam"
+ },
+ "vfx": {
+  "colors": [
+   "#121212",
+   "#F03C1E",
+   "#F3F0E8"
+  ],
+  "hook": [
+   [
+    "word",
+    {
+     "text": "!!"
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 12
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 8,
+     "spread": 220
+    }
+   ]
+  ],
+  "big": [
+   [
+    "word",
+    {}
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 16
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

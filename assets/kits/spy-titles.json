@@ -1,0 +1,88 @@
+{
+ "name": "60s Spy Title Sequence",
+ "about": "scissor-cut paper in four flat inks, profile silhouettes and credits that stop dead on a brass stab",
+ "bg": "#EFE4C9",
+ "bg2": "#E6D8B6",
+ "alt": "#E2A52A",
+ "texture": "paper",
+ "tex": "#1B171412",
+ "ink": "#1B1714",
+ "sub": "#4A3F34",
+ "card": "#F6EEDA",
+ "card_ink": "#1B1714",
+ "accent": "#D23A22",
+ "accent2": "#1B1714",
+ "accent3": "#E2A52A",
+ "accent3_ink": "#1B1714",
+ "title_font": "Anton",
+ "body_font": "Poppins",
+ "title_weight": 400,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.03em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "soft",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#1B1714",
+  "ink": "#EFE4C9",
+  "hi": "#E2A52A",
+  "hi_ink": "#1B1714",
+  "radius": 0,
+  "size": 56
+ },
+ "speaker": "contrast(1.1) saturate(.85) sepia(.12)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.16
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "panel",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#D23A22",
+   "#E2A52A",
+   "#1B1714"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#D23A22",
+     "width": 22
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#1B1714",
+     "width": 18
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 10
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#D23A22"
+    }
+   ]
+  ]
+ }
+}

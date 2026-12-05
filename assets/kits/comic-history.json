@@ -1,0 +1,98 @@
+{
+ "name": "Comic History Cartoon",
+ "about": "cut-paper puppets squabbling over an old printed map, comic panels, slapstick paper slaps",
+ "bg": "#F1E8D2",
+ "bg2": "#E7DCC0",
+ "alt": "#F5E9C4",
+ "texture": "paper",
+ "ink": "#2B2219",
+ "sub": "#5C4E3E",
+ "card": "#F5E9C4",
+ "card_ink": "#2B2219",
+ "accent": "#C8463A",
+ "accent2": "#6E93D6",
+ "accent3": "#D9B158",
+ "accent3_ink": "#2B2219",
+ "title_font": "Bangers",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 700,
+ "tracking": "0.03em",
+ "line": 3,
+ "line_color": "#2B2219",
+ "radius": 2,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#F5E9C4",
+  "ink": "#2B2219",
+  "hi": "#C8463A",
+  "hi_ink": "#F5E9C4",
+  "radius": 0,
+  "size": 58,
+  "line": 3
+ },
+ "speaker": "contrast(1.06) saturate(.85) sepia(.12)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "smash",
+ "grammar": {
+  "cut": "tilt",
+  "punch": 1.08,
+  "trans": "panel",
+  "cap": "slam"
+ },
+ "vfx": {
+  "colors": [
+   "#C8463A",
+   "#6E93D6",
+   "#D9B158"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 16
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#2B2219",
+     "width": 8
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#D9B158"
+    }
+   ]
+  ]
+ }
+}

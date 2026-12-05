@@ -1,0 +1,107 @@
+{
+ "name": "Scratch Film",
+ "about": "light scratched into black emulsion, trembling cream lines, a few transparent dyes, everything on twos",
+ "bg": "#050403",
+ "bg2": "#120D08",
+ "alt": "#0E1A1A",
+ "texture": "hatch",
+ "tex": "#FFF4DC10",
+ "dark": true,
+ "ink": "#FFF4DC",
+ "sub": "#C9BFA8",
+ "card": "#0D0A07",
+ "card_ink": "#FFF4DC",
+ "accent": "#1FB39A",
+ "accent2": "#FF3220",
+ "accent3": "#FFC81C",
+ "accent3_ink": "#050403",
+ "title_font": "Poppins",
+ "body_font": "Mono",
+ "title_weight": 800,
+ "body_weight": 600,
+ "upper": true,
+ "line": 2,
+ "line_color": "#FFF4DC",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "glow",
+ "caption": {
+  "bg": "#050403",
+  "ink": "#FFF4DC",
+  "hi": "#1FB39A",
+  "hi_ink": "#050403",
+  "radius": 0,
+  "size": 56,
+  "plain": true
+ },
+ "speaker": "contrast(1.15) saturate(.8) sepia(.15) brightness(.95)",
+ "overlay": {
+  "kind": "scratches",
+  "opacity": 0.3
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.06,
+  "trans": "flicker",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#FFF4DC",
+   "#1FB39A",
+   "#FFC81C"
+  ],
+  "always": [
+   [
+    "grain",
+    {
+     "opacity": 0.25
+    }
+   ]
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 18
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#FFF4DC",
+     "width": 6,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

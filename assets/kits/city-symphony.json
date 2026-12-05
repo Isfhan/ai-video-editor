@@ -1,0 +1,79 @@
+{
+ "name": "City Symphony",
+ "about": "a city cut to the beat, fast machines and slow people, wide-spaced capitals and one sodium-orange rule",
+ "bg": "#0A0A0A",
+ "bg2": "#1A1714",
+ "alt": "#14110E",
+ "texture": "grain",
+ "tex": "#FFFFFF08",
+ "dark": true,
+ "ink": "#EDE8DF",
+ "sub": "#B0AAA0",
+ "card": "#121110",
+ "card_ink": "#EDE8DF",
+ "accent": "#D9772F",
+ "accent2": "#B0AAA0",
+ "accent3": "#D9772F",
+ "accent3_ink": "#0A0A0A",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 500,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.18em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0A0A0A",
+  "ink": "#EDE8DF",
+  "hi": "#D9772F",
+  "hi_ink": "#0A0A0A",
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "contrast(1.12) saturate(.86) sepia(.06)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.12
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.05,
+  "trans": null,
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#D9772F",
+   "#EDE8DF"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#D9772F"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "sweep",
+    {
+     "color": "#D9772F"
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#EDE8DF"
+    }
+   ]
+  ]
+ }
+}

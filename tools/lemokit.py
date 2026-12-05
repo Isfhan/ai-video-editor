@@ -14,6 +14,7 @@ Kit file (all keys optional except name; colours are #hex):
   "ink": "#1b1b1b", "sub": "#555555",         text on panels / secondary text
   "card": "#ffffff", "card_ink": "#1b1b1b",   cards, list items, boxes
   "accent": "#FF48B0", "accent2": "#0078BF", "accent3": "#FFE800",
+  "accent_ink": "#111111", "accent3_ink": "#111111",   text on accent / accent3 fills (optional: black or white is picked)
   "dark": false,                              true = light text on dark panels
   "title_font": "Bricolage", "body_font": "Jost",     families (built-in: Poppins Inter PlayfairI Marker Hand Mono Bangers
   "fonts": [{"family": "Bricolage", "src": "risograph/demo/fonts/Bricolage.ttf", "weight": "200 800"}],
@@ -132,6 +133,29 @@ def _overlay_css(o: dict) -> str:
             f"opacity: {op}; mix-blend-mode: {blend}; }}\n")
 
 
+def on(color: str, k: dict | None = None, key: str = "") -> str:
+    """Text colour for a fill: the kit's own value when given, else near-black or white, whichever reads better."""
+    if k and k.get(key):
+        return k[key]
+    return "#111111" if contrast("#111111", color) >= contrast("#ffffff", color) else "#ffffff"
+
+
+def title_text(k: dict) -> str:
+    """Title colour: the ink, or black/white when titles sit on a colour block that hides the ink."""
+    ink = k.get("ink", "#1b1b1b")
+    if k.get("title_mark", "underline") != "block":
+        return ink
+    a3 = k.get("accent3") or k.get("accent", "#FF48B0")
+    return k.get("title_ink") or (ink if contrast(ink, a3) >= 3.0 else on(a3))
+
+
+def alt_text(k: dict) -> str:
+    """Text on the alternate panels: the kit's ink when it reads there, else black or white."""
+    ink = k.get("ink", "#1b1b1b")
+    alt = k.get("alt") or k.get("bg2") or k.get("bg", "#F4EEE2")
+    return k.get("alt_ink") or (ink if contrast(ink, alt) >= 3.0 else on(alt))
+
+
 def css(k: dict) -> str:
     """The kit's stylesheet (same selectors as the built-in kits in tools/hyper.py)."""
     bg, bg2, alt = k.get("bg", "#F4EEE2"), k.get("bg2") or k.get("bg", "#F4EEE2"), k.get("alt") or k.get("bg2") or k.get("bg")
@@ -148,7 +172,7 @@ def css(k: dict) -> str:
     tex = _texture(k.get("texture", "none"), k.get("tex", "#00000018"))
     mis = f"3px 2px 0 {a2}99, -2px -1px 0 {a1}66" if k.get("shadow") == "offset" else "none"
     mark = k.get("title_mark", "underline")
-    tmark = {"block": f"linear-gradient({a3}, {a3}) no-repeat 0 70% / 100% 46%",
+    tmark = {"block": f"linear-gradient({a3}, {a3}) no-repeat 0 0 / 100% 100%",
              "underline": f"linear-gradient({a1}, {a1}) no-repeat 0 100% / 100% 10px"}.get(mark, "none")
     stat = k.get("stat", "solid")
     stat_css = {"outline": f"color: transparent !important; -webkit-text-stroke: 6px {a1}; text-shadow: none !important;",
@@ -157,7 +181,10 @@ def css(k: dict) -> str:
         stat, f"color: {a1} !important; text-shadow: none !important;")
     c = k.get("caption", {})
     cbg, cink2, chi = c.get("bg", card), c.get("ink", cink), c.get("hi", a1)
-    chik, cline, crad = c.get("hi_ink", "#ffffff"), int(c.get("line", 0)), int(c.get("radius", 8))
+    chik, cline, crad = c.get("hi_ink") or on(chi), int(c.get("line", 0)), int(c.get("radius", 8))
+    a1k, a3k = on(a1, k, "accent_ink"), on(a3, k, "accent3_ink")
+    alt_ink = alt_text(k)
+    t_ink = title_text(k)
     cfam = tf if c.get("font") == "title" else bf
     cup = "uppercase" if c.get("upper") else "none"
     csize = int(c.get("size", 60))
@@ -180,11 +207,13 @@ def css(k: dict) -> str:
 .ptitle, .mg-title, .kw, .slabel, .cmph, .quote {{ color: {ink} !important; text-shadow: {mis} !important; }}
 .itxt, .fl-txt, .cmpi, .tl-t, .ring-num, .ring-lab, .dd-i, .bar-lab, .doc-h, .mg-ink {{ color: {cink} !important; text-shadow: none !important; }}
 .ksub, .tl-s, .srch-rs, .mg-sub, .qby {{ color: {sub} !important; }}
-.mg-title, .ptitle {{ width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 16px 10px; background: {tmark}; }}
+.mg-title, .ptitle {{ color: {t_ink} !important; width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 0 16px 10px; background: {tmark}; }}
 .content > .ptitle:not(.ctr) {{ margin-left: 0; }}
 .mg-card, .cmpcol, .doc, .logotile, .icobox, .item, .mail, .code, .phone, .srch-bar {{ background: {card} !important;
   border: {bd} !important; border-radius: {r}px !important; box-shadow: {sh} !important; }}
 .cmpcol:last-child {{ background: {alt} !important; }}
+.cmpcol:last-child .cmph, .cmpcol:last-child .cmpi, .cmpcol:last-child .cmpi span {{ color: {alt_ink} !important; }}
+{"" if mark == "block" else ".alt .ptitle, .alt .mg-title, "}.alt .kw, .alt .slabel, .alt .cmph, .alt .quote, .alt .ksub, .alt .mg-sub, .alt .qby {{ color: {alt_ink} !important; }}
 .item {{ padding: 10px 26px 10px 14px; }}
 .fl-ico {{ background: {a3} !important; border: {bd}; border-radius: {r}px !important; }}
 .fl-arrow {{ background: {lc} !important; }} .fl-arrow:after {{ border-top-color: {lc} !important; }}
@@ -195,11 +224,11 @@ def css(k: dict) -> str:
 .dd-b {{ border: {bd}; border-radius: {r}px !important; }}
 .chk {{ background: {a2} !important; border: {bd}; border-radius: {r}px !important; color: #fff !important; }}
 .stat {{ {stat_css} }}
-.hlw {{ background: {a1} !important; color: {chik} !important; border-radius: {max(4, r // 2)}px !important; }}
+.hlw {{ background: {a1} !important; color: {a1k} !important; border-radius: {max(4, r // 2)}px !important; }}
 .hookl, .pill, .cardtitle span, .stklabel, .ltname, .blabel {{ border: {bd} !important; border-radius: {r}px !important;
   color: {cink} !important; box-shadow: {sh} !important; text-shadow: none !important; background: {card} !important; }}
-.hookl:nth-child(odd), .pill, .cardtitle span, .stklabel {{ background: {a3} !important; color: {k.get("accent3_ink", cink)} !important; }}
-.lttitle {{ background: {a1} !important; color: {chik} !important; border-radius: {r}px !important; }}
+.hookl:nth-child(odd), .pill, .cardtitle span, .stklabel {{ background: {a3} !important; color: {a3k} !important; }}
+.lttitle {{ background: {a1} !important; color: {a1k} !important; border-radius: {r}px !important; }}
 .ltbar {{ display: none; }}
 .stktile {{ border: {bd}; border-radius: {r}px !important; box-shadow: {sh} !important; }}
 #ring {{ border-color: {a1} !important; box-shadow: {sh} !important; }}
@@ -243,3 +272,109 @@ def register(slug: str) -> str:
 def kit_html() -> str:
     """The full-frame film-texture layer (styled by #kitfx; empty when the kit has no overlay)."""
     return '<div id="kitfx"></div>'
+
+
+# ------------------------------------------------------------------------------------------------- checks
+ENUMS = {"texture": {"halftone", "dots", "grid", "lines", "hatch", "scanlines", "paper", "grain", "none"},
+         "shadow": {"none", "soft", "hard", "offset", "glow"}, "title_mark": {"underline", "block", "none"},
+         "stat": {"solid", "outline", "offset", "glow"},
+         "enter": {"sheet", "slide", "wipe", "flicker", "pop", "plot", "neon", "groovy", "pixel", "smash"}}
+G_ENUMS = {"cut": {"punch", "tilt", "flicker", "drift", "glitch", "step", "whip"},
+           "trans": {"sheet", "panel", "bars", "iris", "grid", "erase", "blocks", "whip", "glitch", "flicker", None},
+           "cap": {"drop", "punch", "slide", "flicker", "bounce", "wipe", "type", "steps", "slam", "pop"}}
+OVERLAYS = {"grain", "scanlines", "scratches", "vignette", "halftone", "none"}
+VFX_KINDS = {"burst", "ring", "sweep", "scan", "word", "glitch", "flicker", "grain"}
+FONT_NAMES = BUILTIN_FONTS - {"Naskh", "Nastaliq"}
+
+
+def _lum(h: str) -> float:
+    h = h.lstrip("#")[:6]
+    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    rgb = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def check(slug: str) -> list[str]:
+    """Problems of a kit file (empty = fine)."""
+    import re
+    try:
+        k = load(slug)
+    except SystemExit as e:
+        return [str(e)]
+    except Exception as e:  # noqa: BLE001
+        return [f"not valid JSON: {e}"]
+    p = []
+    hexre = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
+    cols = {key: v for key, v in k.items() if key in ("bg", "bg2", "alt", "tex", "ink", "sub", "card", "card_ink", "accent",
+                                                       "accent2", "accent3", "accent3_ink", "accent_ink", "alt_ink", "line_color")}
+    cols.update({f"caption.{key}": v for key, v in (k.get("caption") or {}).items() if key in ("bg", "ink", "hi", "hi_ink")})
+    for key, v in cols.items():
+        if not isinstance(v, str) or not hexre.match(v):
+            p.append(f"{key}: '{v}' is not a #hex colour")
+    for key, allowed in ENUMS.items():
+        if key in k and k[key] not in allowed:
+            p.append(f"{key}: '{k[key]}' not in {sorted(allowed)}")
+    for key, allowed in G_ENUMS.items():
+        v = (k.get("grammar") or {}).get(key, "punch" if key == "cut" else "pop" if key == "cap" else None)
+        if v not in allowed:
+            p.append(f"grammar.{key}: '{v}' not allowed")
+    if (k.get("overlay") or {}).get("kind", "none") not in OVERLAYS:
+        p.append(f"overlay.kind: '{k['overlay'].get('kind')}' not allowed")
+    for f in ("title_font", "body_font"):
+        if k.get(f) and k[f] not in FONT_NAMES and k[f] not in {d.get("family") for d in k.get("fonts", [])}:
+            p.append(f"{f}: '{k[f]}' is not a bundled font ({', '.join(sorted(FONT_NAMES))})")
+    for moment, evs in (k.get("vfx") or {}).items():
+        if moment == "colors":
+            continue
+        for e in evs:
+            if not (isinstance(e, list) and len(e) == 2 and e[0] in VFX_KINDS and isinstance(e[1], dict)):
+                p.append(f"vfx.{moment}: bad effect {e}")
+    if not p:   # readability
+        c = k.get("caption") or {}
+        pairs = [("ink on bg", k.get("ink", "#1b1b1b"), k.get("bg", "#F4EEE2"), 4.5),
+                 ("card_ink on card", k.get("card_ink") or k.get("ink", "#1b1b1b"), k.get("card", "#ffffff"), 4.5),
+                 ("titles on their block", title_text(k), (k.get("accent3") or k.get("accent", "#FF48B0")) if k.get("title_mark") == "block" else k.get("bg", "#F4EEE2"), 3.0),
+                 ("text on alt panels (big titles)", alt_text(k), k.get("alt") or k.get("bg2") or k.get("bg", "#F4EEE2"), 3.0),
+                 ("text on accent", on(k.get("accent", "#FF48B0"), k, "accent_ink"), k.get("accent", "#FF48B0"), 3.0),
+                 ("text on accent3", on(k.get("accent3") or k.get("accent", "#FF48B0"), k, "accent3_ink"), k.get("accent3") or k.get("accent", "#FF48B0"), 3.0)]
+        if not c.get("plain"):
+            pairs.append(("caption ink on caption bg", c.get("ink") or k.get("card_ink") or k.get("ink", "#1b1b1b"),
+                          c.get("bg") or k.get("card", "#ffffff"), 4.5))
+        hi = c.get("hi") or k.get("accent", "#FF48B0")
+        pairs.append(("caption hi_ink on hi", c.get("hi_ink") or on(hi), hi, 3.0))
+        for name, a, b, need in pairs:
+            r = contrast(a, b)
+            if r < need:
+                p.append(f"low contrast: {name} {r:.1f}:1 (needs {need}:1)")
+    return p
+
+
+def cmd_kits(args):
+    slugs = args.only.split(",") if args.only else available()
+    if not args.check:
+        for s in slugs:
+            k = load(s)
+            print(f"lemo:{s:24} {k['name']} - {k.get('about', '')}")
+        print(f"\n{len(slugs)} kits. Use one with fx.json \"theme\": \"lemo:<slug>\" (or pick the look in the picker).")
+        return
+    bad = 0
+    for s in slugs:
+        pr = check(s)
+        if pr:
+            bad += 1
+            print(f"{s}:\n  " + "\n  ".join(pr))
+    print(f"{len(slugs) - bad}/{len(slugs)} kits OK")
+    if bad:
+        sys.exit(1)
+
+
+def add_parsers(sub):
+    p = sub.add_parser("kits", help="list the Lemo-Opuscar edit kits (assets/kits/); --check validates them")
+    p.add_argument("--check", action="store_true", help="check values, fonts and text contrast")
+    p.add_argument("--only", help="comma-separated slugs")
+    p.set_defaults(fn=cmd_kits)

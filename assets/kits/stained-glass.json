@@ -1,0 +1,92 @@
+{
+ "name": "Stained Glass",
+ "about": "jewel-toned glass in dark lead lines, glowing only where the sun reaches it, parchment ribbon captions",
+ "bg": "#1B2B6B",
+ "bg2": "#0E1638",
+ "alt": "#4A1020",
+ "texture": "grain",
+ "tex": "#FFFFFF10",
+ "dark": true,
+ "ink": "#F3E9D2",
+ "sub": "#CBBE98",
+ "card": "#14204F",
+ "card_ink": "#F3E9D2",
+ "accent": "#A3162B",
+ "accent2": "#2F7A3A",
+ "accent3": "#E0A526",
+ "accent3_ink": "#1A1208",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.05em",
+ "line": 5,
+ "line_color": "#0A0A0C",
+ "radius": 8,
+ "shadow": "glow",
+ "title_mark": "underline",
+ "stat": "glow",
+ "caption": {
+  "bg": "#EADFC2",
+  "ink": "#2A1C10",
+  "hi": "#A3162B",
+  "hi_ink": "#F3E9D2",
+  "line": 2,
+  "radius": 10,
+  "size": 58
+ },
+ "speaker": "contrast(1.08) saturate(1.12) brightness(.98)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.36
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#E0A526",
+   "#A3162B",
+   "#3A5BD0",
+   "#2F7A3A"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#E0A526"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E0A526",
+     "width": 10,
+     "glow": true
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F3E9D2"
+    }
+   ]
+  ]
+ }
+}

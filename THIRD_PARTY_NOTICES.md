@@ -30,6 +30,7 @@ The project's own code is licensed under Apache-2.0 (see `LICENSE`). The followi
 | Component | Path | License |
 |---|---|---|
 | Lemo-Opuscar film style library (lemomo-ai), pinned commit `439b98a` | `vendor/lemo-opuscar/` | Code MIT; Markdown docs and style recipes CC BY-NC 4.0 plus the authors' extra permission to use and adapt them for your own films (including commercial), but not to republish the recipes themselves; demo films and pictures CC BY 4.0. The Clawd mascot and third-party marks in it are not licensed. See `vendor/lemo-opuscar/LICENSE` and `LICENSES/`. |
+| Edit kits adapted from the Lemo-Opuscar looks | `assets/kits/` | Our own short settings (colours, fonts, motion choices) written from the looks' style recipes, used to edit your own videos under the authors' permission to adapt them; the recipes themselves are not copied. Look names and ideas credit Lemo-Opuscar (lemomo-ai). |
 
 ## Downloaded or used at runtime (not included here)
 

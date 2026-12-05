@@ -1,0 +1,82 @@
+{
+ "name": "Double Exposure",
+ "about": "black-and-white photographs layered inside silhouettes, quiet serif words, only lamplight is warm",
+ "bg": "#0E0F11",
+ "bg2": "#26282C",
+ "alt": "#1A1C20",
+ "texture": "grain",
+ "tex": "#FFFFFF0a",
+ "dark": true,
+ "ink": "#F5E6CC",
+ "sub": "#A7A9AD",
+ "card": "#17181B",
+ "card_ink": "#F5E6CC",
+ "accent": "#FFA152",
+ "accent2": "#FFDB9E",
+ "accent3": "#FFA152",
+ "accent3_ink": "#0E0F11",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 600,
+ "body_weight": 500,
+ "line": 0,
+ "radius": 4,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#0E0F11",
+  "ink": "#F5E6CC",
+  "hi": "#FFA152",
+  "hi_ink": "#0E0F11",
+  "radius": 4,
+  "size": 58,
+  "plain": true
+ },
+ "speaker": "grayscale(1) contrast(1.1) sepia(.12)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.35
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#FFA152",
+   "#FFDB9E"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#FFA152",
+     "width": 4,
+     "glow": true
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFA152",
+     "width": 4,
+     "glow": true
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFDB9E"
+    }
+   ]
+  ]
+ }
+}

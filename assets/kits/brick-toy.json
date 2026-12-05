@@ -1,0 +1,89 @@
+{
+ "name": "Brick Toy",
+ "about": "glossy toy bricks in bright primaries on a real desk, stop-motion steps and snapping pieces",
+ "bg": "#F2F2EE",
+ "bg2": "#E6E2D8",
+ "alt": "#F2CD37",
+ "texture": "dots",
+ "tex": "#1B2A3416",
+ "ink": "#1B2A34",
+ "sub": "#4A5862",
+ "card": "#FFFFFF",
+ "card_ink": "#1B2A34",
+ "accent": "#C91A09",
+ "accent2": "#0055BF",
+ "accent3": "#F2CD37",
+ "accent3_ink": "#1B2A34",
+ "title_font": "Poppins",
+ "body_font": "Poppins",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 18,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#1B2A34",
+  "ink": "#FFFFFF",
+  "hi": "#F2CD37",
+  "hi_ink": "#1B2A34",
+  "radius": 40,
+  "size": 58
+ },
+ "speaker": "contrast(1.05) saturate(1.1)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.06,
+  "trans": "blocks",
+  "cap": "steps"
+ },
+ "vfx": {
+  "colors": [
+   "#C91A09",
+   "#0055BF",
+   "#F2CD37",
+   "#237841"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F2CD37"
+    }
+   ]
+  ]
+ }
+}

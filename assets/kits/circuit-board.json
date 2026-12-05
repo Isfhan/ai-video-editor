@@ -1,0 +1,99 @@
+{
+ "name": "Circuit Board",
+ "about": "a top-down green board with gold pads and white silkscreen, ideas travelling as light on copper",
+ "bg": "#05190F",
+ "bg2": "#0E3A25",
+ "alt": "#1C6A44",
+ "texture": "grid",
+ "tex": "#4AA9771f",
+ "dark": true,
+ "ink": "#F2EEE1",
+ "sub": "#9CC7AE",
+ "card": "#0B2A1B",
+ "card_ink": "#F2EEE1",
+ "accent": "#FFBE54",
+ "accent2": "#AAD6E2",
+ "accent3": "#D9B25B",
+ "accent3_ink": "#05190F",
+ "title_font": "Mono",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "upper": true,
+ "tracking": "0.06em",
+ "line": 2,
+ "line_color": "#D9B25B",
+ "radius": 4,
+ "shadow": "glow",
+ "title_mark": "underline",
+ "stat": "glow",
+ "caption": {
+  "bg": "#05190F",
+  "ink": "#F2EEE1",
+  "hi": "#FFBE54",
+  "hi_ink": "#05190F",
+  "radius": 4,
+  "size": 58
+ },
+ "speaker": "contrast(1.05) saturate(.9)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.25
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "grid",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#FFBE54",
+   "#AAD6E2",
+   "#D9B25B"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#FFBE54"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFBE54",
+     "width": 6,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 8,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#AAD6E2"
+    }
+   ]
+  ]
+ }
+}

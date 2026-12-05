@@ -1,0 +1,103 @@
+{
+ "name": "Low-poly Isometric Island",
+ "about": "a faceted pastel island of hex tiles under a dusk-blue sky, warm lit windows, wide-tracked titles",
+ "bg": "#1C1F5C",
+ "bg2": "#0E1440",
+ "alt": "#2A2F70",
+ "texture": "none",
+ "dark": true,
+ "ink": "#FBF4EA",
+ "sub": "#B8B6E0",
+ "card": "#262A6A",
+ "card_ink": "#FBF4EA",
+ "accent": "#FFC46B",
+ "accent2": "#E5635A",
+ "accent3": "#7FC06A",
+ "accent3_ink": "#0E1440",
+ "title_font": "Poppins",
+ "body_font": "Poppins",
+ "title_weight": 600,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.2em",
+ "line": 0,
+ "radius": 12,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0E1440",
+  "ink": "#FBF4EA",
+  "hi": "#FFC46B",
+  "hi_ink": "#0E1440",
+  "radius": 10,
+  "upper": false,
+  "font": "body",
+  "size": 60,
+  "plain": true
+ },
+ "speaker": "contrast(1.05) saturate(1.05)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.3
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.08,
+  "trans": "iris",
+  "cap": "bounce"
+ },
+ "vfx": {
+  "colors": [
+   "#FFC46B",
+   "#E5635A",
+   "#7FC06A",
+   "#8FC8E8"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFC46B",
+     "width": 10,
+     "glow": true
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 7,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFC46B"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "name": "1930s Rubber Hose Cartoon",
+ "about": "black-and-white early sound cartoon: grey painted sets, bouncy squash, fat outlined titles, iris outs",
+ "bg": "#C4C1B8",
+ "bg2": "#A29F97",
+ "alt": "#E4E1D9",
+ "texture": "paper",
+ "tex": "#2A292714",
+ "ink": "#111110",
+ "sub": "#3F3E3A",
+ "card": "#F4F1EA",
+ "card_ink": "#111110",
+ "accent": "#2A2927",
+ "accent2": "#8E8B83",
+ "accent3": "#F4F1EA",
+ "accent3_ink": "#111110",
+ "title_font": "Shrikhand",
+ "body_font": "PlayfairI",
+ "title_weight": 400,
+ "body_weight": 700,
+ "line": 4,
+ "line_color": "#111110",
+ "radius": 18,
+ "shadow": "hard",
+ "title_mark": "none",
+ "stat": "outline",
+ "caption": {
+  "bg": "#141413",
+  "ink": "#F4F1EA",
+  "hi": "#F4F1EA",
+  "hi_ink": "#141413",
+  "radius": 4,
+  "size": 56
+ },
+ "speaker": "grayscale(1) contrast(1.15) brightness(1.04)",
+ "overlay": {
+  "kind": "scratches",
+  "opacity": 0.25
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.08,
+  "trans": "iris",
+  "cap": "pop"
+ },
+ "vfx": {
+  "colors": [
+   "#F4F1EA",
+   "#111110"
+  ],
+  "always": [
+   [
+    "grain",
+    {
+     "opacity": 0.2
+    }
+   ]
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F4F1EA",
+     "width": 12
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 6,
+     "spread": 180
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

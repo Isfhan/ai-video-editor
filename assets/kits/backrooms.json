@@ -1,0 +1,80 @@
+{
+ "name": "Liminal Found Footage",
+ "about": "an old camcorder tape of empty mustard-yellow rooms, humming lights, closed captions in black boxes",
+ "bg": "#D5BD66",
+ "bg2": "#B9A04E",
+ "alt": "#B9C49A",
+ "texture": "lines",
+ "tex": "#4D3D261c",
+ "ink": "#1F1A10",
+ "sub": "#3E321F",
+ "card": "#EEE6C8",
+ "card_ink": "#1F1A10",
+ "accent": "#D8261C",
+ "accent2": "#4D3D26",
+ "accent3": "#1F1A10",
+ "accent3_ink": "#EEE6C8",
+ "title_font": "Mono",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 600,
+ "upper": true,
+ "tracking": "0.02em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#000000",
+  "ink": "#FFFFFF",
+  "hi": "#FFFFFF",
+  "hi_ink": "#000000",
+  "radius": 0,
+  "size": 54
+ },
+ "speaker": "sepia(.25) saturate(1.1) contrast(1.1) brightness(1.03)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.25
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "glitch",
+  "punch": 1.05,
+  "trans": "glitch",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#FFFFFF",
+   "#D8261C"
+  ],
+  "always": [
+   [
+    "grain",
+    {
+     "opacity": 0.22
+    }
+   ]
+  ],
+  "hook": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "glitch",
+    {}
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

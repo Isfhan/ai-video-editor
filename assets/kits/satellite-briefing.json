@@ -1,0 +1,88 @@
+{
+ "name": "Satellite Briefing",
+ "about": "grey-graded imagery, thin white measured marks, one amber reading, mono instruments, zoom as camera",
+ "bg": "#070B0E",
+ "bg2": "#1A2024",
+ "alt": "#2A3236",
+ "texture": "grid",
+ "tex": "#F2F5F60A",
+ "dark": true,
+ "ink": "#F2F5F6",
+ "sub": "#A1A7A9",
+ "card": "#12181C",
+ "card_ink": "#F2F5F6",
+ "accent": "#FFBE55",
+ "accent2": "#2E70CE",
+ "accent3": "#FFBE55",
+ "accent3_ink": "#070B0E",
+ "title_font": "Inter",
+ "body_font": "Mono",
+ "title_weight": 600,
+ "body_weight": 500,
+ "tracking": "-0.01em",
+ "line": 1,
+ "line_color": "#F2F5F666",
+ "radius": 2,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0B1013",
+  "ink": "#F2F5F6",
+  "hi": "#FFBE55",
+  "hi_ink": "#070B0E",
+  "radius": 0,
+  "size": 54
+ },
+ "speaker": "saturate(.6) contrast(1.08)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.25
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "whip",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#F2F5F6",
+   "#FFBE55"
+  ],
+  "hook": [
+   [
+    "scan",
+    {
+     "color": "#F2F5F6"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {
+     "color": "#F2F5F6"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFBE55",
+     "width": 4
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "scan",
+    {
+     "color": "#F2F5F6"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "name": "Gilded Illumination",
+ "about": "medieval manuscript painting: ultramarine and gold leaf, firm ink outlines, words on vellum scrolls",
+ "bg": "#22379A",
+ "bg2": "#1A2B7C",
+ "alt": "#2A1A10",
+ "texture": "dots",
+ "tex": "#C99A3E33",
+ "dark": true,
+ "ink": "#EFE2C4",
+ "sub": "#D9B76A",
+ "card": "#EFE2C4",
+ "card_ink": "#2A1A10",
+ "accent": "#C99A3E",
+ "accent2": "#C8321F",
+ "accent3": "#C99A3E",
+ "accent3_ink": "#2A1A10",
+ "title_font": "PlayfairI",
+ "body_font": "PlayfairI",
+ "title_weight": 800,
+ "body_weight": 600,
+ "tracking": "0.02em",
+ "line": 3,
+ "line_color": "#2A1A10",
+ "radius": 6,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#EFE2C4",
+  "ink": "#2A1A10",
+  "hi": "#C8321F",
+  "hi_ink": "#EFE2C4",
+  "line": 3,
+  "radius": 12,
+  "font": "body",
+  "size": 60
+ },
+ "speaker": "sepia(.2) saturate(1.08) contrast(1.06)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "iris",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#C99A3E",
+   "#EFE2C4",
+   "#C8321F"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 22
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C99A3E",
+     "width": 14
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "spark",
+     "n": 20
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 10,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#C99A3E"
+    }
+   ]
+  ]
+ }
+}

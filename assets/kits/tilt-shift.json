@@ -1,0 +1,82 @@
+{
+ "name": "Tilt-Shift Miniature",
+ "about": "a real place shot from high above so it looks like a toy model: thin sharp band, sunny paint colours, stutter",
+ "bg": "#F6F1E4",
+ "bg2": "#E9E0CB",
+ "alt": "#DDEFE3",
+ "texture": "none",
+ "ink": "#1E2430",
+ "sub": "#55606E",
+ "card": "#FFFFFF",
+ "card_ink": "#1E2430",
+ "accent": "#D2582E",
+ "accent_ink": "#FFFFFF",
+ "accent2": "#1F5FBF",
+ "accent3": "#FFD23F",
+ "accent3_ink": "#14181F",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 0,
+ "radius": 14,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0F6B45",
+  "ink": "#FFFFFF",
+  "hi": "#FFD23F",
+  "hi_ink": "#14181F",
+  "radius": 10,
+  "size": 58
+ },
+ "speaker": "saturate(1.3) contrast(1.08) brightness(1.03)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.24
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "step",
+  "punch": 1.06,
+  "trans": "whip",
+  "cap": "steps"
+ },
+ "vfx": {
+  "colors": [
+   "#D2582E",
+   "#1F5FBF",
+   "#FFD23F",
+   "#2FA35A"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 12
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D2582E",
+     "width": 10
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "confetti",
+     "n": 8,
+     "spread": 160
+    }
+   ]
+  ]
+ }
+}

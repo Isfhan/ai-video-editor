@@ -1,0 +1,84 @@
+{
+ "name": "Broadcast News Package",
+ "about": "bulletin graphics system: ink panels, lemon tabs, paper strap, gold datelines, band wipes",
+ "bg": "#121417",
+ "bg2": "#1B1E23",
+ "alt": "#22262C",
+ "texture": "lines",
+ "tex": "#FFFFFF08",
+ "dark": true,
+ "ink": "#F4F1E8",
+ "sub": "#D4B064",
+ "card": "#1B1E23",
+ "card_ink": "#F4F1E8",
+ "accent": "#F2CF1D",
+ "accent2": "#D4B064",
+ "accent3": "#F2CF1D",
+ "accent3_ink": "#121417",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 700,
+ "upper": true,
+ "tracking": "0.02em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F4F1E8",
+  "ink": "#121417",
+  "hi": "#F2CF1D",
+  "hi_ink": "#121417",
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "contrast(1.06) saturate(1.02)",
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "bars",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#F2CF1D",
+   "#D4B064",
+   "#F4F1E8"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#F2CF1D"
+    }
+   ],
+   [
+    "ring",
+    {
+     "color": "#F2CF1D",
+     "width": 10
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F2CF1D",
+     "width": 10
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F2CF1D"
+    }
+   ]
+  ]
+ }
+}

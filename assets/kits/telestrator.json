@@ -1,0 +1,92 @@
+{
+ "name": "Sports Telestrator",
+ "about": "pundit-style breakdown: freeze, flash, then bright marker rings, arrows and dark label cards drawn on top",
+ "bg": "#0C1411",
+ "bg2": "#081009",
+ "alt": "#141C19",
+ "texture": "grid",
+ "tex": "#F4F1E80d",
+ "dark": true,
+ "ink": "#F4F1E8",
+ "sub": "#A9B0AA",
+ "card": "#080C0E",
+ "card_ink": "#F4F1E8",
+ "accent": "#FFD400",
+ "accent_ink": "#080C0E",
+ "accent2": "#3FD8FF",
+ "accent3": "#FF3B30",
+ "accent3_ink": "#080C0E",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 800,
+ "upper": true,
+ "tracking": "0.03em",
+ "line": 0,
+ "radius": 2,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#080C0E",
+  "ink": "#F4F1E8",
+  "hi": "#FFD400",
+  "hi_ink": "#080C0E",
+  "radius": 0,
+  "size": 58
+ },
+ "speaker": "contrast(1.08) saturate(1.05)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.26
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "bars",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#FFD400",
+   "#3FD8FF",
+   "#FF3B30"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#FFD400"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FFD400",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#3FD8FF",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFD400"
+    }
+   ]
+  ]
+ }
+}

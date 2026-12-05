@@ -1,0 +1,79 @@
+{
+ "name": "Data Storytelling",
+ "about": "the chart is the story: marks drawn on cream paper, serif captions, blue and red pencil notes",
+ "bg": "#F6F3EC",
+ "bg2": "#E9E3D6",
+ "alt": "#F2EEE8",
+ "texture": "grid",
+ "tex": "#2B272310",
+ "ink": "#2B2723",
+ "sub": "#6E665C",
+ "card": "#FBF9F4",
+ "card_ink": "#2B2723",
+ "accent": "#B2182B",
+ "accent2": "#2166AC",
+ "accent3": "#FDDBC7",
+ "accent3_ink": "#2B2723",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 700,
+ "body_weight": 500,
+ "line": 1,
+ "line_color": "#BDB4A5",
+ "radius": 2,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#F6F3EC",
+  "ink": "#2B2723",
+  "hi": "#2166AC",
+  "hi_ink": "#FFFFFF",
+  "radius": 2,
+  "size": 58
+ },
+ "speaker": "contrast(1.03) saturate(.9)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.05,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#2166AC",
+   "#B2182B",
+   "#F4A582"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#2166AC",
+     "width": 6
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#B2182B",
+     "width": 6
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#92C5DE"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "name": "One-line Drawing",
+ "about": "a single unbroken ink line on warm paper, handwritten words, one accent colour used once",
+ "bg": "#FBF7EF",
+ "bg2": "#F5EFE2",
+ "alt": "#F3ECDD",
+ "texture": "paper",
+ "tex": "#1D1A170A",
+ "ink": "#1D1A17",
+ "sub": "#5C5650",
+ "card": "#FFFDF8",
+ "card_ink": "#1D1A17",
+ "accent": "#C8322B",
+ "accent2": "#1D1A17",
+ "accent3": "#F1E6CF",
+ "accent3_ink": "#1D1A17",
+ "title_font": "Hand",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 600,
+ "line": 2,
+ "line_color": "#1D1A17",
+ "radius": 18,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#FBF7EF",
+  "ink": "#1D1A17",
+  "hi": "#C8322B",
+  "hi_ink": "#FFFFFF",
+  "radius": 18,
+  "size": 60
+ },
+ "speaker": "contrast(1.03) saturate(.85)",
+ "enter": "plot",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.04,
+  "trans": null,
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#1D1A17",
+   "#C8322B"
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C8322B",
+     "width": 4
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "ring",
+    {
+     "color": "#1D1A17",
+     "width": 3
+    }
+   ]
+  ]
+ }
+}
