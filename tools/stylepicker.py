@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -233,22 +234,71 @@ def make_handler(project: str):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
             self.send_header("Referrer-Policy", "no-referrer")
             if ctype.startswith("text/html"):
                 self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                  "img-src 'self' data:; media-src 'self' https://github.com https://*.githubusercontent.com; "
-                                 "connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
+                                 "connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; form-action 'none'; base-uri 'none'")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
+        def _file(self, f: Path, ctype: str):
+            """Serve a file with HTTP Range support (video seeking)."""
+            size = f.stat().st_size
+            rng = self.headers.get("Range")
+            start, end = 0, size - 1
+            m = re.match(r"bytes=(\d*)-(\d*)$", rng or "")
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+                else:
+                    start = max(0, size - int(m.group(2)))
+                if start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+            self.send_response(206 if m else 200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            if m:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length", str(end - start + 1))
+            self.end_headers()
+            with f.open("rb") as fh:
+                fh.seek(start)
+                left = end - start + 1
+                try:
+                    while left > 0:
+                        chunk = fh.read(min(1 << 20, left))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        left -= len(chunk)
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    pass
+
         def do_GET(self):
             if not self._local():
                 return self._send(403, b"forbidden", "text/plain")
             path = unquote(urlparse(self.path).path)
-            if path in ("/", "/index.html"):
+            import studio
+            if path in ("/", "/studio"):
+                return self._send(200, studio.page(project).encode("utf-8"))
+            if path == "/api/state":
+                return self._send(200, json.dumps(studio.state(project), ensure_ascii=False).encode("utf-8"), "application/json")
+            if path.startswith("/media/"):
+                f = studio.media_path(project, path[7:])
+                if f is None or not f.is_file():
+                    return self._send(404, b"not found", "text/plain")
+                return self._file(f, {".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png"}.get(f.suffix.lower(), "application/octet-stream"))
+            if path in ("/style", "/index.html"):
                 cf = choice_file(project)
                 try:
                     chosen = _js(json.loads(cf.read_text(encoding="utf-8"))) if cf.exists() else "null"
@@ -276,7 +326,18 @@ def make_handler(project: str):
         def do_POST(self):
             if not self._local() or (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/json":
                 return self._send(403, b"forbidden", "text/plain")
-            if urlparse(self.path).path != "/choose":
+            path = urlparse(self.path).path
+            if path.startswith("/api/"):
+                import studio
+                try:
+                    n = int(self.headers.get("Content-Length", "0"))
+                    d = json.loads(self.rfile.read(min(n, 200000)) or b"{}")
+                    return self._send(200, json.dumps(studio.api_post(project, path, d)).encode(), "application/json")
+                except KeyError:
+                    return self._send(404, b"not found", "text/plain")
+                except Exception as e:  # noqa: BLE001
+                    return self._send(400, json.dumps({"error": str(e)[:300]}).encode(), "application/json")
+            if path != "/choose":
                 return self._send(404, b"not found", "text/plain")
             try:
                 n = int(self.headers.get("Content-Length", "0"))
@@ -301,6 +362,8 @@ def make_handler(project: str):
                 cf = choice_file(project)
                 cf.parent.mkdir(parents=True, exist_ok=True)
                 cf.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+                import studio
+                studio.log_event(project, "style_chosen", rec)
                 self._send(200, b'{"ok":true}', "application/json")
             except Exception as e:  # noqa: BLE001
                 self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")
@@ -389,7 +452,7 @@ def stop():
     PIDFILE.unlink(missing_ok=True)
 
 
-def start(project: str, port: int = PORT, open_browser: bool = True) -> str:
+def start(project: str, port: int = PORT, open_browser: bool = True, path: str = "/style") -> str:
     stop_quiet = _running()
     if stop_quiet:  # restart for this project
         stop()
@@ -401,7 +464,7 @@ def start(project: str, port: int = PORT, open_browser: bool = True) -> str:
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
                          creationflags=flags, start_new_session=(os.name != "nt"))
     PIDFILE.write_text(f"{p.pid} {project} {port}")
-    url = f"http://127.0.0.1:{port}/"
+    url = f"http://127.0.0.1:{port}{path}"
     time.sleep(0.8)
     if open_browser:
         webbrowser.open(url)

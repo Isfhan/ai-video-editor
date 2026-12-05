@@ -4,10 +4,13 @@ Turn raw talking-head clips into a **premium, motion-graphics reel** by chatting
 (Claude Code, OpenAI Codex, OpenCode, Cursor, Gemini CLI, ...). Everything runs **locally** on your computer,
 and nothing is uploaded.
 
+![The same graphic in all 10 edit styles](docs/images/styles.jpg)
+
 ```
- you:   put clips in raw/my-video/   ->   "edit my-video in the paper style"
+ you:   put clips in raw/my-video/   ->   "edit my-video"
  agent: merge -> transcribe -> fix transcript -> cut -> design graphics -> snapshots -> preview -> render
- you:   get output/my-video/my-video_final.mp4  (+ .srt subtitles)
+ you:   follow every step in the browser Studio, change words, cuts and style with a click, approve
+        -> output/my-video/my-video_final.mp4  (+ .srt subtitles)
 ```
 
 The agent works like a senior editor. It transcribes the speech, fixes the transcript, cuts silences, fillers
@@ -36,24 +39,33 @@ Whisper model, then
 runs a health check. It is safe to run again. Details and troubleshooting: [SETUP.md](SETUP.md).
 
 ## Edit your first video (5 minutes of your time)
-You only talk to your AI agent; it runs every command for you.
+You only talk to your AI agent, and you follow along in the **Studio**, a page in your browser
+(`127.0.0.1:3003`). The agent runs every command for you.
 
 1. **Make a project.** Say: *"new project my-first-video"*. A folder `raw\my-first-video\` appears.
 2. **Add your clips.** Copy your video file(s) into that folder. Several clips are joined in name order.
-3. **Start.** Say: *"edit my-first-video"*. The agent listens to the video, writes and fixes the transcript and
-   cuts the pauses and mistakes. Then a page opens in your browser (`127.0.0.1:3003`) with 3 simple steps:
+3. **Start.** Say: *"edit my-first-video"*. The Studio opens and shows what the agent is doing right now.
+   Its five steps:
 
-   | step | you choose | you see |
-   |---|---|---|
-   | 1 | **Edit my video** (your footage + effects) or **Animated film** (only your voice, re-told as a cartoon) | two big buttons |
-   | 2 | a **style** (paper, comic, neon, ... or one of 99 film looks) | a preview picture or film of every style |
-   | 3 | **colour, light, background and voice** (Edit my video only) | your own video in every colour grade, DSLR light on/off, background blur / spotlight / studio, and your voice before/after the studio cleanup |
+   | step | what you do |
+   |---|---|
+   | **1 Video** | watch your joined clips |
+   | **2 Words & cuts** | fix any wrong word (they become your subtitles) and press **Keep / Cut** on each line |
+   | **3 Style & look** | choose **Edit my video** or **Animated film**, a style, then colour, light, background and voice, each previewed on your own video |
+   | **4 Preview & changes** | watch the snapshots and the live preview, write what should change, press **Looks good** |
+   | **5 Final video** | play and download it |
 
-   Not sure? Keep the first options: they always look good. Press **Done** and go back to the agent.
-4. **Check.** The agent shows snapshots, then a **live preview** in the browser. Ask for any change in plain
-   words (*"make the captions bigger"*, *"no graphic at 0:20"*). Nothing is rendered before you say OK.
+   ![Words & cuts: fix the words and choose what stays](docs/images/studio-cuts.jpg)
+
+4. **Change anything** in plain words, in the Studio or in chat (*"bigger subtitles"*, *"no graphic at 0:20"*,
+   *"warmer colours"*). Nothing is rendered before you approve.
+
+   ![Preview & changes: snapshots, change requests and the approve button](docs/images/studio-preview.jpg)
+
 5. **Get your video** in `output\my-first-video\` (+ an `.srt` subtitle file).
    Say *"clean my-first-video"* to delete the big working files.
+
+Not sure in step 3? Keep the first options: they always look good.
 
 ### What it does to your footage and sound (Edit my video)
 - **Colour grade:** natural (default), warm, cool / tech, cinematic, bright & airy, moody, vivid.
@@ -95,7 +107,8 @@ good model.
 | `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
 | `tools/stock.py` | Optional stock footage from Pixabay / Pexels. |
 | `tools/look.py` | Colour grades, DSLR light, background blur / swap, studio voice. |
-| `tools/stylepicker.py`, `tools/film.py` | Browser picker; animated-film mode. |
+| `tools/studio.py`, `tools/stylepicker.py` | The browser Studio and its style picker (one local page server). |
+| `tools/film.py` | Animated-film mode. |
 | `tools/hf_template/` | HyperFrames project template (pins the engine version). |
 | `config.json` | Shared defaults (theme, captions, audio loudness, encoding). |
 | `vendor/lemo-opuscar/` | [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) film-style library (git submodule, ~100 style recipes the agent can borrow from). |
@@ -156,6 +169,7 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |
 | `hyper <name>` | Final render to `output/<name>/` |
+| `studio <name>` | The Studio at `127.0.0.1:3003`: every step in the browser (agents: `--say`, `--wait`) |
 | `pick-style <name>` | Browser picker at `127.0.0.1:3003`: mode (edit / animated film), style (10 kits + 99 film looks), colour / light / background / voice |
 | `looks <name>` | Preview every colour grade, light and background on a frame of your video |
 | `voice <name>` | Before/after sample of the studio voice cleanup |

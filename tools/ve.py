@@ -1419,6 +1419,8 @@ def main():
     film.add_parsers(sub)
     import look  # noqa: E402  (colour grade, DSLR light, backgrounds, studio voice)
     look.add_parsers(sub)
+    import studio  # noqa: E402  (browser studio: every step, editable by the user)
+    studio.add_parsers(sub)
 
     args = ap.parse_args()
     if not getattr(args, "fn", None):

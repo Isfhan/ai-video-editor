@@ -5,6 +5,8 @@ description: Edit the user's videos from raw/<project>/ - merge shots, fix the t
 
 # Edit video
 
+Open the browser Studio first (`studio <name>`, see "The Studio" in AGENTS.md), keep it updated with
+`studio <name> --say "..."` and read the user's clicks with `studio <name> --events` / `--wait`.
 Follow the **Workflow** section of `AGENTS.md` in the repository root, step by step (0 Project, 1 Inspect,
 2 Transcribe + fix, 3 Cut, 4 Ask the mode and style (`pick-style <name> --wait`: browser picker; the user picks "Edit my video" or
 "Animated film", a style and, for edits, colour / light / background / voice: see "Look & sound"), 5 Design fx.json, 6 Build + look + browser preview, wait for the user's OK,

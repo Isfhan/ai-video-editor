@@ -35,6 +35,19 @@ renders) take minutes: run them in the background and poll `progress <name>` if 
 
 ## Workflow
 
+### The Studio: the user follows every step in the browser
+At the start of every edit run `studio <name>` (opens `127.0.0.1:3003`) and give the user the link. It shows the
+steps (video, words & cuts, style & look, preview & changes, final video) and lets the user act with clicks:
+- `studio <name> --say "Transcribing your video (about 2 min) ..."` at every step, in plain words: it is shown on top
+  of the page.
+- The user can fix transcript lines and Keep/Cut lines (saved directly into `transcript.json` / `edl.json`), pick
+  the mode, style and look (the picker is step 3 of the studio), write change requests and approve the render.
+- Read their actions with `studio <name> --events` (no waiting) or `studio <name> --wait` (blocks until the next
+  one; run it in the background if you can). Events: `transcript_edited`, `cut_edited`, `style_chosen`, `feedback`
+  (`data.text` = the change to make), `approve_render` (= the user's OK for the final render).
+- Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
+  too: everything the user says in chat counts the same.
+
 ### 0. Project
 `list` shows projects and loose files. `new <name>` creates `raw/<name>/`. `prepare <name>` merges the shots
 into `work/<name>/source.mp4` (other aspect ratios are fitted on a blurred copy; `work/<name>/clips.json`
@@ -175,7 +188,9 @@ Style rules:
 layout. **Look at the snapshots and fix anything ugly** (cramped text, covered faces, bad b-roll). Add frames
 with `--snap 12.5,40` (edited-timeline seconds).
 **Browser preview:** `preview <name>` opens the live HyperFrames preview (free, local, at `127.0.0.1:3002`).
-Stop it with `preview <name> --stop`.
+Stop it with `preview <name> --stop`. The studio's step 4 shows the snapshots and links the live preview; tell the
+user with `studio <name> --say "Preview ready - tell me what to change or press Looks good"`, then wait for
+`feedback` (apply it, rebuild, say so) or `approve_render` before step 7.
 
 ### 7. Render and verify
 `hyper <name>` writes `output/<name>/<name>_final.mp4` and `.srt` (GPU NVENC encoding when the NVIDIA driver is
@@ -265,6 +280,7 @@ is the user's call.
 - `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
 - `tools/stylepicker.py` - browser style picker (`pick-style`, mode + style); `assets/style-previews/` - its kit preview images
 - `tools/film.py` - animated-film mode (`film-prep`, `film-render`)
+- `tools/studio.py` - the browser Studio (`studio`; served by the same local server as the picker)
 - `tools/look.py` - colour grades, DSLR light, background blur / swap, studio voice (`looks`, `voice`)
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
