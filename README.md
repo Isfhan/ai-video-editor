@@ -50,7 +50,7 @@ You only talk to your AI agent, and you follow along in the **Studio**, a page i
    | step | what you do |
    |---|---|
    | **1 Video** | watch your joined clips |
-   | **2 Words & cuts** | fix any wrong word (they become your subtitles); every line is ticked, untick a line to cut it |
+   | **2 Words & cuts** | fix any wrong word (they become your subtitles); every line is ticked, untick a line to cut it; over 3 minutes? split it into parts for Reels/Shorts with one click |
    | **3 Style & look** | choose **Edit my video** or **Animated film**, a style, then colour, light, background and voice, each previewed on your own video |
    | **4 Preview & changes** | watch the snapshots and the live preview, write what should change, press **Looks good** |
    | **5 Final video** | play and download it |
@@ -107,6 +107,7 @@ good model.
 | `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
 | `tools/stock.py` | Optional stock footage from Pixabay / Pexels. |
 | `tools/look.py` | Colour grades, DSLR light, background blur / swap, studio voice. |
+| `tools/parts.py` | Splits long videos into parts for Reels / Shorts. |
 | `tools/studio.py`, `tools/stylepicker.py` | The browser Studio and its style picker (one local page server). |
 | `tools/film.py` | Animated-film mode. |
 | `tools/hf_template/` | HyperFrames project template (pins the engine version). |
@@ -166,6 +167,7 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `prepare`, `probe`, `frames` | Merge shots, inspect the video |
 | `transcribe`, `fix` | Speech to text, then correct it |
 | `plan`, `cut` | Find silences and bad takes, cut them |
+| `split <name>` | Over 3 min after cuts? Split into Reels/Shorts parts at sentence ends (`--parts 3`, `--parts 1` = keep full) |
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |
 | `hyper <name>` | Final render to `output/<name>/` |

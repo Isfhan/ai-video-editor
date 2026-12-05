@@ -43,7 +43,7 @@ steps (video, words & cuts, style & look, preview & changes, final video) and le
 - The user can fix transcript lines and Keep/Cut lines (saved directly into `transcript.json` / `edl.json`), pick
   the mode, style and look (the picker is step 3 of the studio), write change requests and approve the render.
 - Read their actions with `studio <name> --events` (no waiting) or `studio <name> --wait` (blocks until the next
-  one; run it in the background if you can). Events: `transcript_edited`, `cut_edited`, `style_chosen`, `feedback`
+  one; run it in the background if you can). Events: `transcript_edited`, `cut_edited`, `split_chosen`, `style_chosen`, `feedback`
   (`data.text` = the change to make), `approve_render` (= the user's OK for the final render).
 - Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
   too: everything the user says in chat counts the same.
@@ -75,6 +75,21 @@ before editing.
 `plan <name> --gap 0.4`, read `work/<name>/edl.txt`, then remove false starts, repeated takes (keep the last
 good take) and off-topic parts with `cut <name> --remove A-B` (original seconds), `--drop i j`, `--add A-B`.
 Tell the user briefly what you cut.
+
+### 3b. Long video? Offer to split it (every video over 3 min after the cuts)
+Reels, Shorts and TikTok take up to 3 minutes. Run `split <name>`: it prints the length after the cuts and, when it is
+over 3:00 (`config.json` split.max_part_seconds), the suggested parts (parts = length / 3 min rounded up, cut at the end of
+a sentence, about equal; 7:05 -> 3 parts of ~2:22). **Ask the user: "split into N parts, or keep the full length?"**
+The Studio shows the same question in step 2 (event `split_chosen`, `data.parts`); chat works too.
+- Yes: `split <name> --parts N` (the user may pick another N). Each part becomes a project `<name>-part1`, `-part2`, ...
+  in `work/` sharing the same video, transcript and the main project's style choice. Then do steps 5-7 (or film mode)
+  **for every part** with the part name (`hyper <name>-part1 --snap-only`, ...): its own fx.json and its own hook so
+  it works alone; "Part 1/3" is added on top of the hook automatically (`"partTag": false` turns it off). Finished
+  parts: `output/<name>/<name>_part1.mp4`, `_part2.mp4`, ... (film: `<name>_film_part1.mp4`). One `approve_render`
+  approves all parts; feedback for one part starts with `[Part 2]`.
+- No: `split <name> --parts 1` and continue with the full video.
+- A transcript or cut change in the Studio re-splits automatically (same number of parts); after a cut in chat run
+  `split <name> --parts N` again.
 
 ### 4. Choose the mode and the style (ask the user, every video)
 Unless the user already said, **ask what to make and in which style before designing anything**, in the browser
@@ -280,6 +295,7 @@ is the user's call.
 - `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
 - `tools/stylepicker.py` - browser style picker (`pick-style`, mode + style); `assets/style-previews/` - its kit preview images
 - `tools/film.py` - animated-film mode (`film-prep`, `film-render`)
+- `tools/parts.py` - split long videos into Reels/Shorts parts (`split`)
 - `tools/studio.py` - the browser Studio (`studio`; served by the same local server as the picker)
 - `tools/look.py` - colour grades, DSLR light, background blur / swap, studio voice (`looks`, `voice`)
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)

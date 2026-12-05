@@ -161,6 +161,8 @@ def resolve_video(arg: str) -> Path:
     name = arg.strip("/\\")
     if name and "/" not in name and "\\" not in name and (RAW / name).is_dir():
         return prepare_project(safe_name(name)).resolve()
+    if name and "/" not in name and "\\" not in name and (WORK / safe_name(name) / "part.json").exists():
+        return (WORK / name / "source.mp4").resolve()     # a part of a split project (tools/parts.py)
     p = Path(arg)
     for cand in (p, RAW / arg, ROOT / arg, WORK / "merged" / arg):
         if cand.is_file():
@@ -1421,6 +1423,8 @@ def main():
     look.add_parsers(sub)
     import studio  # noqa: E402  (browser studio: every step, editable by the user)
     studio.add_parsers(sub)
+    import parts  # noqa: E402  (split long videos into Reels/Shorts parts)
+    parts.add_parsers(sub)
 
     args = ap.parse_args()
     if not getattr(args, "fn", None):

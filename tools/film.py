@@ -190,12 +190,11 @@ def cmd_film_render(args):
         prev = fd / "preview.mp4"
         if not prev.exists():
             sys.exit("ERROR: render the preview first (film-render without --final) and get the user's OK")
-        od = ve.OUT / args.project
-        od.mkdir(parents=True, exist_ok=True)
-        dst = od / f"{args.project}_film.mp4"
+        import parts
+        dst = parts.final_path(args.project, "film")     # a part: output/<parent>/<parent>_film_partN.mp4
         shutil.copy2(prev, dst)
         d = json.loads((fd / "words.json").read_text(encoding="utf-8"))
-        ve.write_srt([(s["s"], s["e"], s["t"]) for s in d["subs"]], od / f"{args.project}_film.srt")
+        ve.write_srt([(s["s"], s["e"], s["t"]) for s in d["subs"]], dst.with_suffix(".srt"))
         print(f"final: {dst}")
         return
     silent = fd / "film_silent.mp4"

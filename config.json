@@ -19,6 +19,8 @@
                    "مطلب", "یعنی", "اچھا",
                    "मतलब", "यानी", "अच्छा"],
 
+  "split": {"max_part_seconds": 180},
+
   "audio": {
     "loudness_lufs": -14,
     "true_peak": -1.5,

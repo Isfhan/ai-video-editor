@@ -11,6 +11,7 @@ Final file: output/<name>_final.mp4 (+ .srt)
 fx.json - ALL TIMES ARE ORIGINAL VIDEO SECONDS (as in transcript.txt):
 {
   "hook":     {"text": "Line 1\\nLine 2", "duration": 3, "y": 760},  # "y" optional: top px when a face sits at the default spot
+                                         # a part of a split video gets "Part 2/3" on top ("partTag": false = off)
   "avoid":    [[x, y, w, h]],          # burned-in text/logos in the speaker video (canvas px) - kept clear in "full"
   "captionY": 1250,                     # optional caption centre (px) for full-screen speaker shots
   "layouts":  [{"start": 86, "end": 94, "type": "split", "panel": {...}}, ...],
@@ -1918,7 +1919,10 @@ def cmd_hyper(args):
     for sub in ("assets/fonts", "assets/sfx", "assets/broll"):
         (hf / sub).mkdir(parents=True, exist_ok=True)
 
-    choice = ve.load_json(wd / "style_choice.json") if (wd / "style_choice.json").exists() else {}
+    import parts
+    cf = wd / "style_choice.json" if (wd / "style_choice.json").exists() else parts.parent_file(ve.vname(video), "style_choice.json")
+    choice = ve.load_json(cf) if cf else {}     # a part uses the main project's choice
+    part = parts.part_info(ve.vname(video))
     args.look = fx.get("look") or choice.get("look") or {}       # colour grade, DSLR light, background (tools/look.py)
     args.voice = fx.get("voice") or choice.get("voice") or ve.CFG["audio"].get("voice", "studio")
     print(f"look: {args.look or 'natural grade + DSLR light'} | voice: {args.voice}")
@@ -1949,8 +1953,14 @@ def cmd_hyper(args):
         grouped = ve.group_cues(words, args.words_per_caption or 3, 2.6)
         cues = [{"s": round(c[0], 3), "e": round(c[1], 3),
                  "words": [{"s": round(w["start"], 3), "w": w["word"]} for w in c[3]]} for c in grouped]
-        ve.write_srt(grouped, ve.out_dir(video) / f"{ve.vname(video)}_final.srt")
+        ve.write_srt(grouped, parts.final_path(ve.vname(video), ext=".srt"))
 
+    if part and fx.get("partTag", True):          # "Part 2/3" on top of the hook of every part
+        tag, hook = f"Part {part['index']}/{part['count']}", dict(fx.get("hook") or {})
+        if "part" not in hook.get("text", "").lower():
+            hook["text"] = tag + ("\n" + hook["text"] if hook.get("text") else "")
+            hook.setdefault("duration", 2.5)
+        fx = dict(fx, hook=hook)
     layouts, overlays, zooms, flashes, layout_at, report = plan_timeline(fx, segs, total, hf)
     cap_full = caption_center_full(fx)
     global CAP_FULL
@@ -2066,7 +2076,7 @@ def cmd_hyper(args):
     if args.snap_only:
         return
 
-    out = Path(args.out).resolve() if args.out else ve.out_dir(video) / f"{ve.vname(video)}_final.mp4"
+    out = Path(args.out).resolve() if args.out else parts.final_path(ve.vname(video))
     br = ve.CFG.get("encode", {}).get("final_bitrate", "10M")
     rargs = ["render", ".", "-o", out, "--quiet"] + (["--quality", "draft"] if args.draft else
                                                       ["--video-bitrate", br, "--max-bitrate", ve.CFG.get("encode", {}).get("max_bitrate", "14M")])
@@ -2262,12 +2272,15 @@ def cmd_clean(args):
         video = ve.resolve_video(args.video)
         original = video
     wd = ve.WORK / ve.vname(video)
-    size = sum(f.stat().st_size for f in wd.rglob("*") if f.is_file()) / 1e6 if wd.exists() else 0
-    if wd.exists():
-        shutil.rmtree(wd)
-        print(f"removed {wd} ({size:.0f} MB)")
-    else:
+    import parts
+    dirs = [wd] + [ve.WORK / pn for pn in parts.parts_of(ve.vname(video))]   # with the parts of a split video
+    if not wd.exists():
         print(f"nothing to clean in {wd}")
+    for d in dirs:
+        if d.exists():
+            size = sum(f.stat().st_size for f in d.rglob("*") if f.is_file()) / 1e6
+            shutil.rmtree(d)
+            print(f"removed {d} ({size:.0f} MB)")
     if args.all:
         for f in list(ve.OUT.glob(f"{ve.vname(video)}_*")) + [ve.OUT / ve.vname(video)]:
             if f.is_dir():

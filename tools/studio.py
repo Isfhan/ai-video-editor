@@ -74,8 +74,20 @@ def snapshot_frames(project: str) -> list:
 
 
 def final_video(project: str) -> Path | None:
-    d = OUT / project
-    return _latest([d / f"{project}_final.mp4", d / f"{project}_film.mp4"])
+    import parts
+    return _latest([parts.final_path(project), parts.final_path(project, "film")])
+
+
+def _part_index(project: str, name: str):
+    """'p2/snap/frame-1.png' -> ('<project>-part2', 'snap/frame-1.png') for the parts of a split video."""
+    import parts
+    if name.startswith("p") and "/" in name:
+        i, rest = name[1:].split("/", 1)
+        if i.isdigit():
+            pn = parts.part_name(project, int(i))
+            if pn in parts.parts_of(project):
+                return pn, rest
+    return None, name
 
 
 def preview_video(project: str) -> Path | None:
@@ -109,6 +121,28 @@ def state(project: str) -> dict:
             d = max(0.01, s["end"] - s["start"])
             kept = True if keep is None else sum(max(0, min(e, s["end"]) - max(b, s["start"])) for b, e in keep) / d > 0.5
             lines.append({"i": i, "s": round(s["start"], 2), "e": round(s["end"], 2), "text": s["text"].strip(), "keep": kept})
+    import parts
+    sp = parts.split_info(project)
+    split = None
+    if edl and tr:
+        try:
+            sug = parts.plan(project) if edl["kept_duration"] > parts.max_part() else {"parts": 1, "lengths": [edl["kept_duration"]]}
+            split = {"max": parts.max_part(), "suggested": sug["parts"], "suggested_lengths": sug["lengths"],
+                     "chosen": sp["parts"] if sp else None, "lengths": sp["lengths"] if sp else []}
+        except Exception:  # noqa: BLE001
+            pass
+    plist = []
+    for pn in parts.parts_of(project):
+        i = parts.part_info(pn)["index"]
+        pe = j(WORK / pn / "edl.json") or {}
+        f, pv, sn = final_video(pn), preview_video(pn), snapshot_frames(pn)
+        plist.append({"i": i, "name": pn, "kept": round(pe.get("kept_duration", 0), 1),
+                      "snaps": [f"/media/p{i}/snap/{x.name}?{int(x.stat().st_mtime)}" for x in sn],
+                      "preview_video": f"/media/p{i}/preview.mp4?{int(pv.stat().st_mtime)}" if pv else "",
+                      "final": f"/media/p{i}/final.mp4?{int(f.stat().st_mtime)}" if f else "", "final_name": f.name if f else ""})
+    if sp and sp.get("parts", 1) > 1:
+        for l in lines:
+            l["part"] = next((k for k, (a, b) in enumerate(sp["ranges"], 1) if l["s"] < b), len(sp["ranges"]))
     sheet, fin, prev = snapshot_sheet(project), final_video(project), preview_video(project)
     prog = wd / "progress.txt"
     feedback = [e for e in (json.loads(x) for x in _events_file(project).read_text(encoding="utf-8").splitlines() if x.strip())
@@ -118,8 +152,8 @@ def state(project: str) -> dict:
         "video": "done" if info else ("ready" if clips else "todo"),
         "transcript": "done" if tr else "todo",
         "style": "done" if choice else "todo",
-        "preview": "done" if approved else ("ready" if (sheet or prev or _port_open(3002)) else "todo"),
-        "final": "done" if fin else "todo",
+        "preview": "done" if approved else ("ready" if (sheet or prev or _port_open(3002) or any(p["snaps"] or p["preview_video"] for p in plist)) else "todo"),
+        "final": "done" if (all(p["final"] for p in plist) if plist else fin) else "todo",
     }
     return {"project": project, "status": st.get("text", ""), "status_age": round(time.time() - st.get("t", 0)) if st else None,
             "clips": clips, "info": info, "lines": lines,
@@ -131,7 +165,7 @@ def state(project: str) -> dict:
             "final": f"/media/final.mp4?{int(fin.stat().st_mtime)}" if fin else "", "final_name": fin.name if fin else "",
             "live_preview": "http://127.0.0.1:3002/" if _port_open(3002) else "",
             "progress": prog.read_text(encoding="utf-8").strip()[-200:] if prog.exists() else "",
-            "feedback": feedback[-12:]}
+            "feedback": feedback[-12:], "split": split, "parts": plist}
 
 
 # ------------------------------------------------------------------------------------------------- actions
@@ -171,6 +205,9 @@ def save_cut(project: str, keep: dict) -> float:
 
 
 def media_path(project: str, name: str) -> Path | None:
+    pn, rest = _part_index(project, name)
+    if pn:
+        return media_path(pn, rest) if rest in ("final.mp4", "preview.mp4") or rest.startswith("snap/") else None
     wd = WORK / project
     if name == "source.mp4":
         return wd / "source.mp4"
@@ -188,11 +225,31 @@ def media_path(project: str, name: str) -> Path | None:
     return None
 
 
+def _resplit(project: str):
+    """Keep the parts in step with the transcript and the cut (same number of parts)."""
+    import parts
+    sp = parts.split_info(project)
+    if sp and sp.get("parts", 1) > 1:
+        parts.apply(project, sp["parts"])
+
+
 def api_post(project: str, path: str, d: dict):
     if path == "/api/transcript":
-        return {"changed": save_transcript(project, d.get("edits") or {})}
+        r = {"changed": save_transcript(project, d.get("edits") or {})}
+        _resplit(project)
+        return r
     if path == "/api/cut":
-        return {"kept_seconds": save_cut(project, d.get("keep") or {})}
+        r = {"kept_seconds": save_cut(project, d.get("keep") or {})}
+        _resplit(project)
+        return r
+    if path == "/api/split":
+        import parts
+        n = int(d.get("parts", 0))
+        if not 1 <= n <= 12:
+            raise ValueError("parts must be 1-12")
+        p = parts.apply(project, n)
+        log_event(project, "split_chosen", {"parts": p["parts"], "lengths": p["lengths"]})
+        return {"parts": p["parts"], "lengths": p["lengths"]}
     if path == "/api/feedback":
         text = str(d.get("text", "")).strip()[:2000]
         if not text:
@@ -240,6 +297,9 @@ textarea{width:100%;min-height:90px;background:#0b0d12;border:1px solid var(--li
 .toast{position:fixed;right:24px;bottom:24px;background:#1d3b2a;color:#c9f5da;border:1px solid #2f6b47;padding:12px 18px;border-radius:12px;display:none;font-weight:600}
 iframe{width:100%;height:82vh;border:1px solid var(--line);border-radius:14px;background:#0f1115}
 .snaps{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.snaps img{height:300px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+select{background:#0b0d12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.pdiv{padding:10px 6px 6px;color:var(--acc);font-weight:700;font-size:13px;border-bottom:1px solid #5a4a12;letter-spacing:.04em}
+.splitc{border-color:#5a4a12;background:#1c1a12}.partc h3{margin:0 0 10px;font-size:17px}
 .chip{display:inline-block;background:#262b35;color:var(--dim);border-radius:999px;padding:3px 10px;font-size:12px;margin:2px 4px 2px 0}
 @media(max-width:900px){body{grid-template-columns:1fr}nav{position:static;height:auto}.split{grid-template-columns:1fr}}
 </style></head><body>
@@ -260,11 +320,18 @@ function pickStep(){for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];re
 function vVideo(){const i=S.info;return `<h2>1. Your video</h2><p class="lead">${S.clips.length} clip(s) in <b>raw/${E(S.project)}/</b>, joined in name order. Add more clips to that folder any time.</p>`+
  (i?`<div class="card"><video controls src="/media/source.mp4" preload="metadata"></video><p class="muted" style="margin:10px 0 0">${fmt(i.duration)} long · ${i.width}×${i.height}</p></div>`:
   `<div class="card"><p>${S.clips.length?"Your agent is getting the video ready ...":"No clips yet: put your video files in <b>raw/"+E(S.project)+"/</b>."}</p></div>`)+(S.clips.length?`<div class="card">${S.clips.map(c=>`<span class="chip">${E(c)}</span>`).join("")}</div>`:"")}
+function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,n=ch>1?ch:p.suggested;
+ return `<div class="card splitc"><b>Your video is ${fmt(S.kept)} long - Reels, Shorts and TikTok take up to ${fmt(p.max)}.</b>
+ <p class="muted" style="margin:4px 0 12px">Split it into parts (cut at the end of a sentence, each part gets "Part 1/${n}" on its hook), or keep one long video for YouTube.</p>`+
+ (ch?`<p style="margin:0 0 12px">✅ ${ch>1?`Split into <b>${ch} parts</b>: ${p.lengths.map(fmt).join(" · ")}`:"<b>Keeping the full length.</b>"}</p>`:"")+
+ `<div class="row"><select id="spn">${[2,3,4,5,6,7,8].map(k=>`<option value="${k}" ${k==n?"selected":""}>${k} parts</option>`).join("")}</select>
+ <button class="btn" id="spl">${ch>1?"Change the split":"Split into parts"}</button><button class="btn ghost" id="full">Keep full length</button>
+ <span class="muted" style="font-size:13px">Suggested: ${p.suggested} parts of ${p.suggested_lengths.map(fmt).join(" · ")}</span></div></div>`}
 function vTranscript(){if(!S.lines.length)return `<h2>2. Words & cuts</h2><p class="lead">Your agent is writing down what you say (this takes a few minutes). It shows up here when it is ready.</p>`;
- return `<h2>2. Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). <b>Ticked lines stay in the video; untick a line to cut it.</b> Click a time to hear that moment. Then press <b>Save</b>.</p>
+ return `<h2>2. Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). <b>Ticked lines stay in the video; untick a line to cut it.</b> Click a time to hear that moment. Then press <b>Save</b>.</p>${splitBox()}
  <div class="split"><div class="sticky"><div class="card"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video>
  <p class="muted" style="margin:10px 0">Video length after cuts: <b id="kept">${S.kept!=null?fmt(S.kept):"-"}</b></p><button class="btn" id="save">Save changes</button> <button class="btn ghost" id="undo">Undo</button></div></div>
- <div class="card" style="padding:6px 10px">${S.lines.map(l=>`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" title="Ticked = stays in the video. Untick to cut this line." ${(keep[l.i]??l.keep)?"checked":""}><div class="tm" data-s="${l.s}">${fmt(l.s)}</div><div class="tx ${edits[l.i]!=null?"ed":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
+ <div class="card" style="padding:6px 10px">${S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">PART ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" title="Ticked = stays in the video. Untick to cut this line." ${(keep[l.i]??l.keep)?"checked":""}><div class="tm" data-s="${l.s}">${fmt(l.s)}</div><div class="tx ${edits[l.i]!=null?"ed":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
 function bindTranscript(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.dataset.i,l=S.lines.find(x=>x.i==i);
  r.querySelector(".tm").onclick=()=>{const v=$("#sv");v.currentTime=l.s;v.play()};
  const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("ed")};
@@ -273,7 +340,9 @@ function bindTranscript(){document.querySelectorAll(".tr").forEach(r=>{const i=+
   const kk={};for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)kk[k]=v}
   if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("video is now "+fmt(r.kept_seconds))}
   edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+". Your agent sees it.":"Nothing changed");await load(true)}catch(e){toast("Could not save: "+e.message)}};
- const u=$("#undo");if(u)u.onclick=()=>{edits={};keep={};draw(true)}}
+ const u=$("#undo");if(u)u.onclick=()=>{edits={};keep={};draw(true)};
+ const sp=async n=>{try{const r=await post("/api/split",{parts:n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(" · ")}`:"Keeping the full length");await load(true)}catch(e){toast("Could not split: "+e.message)}};
+ const sb=$("#spl");if(sb)sb.onclick=()=>sp(+$("#spn").value);const fb=$("#full");if(fb)fb.onclick=()=>sp(1)}
 function vStyle(){const c=S.choice;return `<h2>3. Style & look</h2><p class="lead">Choose what to make, the style, and (for an edit) the colour, light, background and voice. Every option has a preview.</p>`+
  (c?`<div class="card row"><div>Chosen: <b>${E(c.name)}</b> · ${c.mode=="film"?"animated film":"edit my video"}${c.look?` · colour ${E(c.look.grade)} · ${c.look.light?"DSLR light":"camera light"} · background ${E(c.look.background)}`:""}${c.voice?` · ${E(c.voice)} voice`:""}</div></div>`:"")+
  `<iframe src="/style" title="Style picker"></iframe>`}
@@ -282,14 +351,19 @@ function vPreview(){let h=`<h2>4. Preview & changes</h2><p class="lead">Watch th
  if(S.live_preview)h+=`<div class="card row"><div style="flex:1"><b>Live preview is ready.</b> <span class="muted">Plays the full edit in your browser.</span></div><a class="btn" href="${S.live_preview}" target="_blank" rel="noopener">Open live preview</a></div>`;
  if(S.snaps.length)h+=`<div class="card"><p class="muted" style="margin:0 0 10px">Snapshots of the edit (click one to enlarge)</p><div class="snaps">${S.snaps.map(u=>`<a href="${u}" target="_blank"><img src="${u}"></a>`).join("")}</div></div>`;
  else if(S.sheet)h+=`<div class="card"><p class="muted" style="margin:0 0 10px">Snapshots of the edit</p><img class="full" src="${S.sheet}"></div>`;
- if(!S.preview_video&&!S.live_preview&&!S.sheet)h+=`<div class="card"><p>Your agent is designing the edit. Snapshots and the preview show up here.</p></div>`;
+ for(const p of S.parts){h+=`<div class="card partc"><h3>Part ${p.i} <span class="muted">· ${fmt(p.kept)}</span></h3>`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
+  (p.snaps.length?`<div class="snaps">${p.snaps.map(u=>`<a href="${u}" target="_blank"><img src="${u}"></a>`).join("")}</div>`:(p.preview_video?"":`<p class="muted" style="margin:0">Not built yet.</p>`))+`</div>`}
+ if(!S.preview_video&&!S.live_preview&&!S.sheet&&!S.parts.some(p=>p.snaps.length||p.preview_video))h+=`<div class="card"><p>Your agent is designing the edit. Snapshots and the preview show up here.</p></div>`;
  h+=`<div class="card"><b>What should change?</b><p class="muted" style="margin:4px 0 10px">For example: "bigger subtitles", "remove the graphic at 0:20", "warmer colours", "use the comic style".</p>
- <textarea id="fbt" placeholder="Write your change request ..."></textarea><div class="row" style="margin-top:12px"><button class="btn ghost" id="fbs">Send to agent</button><div style="flex:1"></div>
- <button class="btn go" id="ap" ${(S.sheet||S.preview_video||S.live_preview)?"":"disabled"}>Looks good - make the final video</button></div>
+ <textarea id="fbt" placeholder="Write your change request ..."></textarea><div class="row" style="margin-top:12px">${S.parts.length?`<select id="fbp"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:""}<button class="btn ghost" id="fbs">Send to agent</button><div style="flex:1"></div>
+ <button class="btn go" id="ap" ${(S.sheet||S.preview_video||S.live_preview||S.parts.some(p=>p.snaps.length||p.preview_video))?"":"disabled"}>Looks good - make the final video${S.parts.length>1?"s":""}</button></div>
  ${S.feedback.slice().reverse().map(f=>`<div class="fb">${f.type=="approve_render"?"✅ <b>Approved for the final render</b>":"💬 "+E(f.data.text)} <small>· ${E(f.t)}</small></div>`).join("")}</div>`;return h}
-function bindPreview(){const b=$("#fbs");if(b)b.onclick=async()=>{const t=$("#fbt").value.trim();if(!t)return;await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent - your agent works on it");load(true)};
+function bindPreview(){const b=$("#fbs");if(b)b.onclick=async()=>{let t=$("#fbt").value.trim();if(!t)return;const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent - your agent works on it");load(true)};
  const a=$("#ap");if(a)a.onclick=async()=>{await post("/api/approve");toast("Approved - your agent renders the final video");load(true)}}
-function vFinal(){if(!S.final)return `<h2>5. Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent renders the final video. It appears here."}</p>`;
+function vFinal(){if(S.parts.length)return `<h2>5. Final videos</h2><p class="lead">${S.parts.length} parts, saved in <b>output/${E(S.project)}/</b> (each with an .srt subtitle file).${S.progress?" "+E(S.progress):""}</p>`+
+ S.parts.map(p=>`<div class="card partc"><h3>Part ${p.i} <span class="muted">· ${fmt(p.kept)}</span></h3>`+(p.final?`<video controls src="${p.final}"></video><div class="row" style="margin-top:12px"><a class="btn" href="${p.final}" download="${E(p.final_name)}">Download ${E(p.final_name)}</a></div>`:
+ `<p class="muted" style="margin:0">Not rendered yet - your agent renders it after you approve the preview.</p>`)+`</div>`).join("");
+ if(!S.final)return `<h2>5. Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent renders the final video. It appears here."}</p>`;
  return `<h2>5. Final video 🎉</h2><p class="lead">Saved as <b>output/${E(S.project)}/${E(S.final_name)}</b> (with an .srt subtitle file).</p><div class="card"><video controls src="${S.final}"></video>
  <div class="row" style="margin-top:12px"><a class="btn" href="${S.final}" download="${E(S.final_name)}">Download</a><span class="muted">Want changes? Go to step 4 and tell your agent.</span></div></div>`}
 function draw(force){if(!force&&document.activeElement&&document.activeElement.classList.contains("tx"))return;
@@ -298,7 +372,7 @@ function draw(force){if(!force&&document.activeElement&&document.activeElement.c
 let lastKey="";
 async function load(force){try{S=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="the studio server stopped";return}
  if(!cur)cur=pickStep();$("#say").textContent=S.status||"ready when you are";$("#dot").classList.toggle("idle",!S.status||S.status_age>900);
- const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept]);
+ const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts]);
  if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&(Object.keys(edits).length||Object.keys(keep).length)&&!force){nav();return}draw(force)}else nav()}
 load(true);setInterval(()=>load(false),3000);
 </script></body></html>"""
