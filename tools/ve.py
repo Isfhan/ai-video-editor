@@ -133,6 +133,17 @@ def prepare_project(name: str, force: bool = False) -> Path:
     return src
 
 
+_NAME_RE = re.compile(r"^[\w][\w .\-]{0,79}$")
+
+
+def safe_name(name: str | None) -> str:
+    """A project name that stays inside raw/ work/ output/: letters, digits, space, '_', '-', '.'; no paths."""
+    n = (name or "").strip().strip("/\\")
+    if not _NAME_RE.match(n) or n.endswith(".") or ".." in n:
+        sys.exit(f"ERROR: '{name}' is not a valid project name - use letters, numbers, '-' or '_' (e.g. my-video)")
+    return n
+
+
 def vname(video: Path) -> str:
     """Name used for work/ and output/ folders: the project name for merged projects, else the file stem."""
     if video.name == "source.mp4" and video.parent.parent == WORK:
@@ -148,8 +159,8 @@ def out_dir(video: Path) -> Path:
 
 def resolve_video(arg: str) -> Path:
     name = arg.strip("/\\")
-    if (RAW / name).is_dir():
-        return prepare_project(name).resolve()
+    if name and "/" not in name and "\\" not in name and (RAW / name).is_dir():
+        return prepare_project(safe_name(name)).resolve()
     p = Path(arg)
     for cand in (p, RAW / arg, ROOT / arg, WORK / "merged" / arg):
         if cand.is_file():
@@ -236,7 +247,7 @@ def cmd_probe(args):
 
 # ------------------------------------------------------------------ projects
 def cmd_new(args):
-    name = re.sub(r"[^\w\-]+", "-", args.name.strip()).strip("-")
+    name = safe_name(re.sub(r"[^\w\-]+", "-", args.name.strip()).strip("-"))
     d = RAW / name
     d.mkdir(parents=True, exist_ok=True)
     print(f"project folder ready: {d}\nPut all the shots/clips for this video inside it "
@@ -1323,9 +1334,21 @@ def add_render_opts(p):
     p.add_argument("--preview", action="store_true", help="fast low-res draft")
 
 
+START_HERE = """AI Video Editor - you normally do not type these commands: ask your AI agent in plain words.
+
+  1. "new project my-video"      -> put your clips in raw/my-video/
+  2. "edit my-video"             -> a page opens in your browser: pick Edit or Animated film, a style,
+                                    then colour / light / background / voice (previews of your own video)
+  3. check the snapshots and the browser preview, ask for changes, say OK
+  4. your video: output/my-video/my-video_final.mp4 (+ .srt)
+
+Health check: ve.py doctor     All commands: ve.py -h     The playbook for agents: AGENTS.md
+"""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="cmd")
 
     sub.add_parser("doctor").set_defaults(fn=cmd_doctor)
     sub.add_parser("list").set_defaults(fn=cmd_list)
@@ -1398,6 +1421,9 @@ def main():
     look.add_parsers(sub)
 
     args = ap.parse_args()
+    if not getattr(args, "fn", None):
+        print(START_HERE)
+        return
     args.fn(args)
 
 

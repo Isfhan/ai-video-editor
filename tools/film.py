@@ -27,7 +27,7 @@ RTL = {"ur", "ar", "fa", "ps", "sd"}
 
 
 def _project(name: str) -> tuple[Path, Path]:
-    wd = ve.WORK / name.strip("/\\")
+    wd = ve.WORK / ve.safe_name(name)
     if not (wd / "edl.json").exists() or not (wd / "transcript.json").exists():
         sys.exit(f"ERROR: {wd} needs transcript.json and edl.json first (transcribe, fix, plan/cut)")
     return wd, wd / "film"

@@ -87,6 +87,16 @@ def lemo_styles() -> list[dict]:
     return out
 
 
+def _js(obj) -> str:
+    """JSON that is safe inside an inline <script> (no </script>, no HTML comments)."""
+    return json.dumps(obj).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def _html(t: str) -> str:
+    import html
+    return html.escape(t, quote=True)
+
+
 def choice_file(project: str) -> Path:
     return WORK / project / "style_choice.json"
 
@@ -147,32 +157,33 @@ main{padding:22px 28px 80px}h2{font-size:15px;color:var(--dim);text-transform:up
 <script>
 const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null,mode=(CHOSEN&&CHOSEN.mode)||"edit";
 const $=s=>document.querySelector(s);$("#nl").textContent=DATA.lemo.length;
+const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cats=[...new Set(DATA.lemo.map(s=>s.category))];
-$("#cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${c}</option>`).join("");
+$("#cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${E(c)}</option>`).join("");
 function card(s){const t=s.group=="ours"?'<span class="tag ready">full motion edit: cuts, captions, panels, VFX</span>':
- (s.imagegen?'<span class="tag warn">needs an image generator</span>':mode=="film"?`<span class="tag ready">${s.category} - drawn in code</span>`:`<span class="tag">${s.category}</span>`);
- const th=s.img?`style="background-image:url('${s.img}')"`:"";
- return `<div class="card ${s.group} ${CHOSEN&&CHOSEN.style==s.slug?'chosen':''}" data-slug="${s.slug}" data-g="${s.group}"><div class="thumb" ${th}>${s.img?"":"preview not built yet"}</div>
- <div class="meta"><b>${s.name}</b><p>${s.line}</p>${t}</div></div>`}
+ (s.imagegen?'<span class="tag warn">needs an image generator</span>':mode=="film"?`<span class="tag ready">${E(s.category)} - drawn in code</span>`:`<span class="tag">${E(s.category)}</span>`);
+ const th=s.img?`style="background-image:url('${E(s.img)}')"`:"";
+ return `<div class="card ${s.group} ${CHOSEN&&CHOSEN.style==s.slug?'chosen':''}" data-slug="${E(s.slug)}" data-g="${E(s.group)}"><div class="thumb" ${th}>${s.img?"":"preview not built yet"}</div>
+ <div class="meta"><b>${E(s.name)}</b><p>${E(s.line)}</p>${t}</div></div>`}
 function render(){const q=$("#q").value.toLowerCase(),c=$("#cat").value;$("#cat").style.display=group=="lemo"?"":"none";
  let list=DATA[group].filter(s=>!q||(s.name+" "+s.line+" "+s.uses+" "+(s.category||"")+" "+s.slug).toLowerCase().includes(q));
  if(group=="lemo"&&c)list=list.filter(s=>s.category==c);let h="";
- if(group=="lemo"){for(const k of cats){const l=list.filter(s=>s.category==k);if(l.length)h+=`<h2>${k}</h2><div class="grid">${l.map(card).join("")}</div>`}}
+ if(group=="lemo"){for(const k of cats){const l=list.filter(s=>s.category==k);if(l.length)h+=`<h2>${E(k)}</h2><div class="grid">${l.map(card).join("")}</div>`}}
  else h=`<h2>Ready-made edit kits - fastest, every effect built in</h2><div class="grid">${list.map(card).join("")}</div>`;
  $("#main").innerHTML=h||"<p>No style matches.</p>";
  document.querySelectorAll(".card").forEach(e=>e.onclick=()=>openM(DATA[e.dataset.g].find(s=>s.slug==e.dataset.slug)))}
 function openM(s){cur=s;$("#mt").textContent=s.name;$("#ml").textContent=s.line;
- $("#mu").innerHTML=(s.uses?"Good for: "+s.uses:"")+(s.group=="lemo"?`<br>Demo film${s.film?" <i>"+s.film+"</i>":""}${s.story?": "+s.story:""} - it streams from the Lemo-Opuscar library (it can take a few seconds to start).`+
+ $("#mu").innerHTML=(s.uses?"Good for: "+E(s.uses):"")+(s.group=="lemo"?`<br>Demo film${s.film?" <i>"+E(s.film)+"</i>":""}${s.story?": "+E(s.story):""} - it streams from the Lemo-Opuscar library (it can take a few seconds to start).`+
   (mode=="film"?"<br><b>Animated film:</b> only your voice and subtitles are kept; every second becomes a scene in this look. Takes the longest to build.":
   "<br>With a film look your talk is edited and the story is shown in that look next to you (split screen / full-screen scenes); this takes longer to build."):"");
- $("#media").innerHTML=s.video?`<video src="${s.video}${s.start?"#t="+s.start:""}" ${s.img?`poster="${s.img}"`:""} controls autoplay muted playsinline></video>`:
-  (s.img?`<img src="${s.img}">`:'<p style="padding:30px">No preview yet: ask your agent to run <code>styles</code>.</p>');$("#m").classList.add("on")}
+ $("#media").innerHTML=s.video?`<video src="${E(s.video)}${s.start?"#t="+Number(s.start):""}" ${s.img?`poster="${E(s.img)}"`:""} controls autoplay muted playsinline></video>`:
+  (s.img?`<img src="${E(s.img)}">`:'<p style="padding:30px">No preview yet: ask your agent to run <code>styles</code>.</p>');$("#m").classList.add("on")}
 function closeM(){$("#m").classList.remove("on");$("#media").innerHTML=""}
 $("#m").onclick=e=>{if(e.target.id=="m")closeM()};document.onkeydown=e=>{if(e.key=="Escape")closeM()};
 let LOOK={grade:"natural",light:true,background:"none"},VOICE="studio";
 async function save(extra){return fetch("/choose",{method:"POST",headers:{"Content-Type":"application/json"},
  body:JSON.stringify(Object.assign({style:cur.slug,name:cur.name,mode,source:cur.group=="ours"?"kit":"lemo-opuscar"},extra||{}))})}
-function opt(row,val,img,title,sub,on){return `<div class="o ${on?"on":""}" data-row="${row}" data-v="${val}">${img?`<img src="/looks/${img}?${Date.now()}" onerror="this.style.display='none'">`:""}<b>${title}</b><small>${sub}</small></div>`}
+function opt(row,val,img,title,sub,on){return `<div class="o ${on?"on":""}" data-row="${row}" data-v="${val}">${img?`<img src="/looks/${img}?${Date.now()}" onerror="this.style.display='none'">`:""}<b>${E(title)}</b><small>${E(sub)}</small></div>`}
 async function lookStep(){$("#lm").classList.add("on");let st;
  for(let i=0;i<90;i++){st=await (await fetch("/looks/status")).json();if(st.ready||st.error)break;await new Promise(r=>setTimeout(r,2000))}
  if(!st.ready){$("#lkbody").innerHTML=`<p style="padding:20px">Previews could not be built${st.error?": "+st.error:""}. Press Done to use the default look (natural colour, DSLR light, studio voice).</p>`;return}
@@ -190,11 +201,11 @@ async function lookStep(){$("#lm").classList.add("on");let st;
   LOOK[r]=r=="light"?v=="on":v;document.querySelectorAll(`#lkbody .o[data-row="${r}"]`).forEach(x=>x.classList.toggle("on",x==e));sum()});sum()}
 function sum(){$("#lsum").textContent=`Colour: ${LOOK.grade} | light: ${LOOK.light?"DSLR":"camera"} | background: ${LOOK.background} | voice: ${VOICE}`}
 $("#ldone").onclick=async()=>{const r=await save({look:LOOK,voice:VOICE});if(r.ok){$("#lm").classList.remove("on");finish()}};
-function finish(){const d=$("#done");d.innerHTML=`Chosen: ${cur.name} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
+function finish(){const d=$("#done");d.innerHTML=`Chosen: ${E(cur.name)} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}
 $("#use").onclick=async()=>{if(mode=="edit"){closeM();return lookStep()}
  const r=await save({voice:"studio"});
- if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${cur.name} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
+ if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${E(cur.name)} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");group=b.dataset.g;render()});
 function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on",x.dataset.m==m));
@@ -210,21 +221,41 @@ def make_handler(project: str):
         def log_message(self, *a):
             pass
 
+        def _local(self) -> bool:
+            """Only this computer's browser on this page: blocks DNS rebinding (Host) and other websites (Origin)."""
+            host = (self.headers.get("Host") or "").lower()
+            if host not in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
+                return False
+            origin = self.headers.get("Origin")
+            return origin is None or origin.lower() == f"http://{host}"
+
         def _send(self, code, body: bytes, ctype="text/html; charset=utf-8"):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            if ctype.startswith("text/html"):
+                self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                                 "img-src 'self' data:; media-src 'self' https://github.com https://*.githubusercontent.com; "
+                                 "connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
         def do_GET(self):
+            if not self._local():
+                return self._send(403, b"forbidden", "text/plain")
             path = unquote(urlparse(self.path).path)
             if path in ("/", "/index.html"):
                 cf = choice_file(project)
-                chosen = cf.read_text(encoding="utf-8") if cf.exists() else "null"
-                data = json.dumps({"ours": our_styles(), "lemo": lemo_styles()})
-                html = PAGE.replace("__DATA__", data).replace("__CHOSEN__", chosen).replace("__PROJECT__", project)
+                try:
+                    chosen = _js(json.loads(cf.read_text(encoding="utf-8"))) if cf.exists() else "null"
+                except Exception:  # noqa: BLE001
+                    chosen = "null"
+                data = _js({"ours": our_styles(), "lemo": lemo_styles()})
+                html = PAGE.replace("__DATA__", data).replace("__CHOSEN__", chosen).replace("__PROJECT__", _html(project))
                 return self._send(200, html.encode("utf-8"))
             if path == "/looks/status":
                 return self._send(200, json.dumps(looks_status(project)).encode(), "application/json")
@@ -243,18 +274,20 @@ def make_handler(project: str):
             self._send(404, b"not found", "text/plain")
 
         def do_POST(self):
+            if not self._local() or (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/json":
+                return self._send(403, b"forbidden", "text/plain")
             if urlparse(self.path).path != "/choose":
                 return self._send(404, b"not found", "text/plain")
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 d = json.loads(self.rfile.read(min(n, 10000)) or b"{}")
-                ok = {s["slug"] for s in our_styles() + lemo_styles()}
+                ok = {s["slug"]: s["name"] for s in our_styles() + lemo_styles()}
                 if d.get("style") not in ok:
                     raise ValueError("unknown style")
                 mode = d.get("mode", "edit")
                 if mode not in ("edit", "film") or (mode == "film" and d["style"] in OUR_INFO):
                     raise ValueError("an animated film needs a Lemo-Opuscar look")
-                rec = {"style": d["style"], "name": str(d.get("name", ""))[:80], "mode": mode,
+                rec = {"style": d["style"], "name": ok[d["style"]], "mode": mode,
                        "source": "kit" if d["style"] in OUR_INFO else "lemo-opuscar",
                        "chosen_at": time.strftime("%Y-%m-%d %H:%M:%S")}
                 if d.get("voice") in ("studio", "clean", "off"):
@@ -390,7 +423,8 @@ def cmd_pick_style(args):
         return stop()
     if not args.project:
         sys.exit("give the project name, e.g. pick-style my-video")
-    project = args.project.strip("/\\")
+    import ve
+    project = ve.safe_name(args.project)
     if args.result:
         cf = choice_file(project)
         print(cf.read_text(encoding="utf-8") if cf.exists() else "no style chosen yet")

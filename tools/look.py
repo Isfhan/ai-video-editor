@@ -87,8 +87,8 @@ def voice_filter(kind: str | None = None) -> str:
     chain = []
     models = sorted((ve.ASSETS / "models").glob("*.rnnn")) if (ve.ASSETS / "models").exists() else []
     if models:
-        m = Path(models[0]).relative_to(ve.ROOT).as_posix()
-        chain.append(f"arnndn=m='{m}':mix=0.9")
+        m = Path(models[0]).resolve().as_posix().replace(":", "\\:")   # absolute, ':' escaped for the filtergraph
+        chain.append(f"arnndn=m='{m}':mix=0.85")
     chain += [
         f"highpass=f={hp}:poles=2", "lowpass=f=15500",
         "afftdn=nr=30:nf=-40:tn=1",                          # adaptive broadband noise (fans, AC, hiss, traffic)
@@ -239,11 +239,11 @@ def build_previews(project: str, at: float | None = None, backgrounds: bool = Tr
 
 
 def cmd_looks(args):
-    build_previews(args.project.strip("/\\"), args.at, not args.no_backgrounds)
+    build_previews(ve.safe_name(args.project), args.at, not args.no_backgrounds)
 
 
 def cmd_voice(args):
-    project = args.project.strip("/\\")
+    project = ve.safe_name(args.project)
     video = ve.WORK / project / "source.mp4" if (ve.RAW / project).is_dir() else ve.resolve_video(project)
     if not video.exists():
         ve.prepare_project(project)

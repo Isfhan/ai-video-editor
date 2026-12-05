@@ -1861,7 +1861,7 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
 <style>{theme_css()}</style>
 </head>
 <body>
@@ -2255,7 +2255,8 @@ def cmd_styles(args):
 
 def cmd_clean(args):
     name = args.video.strip("/\\")
-    if (ve.RAW / name).is_dir():          # project: never merge just to delete
+    if name and "/" not in name and "\\" not in name and (ve.RAW / name).is_dir():
+        name = ve.safe_name(name)          # project: never merge just to delete
         video, original = ve.WORK / name / "source.mp4", ve.RAW / name
     else:
         video = ve.resolve_video(args.video)

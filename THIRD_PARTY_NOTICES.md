@@ -23,6 +23,8 @@ The project's own code is licensed under Apache-2.0 (see `LICENSE`). The followi
 | Sound effects (pop, whoosh, riser, impact, sparkle, click) | `assets/sfx/` | Pixabay Content License (`assets/sfx/CREDITS.md`), sourced via the HyperFrames media skill. Free for commercial use; do not redistribute them as a standalone sound pack. |
 | "shaders" library (mesh-gradient backgrounds) | `assets/shaders/shaders.iife.js` | MIT (`assets/shaders/shaders.THIRD-PARTY-LICENSES.txt`) |
 
+| RNNoise speech model "somnolent-hogwash" (GregorR/rnnoise-models, speech over recording noise), used by FFmpeg `arnndn` for the studio voice | `assets/models/sh.rnnn` | No license needed: the author states the trained models are not creative work and not subject to copyright (repository README). |
+
 ## Git submodule (fetched by `git clone --recursive` or `setup.ps1`, not copied into this repo)
 
 | Component | Path | License |

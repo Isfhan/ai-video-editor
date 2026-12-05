@@ -35,11 +35,30 @@ def load_env() -> dict:
     return env
 
 
-def _download(url: str, out: Path):
+ALLOWED_HOSTS = ("pixabay.com", "pexels.com", "vimeocdn.com", "vimeo.com")
+MAX_BYTES = 400 * 1024 * 1024   # a stock clip is never this big
+
+
+def _download(url: str, out: Path, timeout: int = 180):
+    """HTTPS download from the stock providers only, size-capped, written atomically."""
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    host = (u.hostname or "").lower()
+    if u.scheme != "https" or not any(host == h or host.endswith("." + h) for h in ALLOWED_HOSTS):
+        sys.exit(f"ERROR: refusing to download from an unexpected address: {u.scheme}://{host}")
     req = Request(url, headers={"User-Agent": "video-editor/1.0"})
     tmp = out.with_suffix(".part")
-    with urlopen(req, timeout=180) as r, open(tmp, "wb") as fh:
-        shutil.copyfileobj(r, fh)
+    got = 0
+    try:
+        with urlopen(req, timeout=timeout) as r, open(tmp, "wb") as fh:
+            while chunk := r.read(1 << 20):
+                got += len(chunk)
+                if got > MAX_BYTES:
+                    raise ValueError("download too large")
+                fh.write(chunk)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
     tmp.replace(out)
 
 
@@ -148,11 +167,7 @@ def pexels_fetch(query: str, min_dur: float = 4.0) -> Path:
     v, f = choice
     out = d / f"{slug}__{v['id']}.mp4"
     print(f"pexels: downloading '{query}' -> {out.name} ({f['width']}x{f['height']}, {v['duration']}s)")
-    req = Request(f["link"], headers={"User-Agent": "video-editor/1.0"})
-    tmp = out.with_suffix(".part")
-    with urlopen(req, timeout=120) as r, open(tmp, "wb") as fh:
-        shutil.copyfileobj(r, fh)
-    tmp.replace(out)
+    _download(f["link"], out, timeout=120)
     credits = d / "credits.json"
     data = json.loads(credits.read_text(encoding="utf-8")) if credits.exists() else {}
     data[out.name] = {"query": query, "pexels_url": v.get("url"), "author": v.get("user", {}).get("name")}

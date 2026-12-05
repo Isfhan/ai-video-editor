@@ -89,6 +89,7 @@ good model.
 |---|---|
 | `AGENTS.md` | **The editing playbook.** Every agent reads it (`CLAUDE.md` / `GEMINI.md` just import it). |
 | `SETUP.md`, `setup.ps1` | Installation for people and for agents. |
+| `SECURITY.md` | What stays on your PC and how the tool protects you. |
 | `tools/ve.py` | Main command-line tool: projects, transcribe, fix, cut, render, doctor. |
 | `tools/hyper.py` | Motion edit engine: layouts, themes, captions, overlays, overlap check, preview, render. |
 | `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
