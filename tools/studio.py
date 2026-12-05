@@ -3,11 +3,13 @@
     ve.py studio <project>                 open the studio page for a project
     ve.py studio <project> --say "text"    tell the user what the agent is doing (shown on top of the page)
     ve.py studio <project> --wait          wait for the user's next action and print it as JSON lines:
-                                            transcript_edited, cut_edited, style_chosen, feedback, approve_render
+                                            transcript_edited, cut_edited, split_chosen, style_chosen, feedback,
+                                            approve_render, clips_added (video files dropped on the page: run prepare)
     ve.py studio <project> --events        print the actions not read yet (no waiting)
 
-Steps on the page: 1 Video, 2 Transcript & cut (edit words, click lines to keep/cut), 3 Style & look (the picker),
-4 Preview & changes (snapshots / preview, ask for changes, approve), 5 Final video.
+Steps on the page: 1 Video (drop video files on the window to add them to raw/<project>/), 2 Words & Cuts (edit
+words, tick lines to keep/cut, split long videos), 3 Style (the picker), 4 Preview (snapshots / preview, ask for
+changes, approve), 5 Export (the final videos).
 Edits made on the page are applied directly to work/<project>/transcript.json and edl.json; every action is also
 logged in work/<project>/studio_events.jsonl so any AI agent can react to it.
 """
@@ -169,6 +171,43 @@ def state(project: str) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------- actions
+MAX_CLIP = 50 * 1024 ** 3
+
+
+def add_clip(project: str, name: str, stream, size: int) -> dict:
+    """Save a video file dropped on the Studio page into raw/<project>/ (a new file; existing clips are never
+    touched). Written under a temporary name first, so a stopped upload never leaves a half clip behind."""
+    base = Path(str(name).replace("\\", "/")).name.strip()
+    stem, ext = base.rsplit(".", 1) if "." in base else (base, "")
+    ext = "." + ext.lower()
+    if ext not in ve.VIDEO_EXT:
+        raise ValueError("only video files can be added (" + ", ".join(sorted(e[1:] for e in ve.VIDEO_EXT)) + ")")
+    if not 0 < size <= MAX_CLIP:
+        raise ValueError("this file is empty or too large")
+    stem = re.sub(r"[^\w\-. ()]+", "_", stem).strip(" .")[:120] or "clip"
+    d = RAW / project
+    d.mkdir(parents=True, exist_ok=True)
+    dst, k = d / f"{stem}{ext}", 2
+    while dst.exists():
+        dst, k = d / f"{stem} ({k}){ext}", k + 1
+    tmp = dst.with_name(dst.name + ".uploading")
+    left = size
+    try:
+        with tmp.open("xb") as fh:
+            while left > 0:
+                chunk = stream.read(min(1 << 20, left))
+                if not chunk:
+                    raise ValueError("the copy stopped before the end of the file")
+                fh.write(chunk)
+                left -= len(chunk)
+        tmp.replace(dst)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    log_event(project, "clips_added", {"file": dst.name, "bytes": size})
+    return {"ok": True, "file": dst.name}
+
+
 def save_transcript(project: str, edits: dict) -> int:
     wd = WORK / project
     tr = ve.load_json(wd / "transcript.json")
@@ -263,196 +302,244 @@ def api_post(project: str, path: str, d: dict):
 
 
 # ------------------------------------------------------------------------------------------------- page
-PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Studio - __PROJECT__</title>
+PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>__PROJECT__ - Video Editor</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 __UI__<style>
-header.top{position:sticky;top:0;z-index:8;background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--rule)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,36px)}
-.bar{display:flex;align-items:center;gap:14px;padding:14px 0 4px}
-.brand{display:flex;align-items:center;gap:9px;font:760 21px/1 Brico;font-stretch:78%}
-.brand svg{width:30px;height:30px;flex:none}
-.proj{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding-left:14px;border-left:1px solid var(--rule2)}
-.fill{flex:1}
-.privacy{font-size:13px;color:var(--dim)}
-.track{position:relative;padding:12px 0 12px}
-.ruler{height:10px;margin-bottom:6px;opacity:.9;
- background:repeating-linear-gradient(90deg,var(--rule2) 0 1px,transparent 1px 60px) left bottom/100% 10px no-repeat,
- repeating-linear-gradient(90deg,var(--rule2) 0 1px,transparent 1px 12px) left bottom/100% 4px no-repeat}
-#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.clip{position:relative;height:52px;border-radius:8px;padding:7px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
- border:1px dashed var(--rule2);color:var(--dim);background:repeating-linear-gradient(135deg,transparent 0 7px,var(--panel2) 7px 9px)}
-.clip b{font-weight:650;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.clip b i{font-style:normal}
-.clip small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
-.clip.done{border:1px solid transparent;background:var(--k);color:var(--on-clip)}
-.clip.ready{border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 20%,var(--bg));color:var(--txt)}
-.clip:hover{filter:brightness(1.07)}
-.clip.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--k)}
-#ph{position:absolute;top:8px;bottom:6px;width:2px;margin-left:-4px;background:var(--tally);left:0;transition:left .45s cubic-bezier(.3,.7,.2,1);pointer-events:none;z-index:2}
-#ph::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid var(--tally);border-bottom:0}
-.now{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:0 0 14px;font-size:14.5px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--tally);flex:none;animation:p 1.6s infinite}
-.dot.idle{background:var(--faint);animation:none}
-@keyframes p{50%{opacity:.25}}
-#say{color:var(--dim);flex:1 1 260px;min-width:0}#say b{color:var(--txt)}
-.turn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--tally);background:var(--tally-soft);color:var(--txt);padding:6px 14px;border-radius:999px;font-weight:650;font-size:14px;cursor:pointer}
-.turn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tally);flex:none}
-span.turn{cursor:default}
-main{padding:36px 0 140px}
-h2{font-size:clamp(36px,5.4vw,58px);margin:0 0 12px}
-.lead{color:var(--dim);margin:0 0 28px;max-width:64ch;font-size:16.5px}.lead b{color:var(--txt)}
-.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px;box-shadow:var(--lift)}
-.sec{margin:0 0 30px}
-h3{font-size:25px;margin:0 0 6px}
-video,img.full{width:100%;border-radius:10px;background:#000;display:block;max-height:68vh;object-fit:contain}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.meta{color:var(--dim);margin:12px 0 0;font-size:14.5px}
-.clips{margin-top:12px}.clips span{display:inline-block;background:var(--panel2);border-radius:6px;padding:2px 9px;margin:3px 4px 0 0;font-size:13.5px}
-.decide{border-left:4px solid var(--tally);background:var(--panel);border-radius:4px 14px 14px 4px;padding:18px 20px;margin-bottom:28px;box-shadow:var(--lift)}
-.decide p{margin:0;color:var(--dim);max-width:70ch}
-.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.opt{border:1.5px solid var(--rule2);background:transparent;border-radius:10px;padding:9px 14px;cursor:pointer;text-align:left;line-height:1.3}
-.opt b{display:block;font-size:15px}.opt small{color:var(--dim);font-size:13px}
-.opt:hover{border-color:var(--tally)}.opt.on{border-color:var(--tally);background:var(--tally-soft)}
-.opt .sg{display:block;color:var(--tally);font-weight:650;font-size:12.5px}
-.ed{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:26px;align-items:start}
-.side{position:sticky;top:var(--hh,200px)}
-.len{margin:14px 0 0;font-size:14px;color:var(--dim)}.len b{font:760 34px/1 Brico;font-stretch:78%;color:var(--txt);display:block;margin-top:4px}
-.lines{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:6px}
-.tr{display:grid;grid-template-columns:28px 50px minmax(0,1fr);gap:10px;align-items:start;padding:6px 8px;border-radius:8px}
-.tr:hover{background:var(--panel2)}
-.tr .tm{color:var(--dim);line-height:2.7;cursor:pointer;background:none;border:0;padding:0;text-align:left}.tr .tm:hover{color:var(--tally)}
-.tr .tx{outline:none;padding:5px 10px;border-radius:8px;border:1px solid transparent;min-height:34px}
-.tr .tx[dir=rtl]{font-family:Nastaliq,Brico,sans-serif;font-size:19px;line-height:2.15}
-.tr .tx:hover{border-color:var(--rule2)}.tr .tx:focus{border-color:var(--tally);background:var(--bg)}
-.tr .tx.chg{border-color:var(--ok);border-style:dashed}
-.tr.cut{background:var(--cut-soft)}.tr.cut .tx{text-decoration:line-through;color:var(--faint)}
-.kp{appearance:none;width:22px;height:22px;margin:7px 0 0;border:2px solid var(--rule2);border-radius:6px;cursor:pointer;display:grid;place-items:center;background:var(--bg)}
-.kp:checked{background:var(--ok);border-color:var(--ok)}
-.kp:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.kp:hover{border-color:var(--tally)}
-.pdiv{display:flex;align-items:center;gap:10px;padding:16px 8px 6px;font-weight:650;font-size:14.5px;color:var(--tally)}
-.pdiv::after{content:"";flex:1;height:1px;background:var(--tally);opacity:.35}
-.savebar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);transition:transform .25s;z-index:9;display:flex;gap:12px;align-items:center;
- background:var(--panel);border:1px solid var(--rule2);box-shadow:0 18px 50px -12px #0009;border-radius:14px;padding:10px 10px 10px 18px;max-width:calc(100vw - 24px)}
-.savebar.on{transform:translate(-50%,0)}#dirty{font-weight:600;white-space:nowrap}
-iframe{width:100%;height:min(84vh,1150px);border:1px solid var(--rule);border-radius:14px;background:var(--bg)}
-.part{padding:24px 0;border-top:1px solid var(--rule)}.part:first-child{border-top:0;padding-top:0}
-.part h3 .muted{font:400 16px Brico;margin-left:10px}
-.snaps{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}.snaps a{scroll-snap-align:start;flex:none}
-.snaps img{height:clamp(220px,36vh,340px);aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:1px solid var(--rule);display:block}
-.wait{display:flex;gap:12px;align-items:center;color:var(--dim)}
-.sp{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--rule2);border-top-color:var(--tally);animation:r 1s linear infinite;flex:none}
-@keyframes r{to{transform:rotate(360deg)}}
-.ask textarea{width:100%;min-height:100px;resize:vertical;margin:12px 0}
-.hist{margin-top:14px}.fb{padding:10px 0;border-top:1px solid var(--rule);font-size:14.5px}.fb small{color:var(--faint);margin-left:8px}
-.approve{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px;border-radius:14px;border:1.5px solid var(--ok);background:var(--ok-soft)}
-.approve p{margin:0;color:var(--dim)}.approve .btn{background:var(--ok);color:var(--on-ok)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--txt);color:var(--bg);padding:11px 18px;border-radius:12px;display:none;font-weight:600;z-index:20;max-width:calc(100vw - 32px)}
-:root{--on-ok:#05140d}:root[data-theme=light]{--on-ok:#fff}
-@media (max-width:960px){.ed{grid-template-columns:minmax(0,1fr)}.side{position:static}.side video{max-height:42vh}}
-@media (max-width:640px){
- header.top{position:static}.privacy,.proj{display:none}
- .clip{height:48px;padding:4px 2px;align-items:center;text-align:center}.clip small{display:none}.clip b{font-size:11.5px;font-weight:600;display:flex;flex-direction:column;line-height:1.1;max-width:100%}.clip b i{font:760 17px/1 Brico;font-stretch:78%}
- main{padding-top:26px}.panel{padding:14px}
- .tr{grid-template-columns:24px 44px minmax(0,1fr);gap:7px;padding:6px 4px}
- .row .btn,.approve .btn,.approve>div{flex:1 1 100%}.opt{flex:1 1 calc(50% - 8px)}
- .savebar{left:12px;right:12px;transform:translateY(160%)}.savebar.on{transform:none}.savebar .btn{flex:1}#dirty{display:none}
+html,body{height:100%;overflow:hidden}
+.app{height:100dvh;display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:52px minmax(0,1fr);grid-template-areas:"side tb" "side main"}
+.side{grid-area:side;background:var(--side);border-right:1px solid var(--sep);display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto}
+.appid{display:flex;gap:10px;align-items:center;padding:4px 8px 14px}
+.icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(180deg,#48484a,#1c1c1e);display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.icon svg{width:18px;height:18px}
+.appid b{font-size:13.5px;display:block;line-height:1.2}.appid span{font-size:11.5px;color:var(--txt2)}
+.sh{font-size:11.5px;font-weight:600;color:var(--txt3);padding:12px 10px 4px}
+.item{display:flex;align-items:center;gap:9px;min-height:30px;padding:4px 10px;border-radius:7px;cursor:pointer;font-size:13.5px;user-select:none}
+.item svg.i{width:17px;height:17px;color:var(--blue-txt);flex:none}
+.item:hover{background:var(--hover)}.item.on{background:var(--fill)}
+.item .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .r{font-size:12px;color:var(--txt3);display:flex;align-items:center;gap:6px}
+.item .r svg{width:13px;height:13px;color:var(--txt3)}
+.bdot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
+.pdot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--txt3);flex:none}.pdot.ok{background:var(--green-fill);border-color:var(--green-fill)}
+.sfoot{margin-top:auto;padding:14px 10px 4px;font-size:11.5px;color:var(--txt3);display:flex;gap:7px;align-items:center}.sfoot svg{width:13px;height:13px;flex:none}
+.tb{grid-area:tb;display:flex;align-items:center;gap:12px;padding:0 10px 0 18px;background:var(--bar);border-bottom:1px solid var(--sep);min-width:0}
+.ttl{min-width:0;flex:0 1 auto}.ttl b{display:block;font-size:14px;line-height:1.2}.ttl span{display:block;font-size:11.5px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.act{flex:1 1 auto;min-width:0;max-width:560px;margin:0 auto;height:30px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:7px;background:var(--fill2);font-size:12.5px;color:var(--txt2)}
+.act span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .spin{width:12px;height:12px}
+.tbr{display:flex;align-items:center;gap:6px;flex:none}
+main{grid-area:main;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--win)}
+#view{flex:1;overflow-y:auto;overflow-x:hidden}
+.inner{max-width:1060px;margin:0 auto;padding:26px 32px 48px}
+.intro{color:var(--txt2);font-size:14.5px;margin:0 0 22px;max-width:70ch}.intro b{color:var(--txt)}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+.gh{font-size:13px;font-weight:600;margin:24px 4px 8px;display:flex;align-items:center;gap:10px}
+.gh .muted{font-weight:400}
+.group{background:var(--group);border:1px solid var(--sep);border-radius:10px;overflow:hidden}
+.gr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 14px;min-height:42px}
+.gr+.gr{border-top:1px solid var(--sep)}
+.gr .k{color:var(--txt)}.gr .v{color:var(--txt2);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gr .ci{display:flex;gap:10px;align-items:center;min-width:0}.gr .ci svg{width:16px;height:16px;color:var(--txt2);flex:none}
+.pad{padding:14px}
+video,img.full{width:100%;display:block;background:#000;max-height:62vh;object-fit:contain}
+.group>video{border-radius:0}
+.drop-zone{border:2px dashed var(--ctl-line);border-radius:12px;padding:44px 20px;text-align:center;color:var(--txt2)}
+.drop-zone svg{width:40px;height:40px;color:var(--txt3)}.drop-zone b{display:block;color:var(--txt);font-size:16px;margin:10px 0 4px}
+.drop-zone .btn{margin-top:14px}
+.split .seg{margin:4px 0}.split .gr>div{min-width:0;flex:1}
+.split p{margin:0;color:var(--txt2)}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.viewer{position:sticky;top:0}
+.viewer .group video{max-height:46vh}
+.tbl{border:1px solid var(--sep);border-radius:10px;overflow:hidden;background:var(--win)}
+.th,.tr{display:grid;grid-template-columns:46px 58px minmax(0,1fr);align-items:start}
+.th{position:sticky;top:0;z-index:2;background:var(--bar);border-bottom:1px solid var(--sep);font-size:12px;font-weight:600;color:var(--txt2);height:30px;align-items:center}
+.th div{padding:0 10px}
+.tr{border-bottom:1px solid var(--sep)}
+.tr:nth-of-type(even){background:var(--fill2)}
+.tr>*{padding:6px 10px}
+.tr .c{display:flex;justify-content:center;padding-top:12px}
+.tr .tm{color:var(--txt2);background:none;border:0;cursor:pointer;text-align:left;line-height:30px;padding-top:6px;border-radius:5px}
+.tr .tm:hover{color:var(--blue-txt)}
+.tr .tx{outline:none;margin:4px 6px;padding:4px 8px;border-radius:6px;min-height:30px;box-shadow:inset 0 0 0 1px transparent;line-height:1.5}
+.tr .tx[dir=rtl]{font-family:Nastaliq,InterUI,sans-serif;font-size:18px;line-height:2.1}
+.tr .tx:hover{box-shadow:inset 0 0 0 1px var(--sep)}.tr .tx:focus{background:var(--win);box-shadow:var(--focus)}
+.tr .tx.chg{box-shadow:inset 0 0 0 1px var(--blue)}
+.tr.cut .tx{color:var(--txt3);text-decoration:line-through}.tr.cut .tm{color:var(--txt3)}.tr.cut{background:var(--red-soft)}
+.pdiv{padding:8px 12px;font-size:12px;font-weight:600;color:var(--txt2);background:var(--bar);border-bottom:1px solid var(--sep);position:sticky;top:30px;z-index:1}
+.big{font-size:28px;font-weight:650;letter-spacing:-.02em;color:var(--txt)}
+iframe{width:100%;height:min(80vh,1100px);border:1px solid var(--sep);border-radius:10px;background:var(--win);display:block}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;scroll-snap-type:x mandatory}.strip a{flex:none;scroll-snap-align:start}
+.strip img{height:clamp(200px,32vh,300px);aspect-ratio:9/16;object-fit:cover;border-radius:6px;display:block;box-shadow:0 0 0 .5px var(--sep)}
+.state{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--txt2)}
+textarea{width:100%;min-height:84px;resize:vertical;display:block}
+.hist .gr{font-size:13.5px}.hist small{color:var(--txt3);white-space:nowrap}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;min-height:56px;border-top:1px solid var(--sep);background:var(--bar)}
+.foot .fl{color:var(--txt2);font-size:13px;min-width:0}.foot .fl b{color:var(--txt)}.foot .fr{display:flex;gap:8px;flex:none}
+.foot:empty{display:none}
+.tabbar{display:none}
+.dropov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:var(--scrim);padding:24px}
+.dropov.on{display:flex}
+.dropov div{background:var(--win);border-radius:14px;box-shadow:var(--shadow-pop);padding:40px 56px;text-align:center;outline:2px dashed var(--blue);outline-offset:-12px;pointer-events:none}
+.dropov svg{width:44px;height:44px;color:var(--blue-txt)}.dropov b{display:block;font-size:17px;margin:10px 0 4px}.dropov span{color:var(--txt2)}
+.up{position:fixed;right:16px;bottom:16px;z-index:40;width:320px;max-width:calc(100vw - 32px);background:var(--win);border-radius:12px;box-shadow:var(--shadow-pop);padding:12px 14px;display:none}
+.up b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up small{color:var(--txt2)}
+.bar{height:5px;border-radius:3px;background:var(--fill);margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:45;background:var(--win);box-shadow:var(--shadow-pop);padding:10px 16px;border-radius:10px;display:none;font-size:13.5px;max-width:calc(100vw - 32px)}
+@media (max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}.ed{grid-template-columns:minmax(0,1fr) 250px}.inner{padding:22px 22px 40px}}
+@media (max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tb" "main" "tabs"}
+ .side{display:none}
+ .tb{flex-wrap:wrap;padding:8px 10px 8px 14px;gap:8px}.act{order:3;flex:1 1 100%;max-width:none;justify-content:flex-start}
+ .ttl{flex:1}.ttl span{max-width:none}
+ .tabbar{grid-area:tabs;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bar);border-top:1px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--txt2);background:none;border:0;cursor:pointer;position:relative;padding:2px 0}
+ .tab svg{width:22px;height:22px}.tab.on{color:var(--blue-txt)}
+ .tab .bdot{position:absolute;top:0;left:calc(50% + 9px)}
+ .ed{grid-template-columns:minmax(0,1fr)}.viewer{position:static;order:-1}.viewer .group video{max-height:34vh}
+ .inner{padding:18px 14px 32px}h1{font-size:22px}
+ .th,.tr{grid-template-columns:38px 50px minmax(0,1fr)}
+ .foot{padding:10px 14px;flex-wrap:wrap}.foot .fr{flex:1 1 100%}.foot .fr .btn{flex:1}
+ .gr{flex-wrap:wrap}
 }
 </style></head><body>
-<header class="top"><div class="wrap">
- <div class="bar"><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2.5" y="7" width="20" height="18" rx="4" stroke="currentColor" stroke-width="2.4"/><path d="M22.5 13.2l6.5-3.7v13l-6.5-3.7" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="8.8" cy="12.6" r="2.7" style="fill:var(--tally)"/></svg>Studio</div>
- <div class="proj">__PROJECT__</div><div class="fill"></div><span class="privacy">Runs only on this computer</span>__TOGGLE__</div>
- <div class="track"><div class="ruler"></div><ol id="steps" aria-label="Steps"></ol><div id="ph"></div></div>
- <div class="now" aria-live="polite"><span class="dot" id="dot"></span><span id="say">Connecting to your agent ...</span><span id="turn"></span></div>
-</div></header>
-<main class="wrap"><div id="view"></div></main>
-<div class="savebar" id="savebar"><span id="dirty"></span><button class="btn ghost" id="undo">Undo</button><button class="btn" id="save">Save changes</button></div>
+<div class="app">
+ <aside class="side">
+  <div class="appid"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div><b>Video Editor</b><span>with your AI agent</span></div></div>
+  <div class="sh">Steps</div><div id="steps"></div>
+  <div id="partsnav"></div>
+  <div class="sfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Everything stays on this computer</div>
+ </aside>
+ <header class="tb"><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
+  <div class="act" id="act"><i class="spin" id="spin"></i><span id="say">Connecting ...</span></div>
+  <div class="tbr"><span id="turn"></span>__TOGGLE__</div></header>
+ <main><div id="view"></div><div class="foot" id="foot"></div></main>
+ <nav class="tabbar" id="tabs" aria-label="Steps"></nav>
+</div>
+<input type="file" id="pick" accept="video/*,.mkv,.mts" multiple hidden>
+<div class="dropov" id="dropov"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><b>Drop to add these clips</b><span>They are copied into raw/__PROJECT__/</span></div></div>
+<div class="up" id="up"><b id="upn"></b><div class="bar"><i id="upb"></i></div><small id="ups"></small></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $=s=>document.querySelector(s);let S=null,cur=null,edits={},keep={};
-const STEPS=[["video","Video"],["transcript","Words"],["style","Style"],["preview","Preview"],["final","Final"]];
-function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3800)}
-async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error(await r.text());return r.json()}
+const $=s=>document.querySelector(s);let S=null,cur=null,edits={},keep={},jump=null;
+const I={video:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M10.2 9.4v5.2l4.4-2.6z"/>',
+ transcript:'<path d="M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9.3h8M8 12.3h5"/>',
+ style:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.5-.7 1.5-1.5 0-1.2-1-1.5-1-2.5 0-.8.7-1.4 1.5-1.4h1.6a4.9 4.9 0 0 0 4.9-4.9c0-3.8-3.8-6.7-8.5-6.7z"/><circle cx="7.6" cy="11.6" r="1.1"/><circle cx="10" cy="7.6" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/>',
+ preview:'<circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.9v6.2l5-3.1z"/>',
+ final:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',film:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>'};
+const svg=(k,c="i")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const STEPS=[["video","Video"],["transcript","Words & Cuts"],["style","Style"],["preview","Preview"],["final","Export"]];
+const SHORT={video:"Video",transcript:"Words",style:"Style",preview:"Preview",final:"Export"};
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4000)}
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json()}
 function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
-function need(){if(!S.clips.length)return ["video","add your video clips"];const p=S.split;
- if(S.steps.transcript=="done"&&p&&S.kept!=null&&S.kept>p.max&&!p.chosen)return ["transcript","split into parts or keep it long?"];
- if(S.steps.transcript=="done"&&S.steps.style!="done")return ["style","pick a style"];
- if(S.steps.preview=="ready")return ["preview","watch the preview"];
- if(S.steps.final=="done")return ["final","download your video"];return null}
-function sub(k){const n=need(),st=S.steps[k];if(n&&n[0]==k&&st!="done")return "Your turn";
- return st=="done"?"Done":st=="ready"?(k=="video"?"Getting ready":"Ready to watch"):"Not yet"}
-function ph(){const on=document.querySelector(".clip.on");if(on)$("#ph").style.left=on.offsetLeft+"px"}
-function nav(){$("#steps").innerHTML=STEPS.map((s,i)=>`<li class="clip ${S.steps[s[0]]} ${cur==s[0]?"on":""}" style="--k:var(--c${i+1})" data-k="${s[0]}" tabindex="0" role="button" ${cur==s[0]?'aria-current="step"':""}><b><i>${i+1}</i> ${s[1]}</b><small>${sub(s[0])}</small></li>`).join("");
- document.querySelectorAll(".clip").forEach(e=>{e.onclick=()=>go(e.dataset.k);e.onkeydown=v=>{if(v.key=="Enter"||v.key==" "){v.preventDefault();go(e.dataset.k)}}});
- ph();const n=need();$("#turn").innerHTML=n?(cur!=n[0]?`<button class="turn" id="tb">Your turn: ${E(n[1])}</button>`:`<span class="turn">Your turn: ${E(n[1])}</span>`):"";
- const b=$("#tb");if(b)b.onclick=()=>go(n[0]);document.documentElement.style.setProperty("--hh",($("header.top").offsetHeight+18)+"px")}
-addEventListener("resize",()=>{if(S)ph()});
-function go(k){cur=k;draw(true);scrollTo(0,0)}
+const busy=()=>!!(S&&S.status&&S.status_age!=null&&S.status_age<=900);
+function need(){if(!S.clips.length)return ["video","Add Clips"];const p=S.split;
+ if(S.steps.transcript=="done"&&p&&S.kept!=null&&S.kept>p.max&&!p.chosen)return ["transcript","Choose Length"];
+ if(S.steps.transcript=="done"&&S.steps.style!="done")return ["style","Pick a Style"];
+ if(S.steps.preview=="ready")return ["preview","Review Preview"];return null}
+function badge(k){const n=need(),st=S.steps[k];if(n&&n[0]==k&&st!="done")return '<span class="bdot" title="Your turn"></span>';
+ if(st=="done")return svg("check","");return ""}
+function nav(){
+ $("#steps").innerHTML=STEPS.map(s=>`<div class="item ${cur==s[0]?"on":""}" data-k="${s[0]}" tabindex="0" role="button" ${cur==s[0]?'aria-current="page"':""}>${svg(s[0])}<span class="l">${s[1]}</span><span class="r">${badge(s[0])}</span></div>`).join("");
+ $("#tabs").innerHTML=STEPS.map(s=>`<button class="tab ${cur==s[0]?"on":""}" data-k="${s[0]}">${svg(s[0],"")}${SHORT[s[0]]}${badge(s[0]).includes("bdot")?'<span class="bdot"></span>':""}</button>`).join("");
+ $("#partsnav").innerHTML=S.parts.length?`<div class="sh">Parts</div>`+S.parts.map(p=>`<div class="item" data-part="${p.i}" tabindex="0" role="button"><span class="pdot ${p.final||p.snaps.length||p.preview_video?"ok":""}"></span><span class="l">Part ${p.i}</span><span class="r">${fmt(p.kept)}</span></div>`).join(""):"";
+ document.querySelectorAll("[data-k]").forEach(e=>{e.onclick=()=>go(e.dataset.k);e.onkeydown=v=>{if(v.key=="Enter"||v.key==" "){v.preventDefault();go(e.dataset.k)}}});
+ document.querySelectorAll("[data-part]").forEach(e=>e.onclick=()=>{jump=e.dataset.part;go(S.steps.final=="done"?"final":"preview")});
+ $("#ttl").textContent=STEPS.find(s=>s[0]==cur)[1];
+ const n=need();$("#turn").innerHTML=n&&cur!=n[0]?`<button class="btn primary" id="tb">${E(n[1])}</button>`:"";const b=$("#tb");if(b)b.onclick=()=>go(n[0]);
+ $("#say").textContent=S.status?S.status:"Your agent is waiting for you.";$("#act").title=S.status||"";$("#spin").style.display=busy()?"":"none"}
+function go(k){cur=k;draw(true);$("#view").scrollTop=0;if(jump){const e=document.getElementById("part"+jump);if(e)e.scrollIntoView({block:"start"});jump=null}}
 function pickStep(){const n=need();if(n)return n[0];for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
-function clipList(){return S.clips.length?`<div class="clips">${S.clips.map(c=>`<span>${E(c)}</span>`).join("")}</div>`:""}
-function vVideo(){const i=S.info,n=S.clips.length;let h=`<h2>Your video</h2><p class="lead">${n?`${n} clip${n>1?"s":""} from <b>raw/${E(S.project)}/</b>, joined in name order. Add more clips to that folder whenever you like.`:`Put your video files in the folder <b>raw/${E(S.project)}/</b>. Your agent picks them up from there.`}</p>`;
- if(i)h+=`<div class="panel"><video controls src="/media/source.mp4" preload="metadata"></video><p class="meta">${fmt(i.duration)} long, ${i.width}×${i.height}</p>${clipList()}</div>`;
- else if(n)h+=`<div class="panel"><div class="wait"><div class="sp"></div>Your agent is joining your clips into one video.</div>${clipList()}</div>`;return h}
-function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,top=Math.min(8,Math.max(p.suggested+2,4));
- let o=`<button class="opt ${ch==1?"on":""}" data-n="1"><b>Keep full length</b><small>One ${fmt(S.kept)} video, for YouTube</small></button>`;
- for(let n=2;n<=top;n++){const L=ch==n&&p.lengths?p.lengths:(n==p.suggested?p.suggested_lengths:null);
-  o+=`<button class="opt ${ch==n?"on":""}" data-n="${n}"><b>${n} parts${n==p.suggested?'<span class="sg">suggested</span>':""}</b><small>${L?L.map(fmt).join(", "):"about "+fmt(S.kept/n)+" each"}</small></button>`}
- return `<div class="decide"><h3>${ch?(ch>1?`Split into ${ch} parts`:"Keeping the full length"):`Your video is ${fmt(S.kept)} long`}</h3><p>Reels, Shorts and TikTok take videos up to ${fmt(p.max)}. Each part ends on a full sentence and opens with “Part 1/${ch>1?ch:p.suggested}” on its title. ${ch?"You can change this at any time.":"Choose one:"}</p><div class="opts">${o}</div></div>`}
-function vTranscript(){if(!S.lines.length)return `<h2>Words and cuts</h2><p class="lead">Your agent is writing down everything you say. It takes a few minutes and shows up here when it is ready.</p><div class="panel"><div class="wait"><div class="sp"></div>Listening to your video ...</div></div>`;
- return `<h2>Words and cuts</h2><p class="lead">Every line you say. <b>Click a line to fix its words</b>: they become your subtitles. <b>Untick a line to cut it</b> from the video. Click a time to hear that moment.</p>${splitBox()}
- <div class="ed"><div class="side"><div class="panel"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video><p class="len">Length after cuts<b id="kept">${S.kept!=null?fmt(S.kept):"-"}</b></p></div></div>
- <div class="lines">${S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">Part ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" aria-label="Keep this line" title="Ticked: stays in the video. Untick to cut it." ${(keep[l.i]??l.keep)?"checked":""}><button class="tm tc" title="Play from here">${fmt(l.s)}</button><div class="tx ${edits[l.i]!=null?"chg":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
+function vVideo(){const i=S.info,n=S.clips.length;
+ if(!n)return {h:`<h1>Add your video</h1><p class="intro">Drop your video clips here. They are joined in name order, then your agent writes down what you say and starts the edit.</p>
+  <div class="drop-zone">${svg("film","")}<b>Drag video clips here</b>MP4, MOV, MKV and other video files<br><button class="btn primary" id="add">Choose Files…</button></div>`};
+ let h=`<h1>Your video</h1><p class="intro">${n} clip${n>1?"s":""}, joined in name order. Drag more clips onto this window to add them.</p>`;
+ h+=i?`<div class="group"><video controls src="/media/source.mp4" preload="metadata"></video></div>`:`<div class="group"><div class="gr"><span class="state">${busy()?'<i class="spin"></i>Your agent is joining your clips into one video.':"Not joined yet. Your agent joins the clips into one video when it prepares the edit."}</span></div></div>`;
+ if(i)h+=`<div class="gh">Details</div><div class="group"><div class="gr"><span class="k">Length</span><span class="v">${fmt(i.duration)}</span></div>${S.kept!=null?`<div class="gr"><span class="k">After cuts</span><span class="v">${fmt(S.kept)}</span></div>`:""}<div class="gr"><span class="k">Size</span><span class="v">${i.width} × ${i.height}</span></div>${S.parts.length?`<div class="gr"><span class="k">Parts</span><span class="v">${S.parts.length}</span></div>`:""}<div class="gr"><span class="k">Folder</span><span class="v">raw/${E(S.project)}/</span></div></div>`;
+ h+=`<div class="gh">Clips</div><div class="group">${S.clips.map(c=>`<div class="gr"><span class="ci">${svg("film","")}${E(c)}</span></div>`).join("")}<div class="gr"><span class="muted">Or drag files onto this window</span><button class="btn" id="add">${svg("plus","")}Add Clips…</button></div></div>`;
+ return {h}}
+function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,top=Math.min(8,Math.max(p.suggested+2,4)),sel=ch||0;
+ let seg=`<button data-n="1" class="${sel==1?"on":""}">Full length</button>`;for(let n=2;n<=top;n++)seg+=`<button data-n="${n}" class="${sel==n?"on":""}">${n} parts</button>`;
+ const L=ch>1&&p.lengths?p.lengths:p.suggested_lengths;
+ const msg=ch==1?`One ${fmt(S.kept)} video, good for YouTube.`:ch>1?`${ch} parts: ${L.map(fmt).join(", ")}. Each ends on a full sentence and opens with “Part 1/${ch}”.`:`Reels, Shorts and TikTok take up to ${fmt(p.max)}. Suggested: <b>${p.suggested} parts</b> (${p.suggested_lengths.map(fmt).join(", ")}).`;
+ return `<div class="gh">Length<span class="muted">${fmt(S.kept)} after cuts</span></div><div class="group split"><div class="gr"><div><div class="seg" role="group" aria-label="Split into parts">${seg}</div><p style="margin-top:8px">${msg}</p></div></div></div>`}
+function vTranscript(){if(!S.lines.length)return {h:`<h1>Words & Cuts</h1><p class="intro">Your agent is writing down everything you say. This takes a few minutes.</p><div class="group"><div class="gr"><span class="state"><i class="spin"></i>Listening to your video …</span></div></div>`};
+ const rows=S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">Part ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><div class="c"><input type="checkbox" class="chk" aria-label="Keep this line" title="Keep in the video" ${(keep[l.i]??l.keep)?"checked":""}></div><button class="tm tc" title="Play from here">${fmt(l.s)}</button><div class="tx ${edits[l.i]!=null?"chg":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("");
+ return {h:`<h1>Words & Cuts</h1><p class="intro">Click any line to fix its words; they become your subtitles. Untick a line to cut it from the video. Click a time to play that moment.</p>${splitBox()}
+ <div class="gh">Transcript</div><div class="ed"><div class="tbl"><div class="th"><div>Keep</div><div>Time</div><div>Words</div></div>${rows}</div>
+ <div class="viewer"><div class="group"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video><div class="gr"><span class="k">After cuts</span><span class="big" id="kept">${S.kept!=null?fmt(S.kept):"–"}</span></div></div></div></div>`,f:saveFoot()}}
 function changes(){let n=Object.keys(edits).length;for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)n++}return n}
-function dirtyBar(){const n=cur=="transcript"?changes():0;$("#savebar").classList.toggle("on",n>0);$("#dirty").textContent=n+" unsaved change"+(n==1?"":"s")}
-function bindTranscript(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.dataset.i,l=S.lines.find(x=>x.i==i);
+function saveFoot(){const n=changes();return `<div class="fl">${n?`<b>${n} unsaved change${n==1?"":"s"}</b>`:"All changes saved"}</div><div class="fr"><button class="btn" id="undo" ${n?"":"disabled"}>Revert</button><button class="btn primary" id="save" ${n?"":"disabled"}>Save Changes</button></div>`}
+function refreshFoot(){if(cur!="transcript")return;$("#foot").innerHTML=saveFoot();bindFoot()}
+function bindFoot(){const sv=$("#save"),u=$("#undo"),ap=$("#ap");
+ if(u)u.onclick=()=>{edits={};keep={};draw(true)};
+ if(sv)sv.onclick=async()=>{try{let m=[];if(Object.keys(edits).length){const r=await post("/api/transcript",{edits});m.push(r.changed+" line"+(r.changed==1?"":"s")+" fixed")}
+  const kk={};for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)kk[k]=v}
+  if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("the video is now "+fmt(r.kept_seconds))}
+  edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+".":"Nothing to save.");await load(true)}catch(e){toast("Could not save: "+e.message)}};
+ if(ap)ap.onclick=async()=>{ap.disabled=true;await post("/api/approve");toast("Approved. Your agent is making the final video"+(S.parts.length>1?"s.":"."));load(true)}}
+function bindView(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.dataset.i,l=S.lines.find(x=>x.i==i);
  r.querySelector(".tm").onclick=()=>{const v=$("#sv");v.currentTime=l.s;v.play()};
- const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("chg");dirtyBar()};
- r.querySelector(".kp").onchange=e=>{keep[i]=e.target.checked;r.classList.toggle("cut",!e.target.checked);dirtyBar()}});
- document.querySelectorAll(".opt").forEach(b=>b.onclick=async()=>{try{const r=await post("/api/split",{parts:+b.dataset.n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(", ")}`:"Keeping the full length");await load(true)}catch(e){toast("Could not split: "+e.message)}})}
-$("#save").onclick=async()=>{try{let m=[];if(Object.keys(edits).length){const r=await post("/api/transcript",{edits});m.push(r.changed+" line"+(r.changed==1?"":"s")+" fixed")}
- const kk={};for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)kk[k]=v}
- if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("the video is now "+fmt(r.kept_seconds))}
- edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+". Your agent sees it.":"Nothing to save");await load(true)}catch(e){toast("Could not save: "+e.message)}};
-$("#undo").onclick=()=>{edits={};keep={};draw(true)};
-function vStyle(){const c=S.choice;let s="Choose what to make, then a style. For an edit you also choose colour, light, background and voice. Every option shows a preview made from your own video.";
- if(c){s=`You chose <b>${E(c.name)}</b> to ${c.mode=="film"?"turn your talk into an animated film":"edit your video"}`;
-  if(c.look)s+=`, with ${E(c.look.grade)} colour, ${c.look.light?"DSLR light":"camera light"} and ${c.look.background=="none"?"your own background":E(c.look.background)+" background"}`;
-  if(c.voice)s+=`. Sound: ${c.voice=="off"?"original":E(c.voice)+" voice"}`;s+=". Pick again below to change it."}
- return `<h2>Style and look</h2><p class="lead">${s}</p><iframe src="/style" title="Style picker"></iframe>`}
-function hasPrev(){return !!(S.sheet||S.preview_video||S.live_preview||S.parts.some(p=>p.snaps.length||p.preview_video))}
-function snaps(a){return `<div class="snaps">${a.map(u=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Snapshot of the edit" loading="lazy"></a>`).join("")}</div>`}
-function vPreview(){const pl=S.parts.length>1?"s":"",busy=S.status&&S.status_age<900;let h=`<h2>Preview</h2><p class="lead">Watch the edit. Ask for changes in your own words, or approve it and your agent makes the final video${pl}.</p>`;
- if(S.live_preview)h+=`<div class="sec row"><a class="btn" href="${S.live_preview}" target="_blank" rel="noopener">Play the full edit</a><span class="muted">Opens the live preview in a new tab.</span></div>`;
- if(S.preview_video)h+=`<div class="sec panel"><video controls src="${S.preview_video}"></video></div>`;
- if(S.snaps.length)h+=`<div class="sec"><h3>Snapshots</h3><p class="muted" style="margin:0 0 10px">Click one to see it full size.</p>${snaps(S.snaps)}</div>`;
- else if(S.sheet)h+=`<div class="sec panel"><img class="full" src="${S.sheet}" alt="Snapshots of the edit"></div>`;
- if(S.parts.length)h+=`<div class="sec">`+S.parts.map(p=>`<div class="part"><h3>Part ${p.i}<span class="muted">${fmt(p.kept)}</span></h3>`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
-  (p.snaps.length?snaps(p.snaps):(p.preview_video?"":`<div class="wait">${busy?'<div class="sp"></div>':""}<span>Not built yet. Snapshots show up here when your agent has built this part.</span></div>`))+`</div>`).join("")+`</div>`;
- else if(!hasPrev())h+=`<div class="sec panel"><div class="wait"><div class="sp"></div>Your agent is designing the edit. Snapshots and the preview show up here.</div></div>`;
- h+=`<div class="sec panel ask"><h3>What should change?</h3><p class="muted" style="margin:0">For example: “bigger subtitles”, “remove the graphic at 0:20”, “warmer colours”, “use the comic style”.</p>
- <textarea id="fbt" placeholder="Write your change here"></textarea><div class="row">${S.parts.length?`<select id="fbp" aria-label="Which part"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:""}<button class="btn ghost" id="fbs">Send to your agent</button></div>
- ${S.feedback.length?`<div class="hist">${S.feedback.slice().reverse().map(f=>`<div class="fb">${f.type=="approve_render"?"<b>Approved for the final video</b>":E(f.data.text)}<small>${E(f.t)}</small></div>`).join("")}</div>`:""}</div>
- <div class="approve"><div><h3>Happy with it?</h3><p>${hasPrev()?`Your agent makes the final video${pl} next.`:"You can approve once there is something to watch."}</p></div><button class="btn big" id="ap" ${hasPrev()?"":"disabled"}>Looks good, make the final video${pl}</button></div>`;return h}
-function bindPreview(){const b=$("#fbs");if(b)b.onclick=async()=>{let t=$("#fbt").value.trim();if(!t){$("#fbt").focus();return}const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;
-  await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent. Your agent is working on it.");load(true)};
- const a=$("#ap");if(a)a.onclick=async()=>{await post("/api/approve");toast("Approved. Your agent is making the final video.");load(true)}}
+ const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("chg");refreshFoot()};
+ r.querySelector(".chk").onchange=e=>{keep[i]=e.target.checked;r.classList.toggle("cut",!e.target.checked);refreshFoot()}});
+ document.querySelectorAll(".split .seg button").forEach(b=>b.onclick=async()=>{try{const r=await post("/api/split",{parts:+b.dataset.n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(", ")}.`:"Keeping the full length.");await load(true)}catch(e){toast("Could not split: "+e.message)}});
+ const a=$("#add");if(a)a.onclick=()=>$("#pick").click();
+ const fb=$("#fbs");if(fb)fb.onclick=async()=>{let t=$("#fbt").value.trim();if(!t){$("#fbt").focus();return}const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;
+  await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent. Your agent is working on it.");load(true)};bindFoot()}
+function vStyle(){const c=S.choice;let h=`<h1>Style</h1><p class="intro">${c?"This is what your agent uses. Pick again below to change it.":"Choose what to make, then a style. For an edit you also choose colour, light, background and voice; every option shows a preview made from your own video."}</p>`;
+ if(c){const r=(k,v)=>`<div class="gr"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  h+=`<div class="group">${r("Style",E(c.name))}${r("Make",c.mode=="film"?"Animated film":"Edit my video")}${c.look?r("Colour",E(c.look.grade))+r("Light",c.look.light?"DSLR light":"Camera light")+r("Background",c.look.background=="none"?"Your own":E(c.look.background)):""}${c.voice?r("Voice",c.voice=="off"?"Original sound":E(c.voice)):""}</div><div class="gh">Change the style</div>`}
+ return {h:h+`<iframe src="/style" title="Style picker"></iframe>`}}
+function hasPrev(){if(S.parts.length)return S.parts.every(p=>p.snaps.length||p.preview_video);return !!(S.sheet||S.preview_video||S.live_preview)}
+const strip=a=>`<div class="strip">${a.map(u=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Snapshot of the edit" loading="lazy"></a>`).join("")}</div>`;
+function vPreview(){const pl=S.parts.length>1?"s":"";let h=`<h1>Preview</h1><p class="intro">Look through the edit. Ask for changes in your own words, or approve it and your agent makes the final video${pl}.</p>`;
+ if(S.live_preview)h+=`<div class="group"><div class="gr"><span class="ci">${svg("preview","")}Live preview of the full edit</span><a class="btn" href="${S.live_preview}" target="_blank" rel="noopener">Open Preview</a></div></div>`;
+ if(S.preview_video)h+=`<div class="gh">Preview video</div><div class="group"><video controls src="${S.preview_video}"></video></div>`;
+ if(S.snaps.length)h+=`<div class="gh">Snapshots</div><div class="group">${strip(S.snaps)}</div>`;else if(S.sheet)h+=`<div class="gh">Snapshots</div><div class="group"><img class="full" src="${S.sheet}" alt="Snapshots of the edit"></div>`;
+ for(const p of S.parts){const ok=p.snaps.length||p.preview_video;h+=`<div class="gh" id="part${p.i}">Part ${p.i}<span class="muted">${fmt(p.kept)}</span></div><div class="group">`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
+  (p.snaps.length?strip(p.snaps):(ok?"":`<div class="gr"><span class="state">${busy()?'<i class="spin"></i>Waiting for your agent to build this part':"Not built yet"}</span></div>`))+`</div>`}
+ if(!S.parts.length&&!hasPrev())h+=`<div class="group"><div class="gr"><span class="state"><i class="spin"></i>Your agent is designing the edit. Snapshots show up here.</span></div></div>`;
+ h+=`<div class="gh">Ask for changes</div><div class="group"><div class="pad"><textarea id="fbt" placeholder="For example: bigger subtitles, remove the graphic at 0:20, warmer colours"></textarea></div><div class="gr" style="border-top:0;padding-top:0">${S.parts.length?`<select id="fbp" aria-label="Which part"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:"<span></span>"}<button class="btn" id="fbs">Send to Agent</button></div></div>`;
+ if(S.feedback.length)h+=`<div class="gh">History</div><div class="group hist">${S.feedback.slice().reverse().map(f=>`<div class="gr"><span>${f.type=="approve_render"?"<b>Approved for the final video"+pl+"</b>":E(f.data.text)}</span><small>${E(f.t)}</small></div>`).join("")}</div>`;
+ const appr=S.feedback.length&&S.feedback[S.feedback.length-1].type=="approve_render";
+ const f=`<div class="fl">${appr?`<b>Approved.</b> Your agent is making the final video${pl}.`:hasPrev()?`Happy with it? Your agent makes the final video${pl} next.`:(S.parts.length?"You can approve once every part is built.":"You can approve once there is something to look at.")}</div><div class="fr"><button class="btn primary lg" id="ap" ${hasPrev()&&!appr?"":"disabled"}>Make Final Video${pl}</button></div>`;
+ return {h,f}}
 function vFinal(){const o=`output/${E(S.project)}/`;
- if(S.parts.length)return `<h2>Final videos</h2><p class="lead">${S.parts.length} parts, saved in <b>${o}</b> with a subtitle file (.srt) for each.${S.progress?" "+E(S.progress):""}</p>`+S.parts.map(p=>`<div class="part"><h3>Part ${p.i}<span class="muted">${fmt(p.kept)}</span></h3>`+
-  (p.final?`<video controls src="${p.final}"></video><div class="row" style="margin-top:12px"><a class="btn" href="${p.final}" download="${E(p.final_name)}">Download part ${p.i}</a></div>`:`<p class="muted" style="margin:0">Not made yet. Your agent makes it after you approve the preview.</p>`)+`</div>`).join("");
- if(!S.final)return `<h2>Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent makes the final video. It shows up here to watch and download."}</p>`;
- return `<h2>Your video is ready</h2><p class="lead">Saved as <b>${o}${E(S.final_name)}</b> with a subtitle file (.srt).</p><div class="panel"><video controls src="${S.final}"></video><div class="row" style="margin-top:14px"><a class="btn" href="${S.final}" download="${E(S.final_name)}">Download video</a><span class="muted">Want a change? Go to Preview and tell your agent.</span></div></div>`}
+ if(S.parts.length)return {h:`<h1>Export</h1><p class="intro">${S.parts.length} parts, saved in <b>${o}</b> with a subtitle file (.srt) for each.${S.progress?" "+E(S.progress):""}</p>`+S.parts.map(p=>`<div class="gh" id="part${p.i}">Part ${p.i}<span class="muted">${fmt(p.kept)}</span></div><div class="group">`+
+  (p.final?`<video controls src="${p.final}"></video><div class="gr"><span class="v" style="text-align:left">${E(p.final_name)}</span><a class="btn" href="${p.final}" download="${E(p.final_name)}">Download</a></div>`:`<div class="gr"><span class="state">Made after you approve the preview</span></div>`)+`</div>`).join("")};
+ if(!S.final)return {h:`<h1>Export</h1><p class="intro">${S.progress?E(S.progress):"After you approve the preview, your agent makes the final video. It shows up here to watch and download."}</p>`};
+ return {h:`<h1>Your video is ready</h1><p class="intro">Saved in <b>${o}</b> with a subtitle file (.srt). Want a change? Ask in Preview.</p><div class="group"><video controls src="${S.final}"></video><div class="gr"><span class="v" style="text-align:left">${E(S.final_name)}</span><a class="btn primary" href="${S.final}" download="${E(S.final_name)}">Download</a></div></div>`}}
 function draw(force){const ae=document.activeElement;if(!force&&ae&&(ae.classList.contains("tx")||(ae.id=="fbt"&&ae.value)))return nav();
  nav();const v={video:vVideo,transcript:vTranscript,style:vStyle,preview:vPreview,final:vFinal}[cur]();
- if(cur=="style"&&$("#view iframe")){const t=document.createElement("div");t.innerHTML=v;$("#view .lead").innerHTML=t.querySelector(".lead").innerHTML;return}
- const sy=scrollY;$("#view").innerHTML=v;scrollTo(0,sy);bindTranscript();bindPreview();dirtyBar()}
+ $("#foot").innerHTML=v.f||"";
+ if(cur=="style"&&$("#view iframe")){const t=document.createElement("div");t.innerHTML=v.h;const g=t.querySelector(".group"),og=$("#view .group");if(g&&og)og.outerHTML=g.outerHTML;bindView();return}
+ const sv=$("#view").scrollTop;$("#view").innerHTML=`<div class="inner">${v.h}</div>`;$("#view").scrollTop=sv;bindView()}
 let lastKey="";
-async function load(force){try{S=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="The studio stopped. Ask your agent to start it again.";$("#dot").classList.add("idle");return}
- if(!cur)cur=pickStep();const live=S.status&&S.status_age<=900;
- $("#say").innerHTML=S.status?`<b>Your agent:</b> ${E(S.status)}`:"Your agent is waiting for you.";$("#dot").classList.toggle("idle",!live);
- const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts]);
- if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&changes()&&!force){nav();return}draw(force)}else ph()}
+async function load(force){try{S=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="The Studio stopped. Ask your agent to start it again.";$("#spin").style.display="none";return}
+ if(!cur)cur=pickStep();
+ const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts,S.clips,S.info]);
+ if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&changes()&&!force){nav();return}draw(force)}else nav()}
+// drag and drop video files onto the window
+const VEXT=/\.(mp4|mov|mkv|avi|webm|m4v|mts|3gp|wmv)$/i;let dragN=0;
+const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes("Files");
+addEventListener("dragenter",e=>{if(!hasFiles(e))return;e.preventDefault();dragN++;$("#dropov").classList.add("on")});
+addEventListener("dragover",e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener("dragleave",e=>{if(!hasFiles(e))return;if(--dragN<=0){dragN=0;$("#dropov").classList.remove("on")}});
+addEventListener("drop",e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;$("#dropov").classList.remove("on");addFiles([...e.dataTransfer.files])});
+$("#pick").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};
+function sendFile(f,i,n){return new Promise(res=>{const x=new XMLHttpRequest();x.open("POST","/api/clip?name="+encodeURIComponent(f.name));x.setRequestHeader("Content-Type","application/octet-stream");
+ $("#upn").textContent=`Adding ${f.name}`;$("#ups").textContent=n>1?`File ${i} of ${n}`:"";$("#upb").style.width="0";$("#up").style.display="block";
+ x.upload.onprogress=p=>{if(p.lengthComputable){$("#upb").style.width=(100*p.loaded/p.total)+"%";$("#ups").textContent=`${n>1?`File ${i} of ${n}, `:""}${Math.round(100*p.loaded/p.total)}%`}};
+ x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(_){}res(x.status==200?{ok:1,file:r.file}:{err:r.error||("error "+x.status)})};x.onerror=()=>res({err:"the copy was interrupted"});x.send(f)})}
+async function addFiles(fs){const ok=fs.filter(f=>VEXT.test(f.name)),bad=fs.length-ok.length;
+ if(!ok.length){toast("Only video files can be added (MP4, MOV, MKV, …).");return}
+ let done=[],err=null;for(let i=0;i<ok.length;i++){const r=await sendFile(ok[i],i+1,ok.length);if(r.ok)done.push(r.file);else{err=r.err;break}}
+ $("#up").style.display="none";
+ toast(err?`Could not add ${ok[done.length].name}: ${err}`:`Added ${done.length} clip${done.length>1?"s":""}${bad?` (${bad} other file${bad>1?"s":""} skipped)`:""}. Your agent prepares the video again.`);load(true)}
 load(true);setInterval(()=>load(false),3000);
 </script></body></html>"""
 

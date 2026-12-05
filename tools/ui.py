@@ -1,10 +1,10 @@
-"""Shared look of the local web pages (Studio + style picker): fonts, light/dark colour tokens, base components,
-and the theme switch. Pages put UI_HEAD inside <head> (inline: the pages' CSP allows inline styles only) and
-UI_TOGGLE where the switch should sit. Fonts are served by the page server from /ui/fonts/ (local files only).
+"""Shared look of the local web pages (Studio + style picker): fonts, light/dark colour tokens, base controls and
+the theme switch. Pages put UI_HEAD inside <head> (inline: the pages' CSP allows inline styles only) and UI_TOGGLE
+where the switch should sit. Fonts are served by the page server from /ui/fonts/ (local files only).
 
-Design: "the edit bay". Night (dark) is a deep indigo suite, day (light) a cool paper white. One action colour,
-the red of a camera's tally light; five clip colours (one per Studio step) used only on the timeline track.
-One type family (Bricolage Grotesque, condensed and heavy for titles), mono only for timecodes.
+Design: a calm desktop-app look in the spirit of macOS. Neutral greys, one system-blue accent, green and red only
+for meaning (kept, cut, approved). The Mac's own system font on a Mac, Inter everywhere else. Controls follow the
+desktop conventions people already know: push buttons, segmented controls, checkboxes, grouped lists, sheets.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import ve
 
 # served at /ui/fonts/<name>: the only files the route can return
 FONT_FILES = {
-    "Bricolage.ttf": ve.ROOT / "assets" / "fonts" / "kits" / "BricolageGrotesque-opsz-wdth-wght.ttf",
+    "Inter.ttf": ve.FONTS / "Inter.ttf",
     "Mono.woff2": ve.FONTS / "JetBrainsMono-Regular.woff2",
     "Nastaliq.ttf": ve.FONTS / "NotoNastaliqUrdu.ttf",
 }
@@ -26,68 +26,84 @@ def font_path(name: str) -> Path | None:
 
 
 UI_CSS = r"""
-@font-face{font-family:"Brico";src:url(/ui/fonts/Bricolage.ttf);font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"InterUI";src:url(/ui/fonts/Inter.ttf);font-weight:100 900;font-display:swap}
 @font-face{font-family:"TC";src:url(/ui/fonts/Mono.woff2);font-display:swap}
 @font-face{font-family:"Nastaliq";src:url(/ui/fonts/Nastaliq.ttf);font-display:swap}
-:root{color-scheme:dark;
- --bg:#17142c;--panel:#211d3d;--panel2:#2a2550;--rule:#37315e;--rule2:#4b4479;
- --txt:#f2f0ff;--dim:#aea8d3;--faint:#777199;
- --tally:#ff5470;--on-tally:#1d0710;--tally-soft:#ff547024;
- --ok:#3ddc97;--ok-soft:#3ddc971f;--cut:#ff8597;--cut-soft:#ff547014;--warn:#ffc65c;--warn-soft:#ffc65c1c;
- --c1:#7b93ff;--c2:#2fd3bd;--c3:#c78fff;--c4:#ffbf3c;--c5:#ff5470;--on-clip:#151229;
- --lift:0 1px 0 #ffffff0d inset,0 10px 30px -18px #000;--ring:0 0 0 3px #ff547070;--glass:rgba(23,20,44,.88);--scrim:rgba(10,8,24,.72)}
-:root[data-theme=light]{color-scheme:light;
- --bg:#f7f6fc;--panel:#ffffff;--panel2:#f0eef8;--rule:#e2dff0;--rule2:#c8c3dd;
- --txt:#1a1730;--dim:#5b5680;--faint:#9a95b6;
- --tally:#d92646;--on-tally:#ffffff;--tally-soft:#d9264614;
- --ok:#0e8a5e;--ok-soft:#0e8a5e14;--cut:#c41d39;--cut-soft:#d926460d;--warn:#9a5b00;--warn-soft:#f5a62318;
- --c1:#5b78f5;--c2:#14b8a6;--c3:#a96bf0;--c4:#f5a623;--c5:#e8435f;--on-clip:#14112a;
- --lift:0 1px 2px #1a173010,0 8px 24px -16px #1a173040;--ring:0 0 0 3px #d9264650;--glass:rgba(247,246,252,.9);--scrim:rgba(26,23,48,.45)}
+:root{color-scheme:light;
+ --win:#ffffff;--side:#f2f2f4;--bar:#f8f8f9;--group:#f5f5f7;--ctl:#ffffff;--seg-on:#ffffff;--ctl-line:rgba(0,0,0,.15);
+ --sep:rgba(0,0,0,.09);--fill:rgba(120,120,128,.14);--fill2:rgba(120,120,128,.07);--hover:rgba(0,0,0,.045);
+ --txt:#1d1d1f;--txt2:#6e6e73;--txt3:#a1a1a6;
+ --blue:#0071e3;--blue-txt:#0066cc;--on-blue:#ffffff;--blue-soft:rgba(0,113,227,.1);
+ --green:#1f8a3b;--green-fill:#28a745;--red:#d70015;--red-soft:rgba(215,0,21,.06);--orange:#b25000;
+ --shadow-ctl:0 0 0 .5px rgba(0,0,0,.12),0 1px 1.5px rgba(0,0,0,.1);
+ --shadow-pop:0 0 0 .5px rgba(0,0,0,.12),0 20px 50px rgba(0,0,0,.2);
+ --focus:0 0 0 3.5px rgba(0,113,227,.35);--scrim:rgba(0,0,0,.22)}
+:root[data-theme=dark]{color-scheme:dark;
+ --win:#1e1e1e;--side:#28282a;--bar:#252527;--group:#2a2a2c;--ctl:#3a3a3c;--seg-on:#636366;--ctl-line:rgba(255,255,255,.12);
+ --sep:rgba(255,255,255,.09);--fill:rgba(120,120,128,.28);--fill2:rgba(120,120,128,.12);--hover:rgba(255,255,255,.06);
+ --txt:#f5f5f7;--txt2:#a1a1a6;--txt3:#6e6e73;
+ --blue:#0a72e8;--blue-txt:#4ea1ff;--on-blue:#ffffff;--blue-soft:rgba(10,132,255,.16);
+ --green:#32d74b;--green-fill:#248a3d;--red:#ff6961;--red-soft:rgba(255,69,58,.08);--orange:#ffa94d;
+ --shadow-ctl:0 0 0 .5px rgba(0,0,0,.5),inset 0 .5px 0 rgba(255,255,255,.12);
+ --shadow-pop:0 0 0 .5px rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.55);
+ --focus:0 0 0 3.5px rgba(10,132,255,.45);--scrim:rgba(0,0,0,.45)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--txt);font:400 15.5px/1.6 Brico,system-ui,"Segoe UI",sans-serif;
- -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-h1,h2,h3{font-family:Brico,sans-serif;font-stretch:78%;font-weight:760;letter-spacing:-.005em;line-height:1.05}
-b,strong{font-weight:650}
-a{color:inherit}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:none;box-shadow:var(--ring)!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--tally);color:var(--on-tally);border:1px solid transparent;
- padding:10px 18px;border-radius:10px;font-weight:650;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:filter .12s}
-.btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;color:var(--txt);border-color:var(--rule2)}
-.btn.ghost:hover{border-color:var(--tally);filter:none}
-.btn.big{padding:14px 26px;font-size:16.5px;border-radius:12px}
-.btn:disabled{opacity:.38;cursor:default;filter:none}
-input,select,textarea{background:var(--panel);border:1px solid var(--rule2);border-radius:10px;padding:9px 12px}
-input:focus,select:focus,textarea:focus{border-color:var(--tally);outline:none}
-.muted{color:var(--dim)}
-.tc{font-family:TC,ui-monospace,monospace;font-size:12.5px;letter-spacing:0}
-.tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--dim);margin-top:8px}
-.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
-.tag.ready::before{background:var(--ok)}.tag.warn::before{background:var(--warn)}
-.themebtn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--rule2);background:transparent;cursor:pointer;flex:none;color:var(--txt)}
-.themebtn:hover{border-color:var(--tally)}.themebtn svg{width:18px;height:18px}
-.themebtn .sun{display:none}:root[data-theme=light] .themebtn .sun{display:block}:root[data-theme=light] .themebtn .moon{display:none}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--rule2);border-radius:10px;border:2px solid var(--bg)}
-::-webkit-scrollbar-track{background:transparent}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--win);color:var(--txt);font:400 14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",InterUI,"Segoe UI",system-ui,sans-serif;
+ letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:650;letter-spacing:-.015em;margin:0}
+b,strong{font-weight:600}
+a{color:var(--blue-txt);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:none;box-shadow:var(--focus)!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 14px;border:0;border-radius:7px;background:var(--ctl);color:var(--txt);
+ box-shadow:var(--shadow-ctl);font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:active{filter:brightness(.94)}
+.btn.primary{background:var(--blue);color:var(--on-blue);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 1.5px rgba(0,0,0,.12)}
+.btn.lg{height:36px;padding:0 20px;font-size:14.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn svg{width:15px;height:15px}
+input,select,textarea{background:var(--ctl);border:0;box-shadow:var(--shadow-ctl);border-radius:7px;padding:6px 10px;min-height:30px}
+textarea{line-height:1.45}
+select{padding-right:28px;appearance:none;cursor:pointer;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 9px center}
+.seg{display:inline-flex;background:var(--fill);border-radius:8px;padding:2px;gap:2px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:none;padding:4px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--txt)}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--seg-on);box-shadow:var(--shadow-ctl)}
+.chk{appearance:none;width:16px;height:16px;margin:0;border-radius:4px;background:var(--ctl);box-shadow:var(--shadow-ctl);cursor:pointer;display:inline-grid;place-items:center;flex:none}
+.chk:checked{background:var(--blue);box-shadow:none}
+.chk:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.5px,-1px)}
+.muted{color:var(--txt2)}
+.tc{font-family:TC,ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--txt3);flex:none}
+.tag.ready::before{background:var(--green-fill)}.tag.warn::before{background:var(--orange)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--txt2);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tbtn{display:inline-grid;place-items:center;width:32px;height:28px;border-radius:7px;border:0;background:transparent;cursor:pointer;flex:none;color:var(--txt2)}
+.tbtn:hover{background:var(--hover);color:var(--txt)}.tbtn svg{width:17px;height:17px}
+.tbtn .sun{display:none}:root[data-theme=dark] .tbtn .sun{display:block}:root[data-theme=dark] .tbtn .moon{display:none}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:var(--fill);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--txt3)}::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
 """
 
 UI_JS = r"""
 (function(){const k="ve-theme",r=document.documentElement;
- const pick=()=>localStorage.getItem(k)||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+ const pick=()=>localStorage.getItem(k)||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
  const set=t=>{r.dataset.theme=t};set(pick());
- window.toggleTheme=()=>{const t=r.dataset.theme=="light"?"dark":"light";localStorage.setItem(k,t);set(t)};
+ window.toggleTheme=()=>{const t=r.dataset.theme=="dark"?"light":"dark";localStorage.setItem(k,t);set(t)};
  addEventListener("storage",e=>{if(e.key==k)set(pick())});
- matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(!localStorage.getItem(k))set(pick())});})();
+ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(!localStorage.getItem(k))set(pick())});})();
 """
 
 UI_HEAD = (f"<style>{UI_CSS}</style><script>{UI_JS}</script>"
-           '<meta name="color-scheme" content="dark light">')
+           '<meta name="color-scheme" content="light dark">')
 
-UI_TOGGLE = ('<button class="themebtn" type="button" onclick="toggleTheme()" title="Light or dark mode" aria-label="Switch between light and dark mode">'
-             '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-             '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
-             '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
-             '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>')
+UI_TOGGLE = ('<button class="tbtn" type="button" onclick="toggleTheme()" title="Light or dark appearance" aria-label="Switch between light and dark appearance">'
+             '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+             '<path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9z"/></svg>'
+             '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
+             '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>')

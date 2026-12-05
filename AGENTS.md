@@ -37,14 +37,16 @@ renders) take minutes: run them in the background and poll `progress <name>` if 
 
 ### The Studio: the user follows every step in the browser
 At the start of every edit run `studio <name>` (opens `127.0.0.1:3003`) and give the user the link. It shows the
-steps (video, words & cuts, style & look, preview & changes, final video) and lets the user act with clicks:
+steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with clicks:
 - `studio <name> --say "Transcribing your video (about 2 min) ..."` at every step, in plain words: it is shown on top
   of the page.
 - The user can fix transcript lines and Keep/Cut lines (saved directly into `transcript.json` / `edl.json`), pick
   the mode, style and look (the picker is step 3 of the studio), write change requests and approve the render.
+  They can also drag video files onto the Studio window: they are copied into `raw/<name>/` as new clips.
 - Read their actions with `studio <name> --events` (no waiting) or `studio <name> --wait` (blocks until the next
   one; run it in the background if you can). Events: `transcript_edited`, `cut_edited`, `split_chosen`, `style_chosen`, `feedback`
-  (`data.text` = the change to make), `approve_render` (= the user's OK for the final render).
+  (`data.text` = the change to make), `approve_render` (= the user's OK for the final render),
+  `clips_added` (`data.file` = a new clip in `raw/<name>/`: run `prepare <name>` again and redo the steps after it).
 - Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
   too: everything the user says in chat counts the same.
 

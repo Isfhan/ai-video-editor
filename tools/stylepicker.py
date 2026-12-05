@@ -24,7 +24,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "work"
@@ -102,70 +102,66 @@ def choice_file(project: str) -> Path:
     return WORK / project / "style_choice.json"
 
 
-PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pick a style - __PROJECT__</title>
+PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Choose a Style - __PROJECT__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 __UI__<style>
-header{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--rule);padding:18px clamp(14px,3vw,32px) 14px}
-.hrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
-h1{margin:0;font-size:clamp(32px,4.4vw,48px)}.sub{color:var(--dim);margin:4px 0 0;font-size:15px}.sub b{color:var(--txt)}
-.how{list-style:none;padding:0;margin:12px 0 0;display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--dim);counter-reset:h}
-.how li{counter-increment:h;display:flex;gap:8px;align-items:center}.how b{color:var(--txt)}
-.how li::before{content:counter(h);width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel2);color:var(--txt);flex:none}
-.embed .hrow{display:none}.embed .how{margin-top:0}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.mode{text-align:left;background:var(--panel);border:1.5px solid var(--rule2);padding:13px 16px 13px 46px;border-radius:12px;cursor:pointer;position:relative}
-.mode::before{content:"";position:absolute;left:16px;top:17px;width:18px;height:18px;border-radius:50%;border:2px solid var(--rule2);background:var(--bg)}
-.mode:hover{border-color:var(--tally)}
-.mode.on{border-color:var(--tally);background:var(--tally-soft)}
-.mode.on::before{border-color:var(--tally);background:radial-gradient(circle,var(--tally) 0 4.5px,var(--bg) 5.5px)}
-.mode b{font:760 22px/1.1 Brico;font-stretch:78%;display:block;margin-bottom:3px}.mode span{color:var(--dim);font-size:14px}
+header{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--sep);padding:0 clamp(14px,3vw,28px) 12px}
+.hrow{display:flex;gap:14px;align-items:center;justify-content:space-between;height:52px}
+h1{font-size:15px}.sub{color:var(--txt2);font-size:12px;margin:0}
+.embed header{position:static;background:var(--win);border:0;padding-top:4px}.embed .hrow{display:none}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{text-align:left;background:var(--group);border:1px solid var(--sep);padding:12px 14px 12px 42px;border-radius:10px;cursor:pointer;position:relative}
+.mode::before{content:"";position:absolute;left:14px;top:15px;width:16px;height:16px;border-radius:50%;background:var(--ctl);box-shadow:var(--shadow-ctl)}
+.mode.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.mode.on::before{background:radial-gradient(circle,#fff 0 3px,var(--blue) 3.5px);box-shadow:none}
+.mode b{font-size:14px;display:block;margin-bottom:1px}.mode span{color:var(--txt2);font-size:12.5px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.seg{display:inline-flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px}
-.tab{background:transparent;border:0;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--dim)}
-.tab:hover{color:var(--txt)}.tab.on{background:var(--panel);color:var(--txt);box-shadow:var(--lift)}
-#q{flex:1;min-width:180px;max-width:380px}
-main{padding:6px clamp(14px,3vw,32px) 90px}
-h2{font-size:28px;margin:30px 0 2px}.gsub{color:var(--dim);margin:0 0 14px;font-size:14.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:14px}
-.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .12s}
-.card:hover{border-color:var(--tally)}
-.thumb{aspect-ratio:16/9;background:var(--panel2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
-.ours .thumb{background-size:contain}
-.meta{padding:12px 15px 15px}.meta b{font:720 19px/1.2 Brico;font-stretch:85%}.meta p{margin:5px 0 0;color:var(--dim);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.chosen{border:2px solid var(--tally)}.chosen .meta b::after{content:"Your choice";font:600 12.5px Brico;color:var(--tally);margin-left:8px;vertical-align:2px}
-.modal{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
+#q{flex:1;min-width:170px;max-width:320px;padding-left:30px;
+ background:var(--ctl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 10px center}
+main{padding:4px clamp(14px,3vw,28px) 80px}
+h2{font-size:13px;margin:26px 2px 2px}.gsub{color:var(--txt2);margin:0 2px 12px;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:22px 16px;margin-top:12px}
+.card{cursor:pointer;border-radius:10px;padding:0;outline:none}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:9px;background:var(--group) center/cover no-repeat;box-shadow:0 0 0 .5px var(--sep),0 1px 3px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:12px}
+.ours .thumb{background-size:cover;background-position:left center}
+.card:hover .thumb{box-shadow:0 0 0 .5px var(--sep),0 4px 14px rgba(0,0,0,.16)}
+.card:focus-visible .thumb{box-shadow:var(--focus)}
+.meta{padding:8px 2px 0}.meta b{font-size:13.5px;font-weight:600}.meta p{margin:2px 0 4px;color:var(--txt2);font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chosen .thumb{box-shadow:0 0 0 3px var(--blue)}
+.chosen .thumb::after{content:"";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3);
+ background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat center}
+.modal{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
 .modal.on{display:flex}
-.box{background:var(--panel);border:1px solid var(--rule2);border-radius:16px;max-width:1100px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 40px 100px -20px #000a}
-.box video,.box img{width:100%;display:block;background:#000;max-height:62vh;object-fit:contain}
-.info{padding:18px 22px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.info h3{margin:0;font-size:32px}.info p{margin:6px 0 0;color:var(--dim);max-width:68ch}
-.done{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:13px 20px;border-radius:12px;display:none;z-index:10;font-weight:600;max-width:calc(100vw - 32px)}
-.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px;padding:0 22px 8px}
-.lk .o{background:var(--panel2);border:2px solid var(--rule);border-radius:12px;overflow:hidden;cursor:pointer}
-.lk .o:hover{border-color:var(--rule2)}
-.lk .o img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}.lk .o b{display:block;padding:8px 10px 0;font-size:14.5px}
-.lk .o small{display:block;padding:2px 10px 10px;color:var(--dim);font-size:12.5px;line-height:1.35}.lk .o.on{border-color:var(--tally);box-shadow:var(--ring)}
-.step{padding:20px 22px 8px}.step h3{margin:0;font-size:24px}.step p{margin:4px 0 0;color:var(--dim);max-width:72ch}
-.voice{display:flex;gap:14px;flex-wrap:wrap;padding:8px 22px 12px;align-items:center}.voice audio{height:38px;max-width:100%}
+.box{background:var(--win);border-radius:12px;max-width:1000px;width:100%;max-height:94vh;overflow:auto;box-shadow:var(--shadow-pop)}
+.box video,.box img{width:100%;display:block;background:#000;max-height:60vh;object-fit:contain}
+.info{padding:16px 20px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--sep);background:var(--bar)}
+.info h3{font-size:18px}.info p{margin:4px 0 0;color:var(--txt2);max-width:64ch;font-size:13px}
+.done{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--win);box-shadow:var(--shadow-pop);padding:11px 16px;border-radius:10px;display:none;z-index:10;font-size:13.5px;max-width:calc(100vw - 32px)}
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,130px),1fr));gap:14px;padding:4px 20px 8px}
+.lk .o{cursor:pointer}
+.lk .o img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;border-radius:8px;box-shadow:0 0 0 .5px var(--sep)}
+.lk .o b{display:block;padding:6px 2px 0;font-size:13px;font-weight:600}
+.lk .o small{display:block;padding:1px 2px 4px;color:var(--txt2);font-size:12px;line-height:1.35}.lk .o.on img{box-shadow:0 0 0 3px var(--blue)}
+.step{padding:18px 20px 6px}.step h3{font-size:15px}.step p{margin:3px 0 0;color:var(--txt2);max-width:72ch;font-size:13px}
+.voice{display:flex;gap:12px;flex-wrap:wrap;padding:6px 20px 14px;align-items:center;font-size:13px}.voice audio{height:34px;max-width:100%}
 @media (max-width:720px){
- .modes{grid-template-columns:1fr}.how{display:none}
- .modal{padding:0;align-items:flex-end}.box{max-height:96vh;border-radius:16px 16px 0 0}
+ .modes{grid-template-columns:1fr}
+ .modal{padding:0;align-items:flex-end}.box{max-height:96vh;border-radius:12px 12px 0 0}
  .info .btn{flex:1}.info>div:last-child{width:100%}#q{max-width:none}
 }
 </style></head><body>
-<header><div class="hrow"><div><h1>Pick a style</h1><p class="sub">For <b>__PROJECT__</b></p></div>__TOGGLE__</div>
-<ol class="how"><li>Choose what to make</li><li>Open a style and press <b>Use this style</b></li><li>For an edit: choose colour, light, background and voice</li></ol>
+<header><div class="hrow"><div><h1>Choose a Style</h1><p class="sub">__PROJECT__</p></div>__TOGGLE__</div>
 <div class="modes"><button class="mode on" data-m="edit"><b>Edit my video</b><span>Your footage stays. Cuts, subtitles, graphics and effects in the style you pick.</span></button>
 <button class="mode" data-m="film"><b>Animated film</b><span>Only your voice and subtitles stay. The whole video is re-told as an animated film.</span></button></div>
-<div class="bar"><div class="seg"><button class="tab on" data-g="ours">Edit kits (10)</button><button class="tab" data-g="lemo">Film looks (<span id="nl"></span>)</button></div>
-<input id="q" placeholder="Search: news, paper, neon, 3D, map ..." aria-label="Search styles"><select id="cat" aria-label="Category"></select></div></header>
+<div class="bar"><div class="seg"><button class="tab on" data-g="ours">Edit Kits</button><button class="tab" data-g="lemo">Film Looks <span class="muted" id="nl"></span></button></div>
+<input id="q" placeholder="Search" aria-label="Search styles"><select id="cat" aria-label="Category"></select></div></header>
 <main id="main"></main>
 <div class="modal" id="m"><div class="box"><div id="media"></div><div class="info"><div><h3 id="mt"></h3><p id="ml"></p><p id="mu"></p></div>
-<div style="display:flex;gap:10px"><button class="btn ghost" onclick="closeM()">Back</button><button class="btn" id="use">Use this style</button></div></div></div></div>
-<div class="modal" id="lm"><div class="box" style="max-width:1200px">
-<div class="step"><h3>Colour, light, background and voice</h3><p>Every picture is made from your own video. Pick one in each row, then press <b>Done</b>. Not sure? The first choices always look good.</p></div>
+<div style="display:flex;gap:8px"><button class="btn" onclick="closeM()">Cancel</button><button class="btn primary" id="use">Use This Style</button></div></div></div></div>
+<div class="modal" id="lm"><div class="box" style="max-width:1100px">
+<div class="step"><h3>Colour, Light, Background and Voice</h3><p>Every picture is made from your own video. Pick one in each row, then click Done. Not sure? The first choices always look good.</p></div>
 <div id="lkbody"><div class="step"><p>Making previews from your video. This takes about 20 seconds.</p></div></div>
-<div class="info"><div><p id="lsum"></p></div><div style="display:flex;gap:10px"><button class="btn ghost" onclick="$('#lm').classList.remove('on')">Back</button><button class="btn" id="ldone">Done</button></div></div></div></div>
+<div class="info"><div><p id="lsum"></p></div><div style="display:flex;gap:8px"><button class="btn" onclick="$('#lm').classList.remove('on')">Back</button><button class="btn primary" id="ldone">Done</button></div></div></div></div>
 <div class="done" id="done" role="status"></div>
 <script>
 const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null,mode=(CHOSEN&&CHOSEN.mode)||"edit";
@@ -346,6 +342,17 @@ def make_handler(project: str):
             self._send(404, b"not found", "text/plain")
 
         def do_POST(self):
+            if urlparse(self.path).path == "/api/clip":  # a video file dropped on the Studio page
+                if not self._local() or (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/octet-stream":
+                    return self._send(403, b"forbidden", "text/plain")
+                import studio
+                try:
+                    name = parse_qs(urlparse(self.path).query).get("name", [""])[0]
+                    r = studio.add_clip(project, name, self.rfile, int(self.headers.get("Content-Length", "0")))
+                    return self._send(200, json.dumps(r).encode(), "application/json")
+                except Exception as e:  # noqa: BLE001
+                    self.close_connection = True
+                    return self._send(400, json.dumps({"error": str(e)[:300]}).encode(), "application/json")
             if not self._local() or (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/json":
                 return self._send(403, b"forbidden", "text/plain")
             path = urlparse(self.path).path
