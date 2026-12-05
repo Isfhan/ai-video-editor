@@ -1,0 +1,74 @@
+{
+ "name": "Dark Tech Keynote",
+ "about": "near-black gradient, hairline grid, one lime accent, UI moving with snap precision",
+ "bg": "#0B0C0F",
+ "bg2": "#15171C",
+ "alt": "#111318",
+ "texture": "grid",
+ "tex": "#FFFFFF0d",
+ "dark": true,
+ "ink": "#F4F5F7",
+ "sub": "#9AA0AA",
+ "card": "#16181D",
+ "card_ink": "#F4F5F7",
+ "accent": "#B7F34A",
+ "accent2": "#8B7CFF",
+ "accent3": "#B7F34A",
+ "accent3_ink": "#0B0C0F",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 800,
+ "body_weight": 500,
+ "tracking": "-0.03em",
+ "line": 1,
+ "line_color": "#FFFFFF26",
+ "radius": 22,
+ "shadow": "soft",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#16181D",
+  "ink": "#F4F5F7",
+  "hi": "#B7F34A",
+  "hi_ink": "#0B0C0F",
+  "line": 1,
+  "radius": 18,
+  "size": 58
+ },
+ "speaker": "contrast(1.06) saturate(.95)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.35
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.09,
+  "trans": "bars",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#B7F34A",
+   "#8B7CFF"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#B7F34A"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#B7F34A",
+     "width": 8,
+     "glow": true
+    }
+   ]
+  ]
+ }
+}

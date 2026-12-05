@@ -1,0 +1,72 @@
+{
+ "name": "Marker on Paper",
+ "about": "matte white pad, black bullet marker; blue for what we know, red for what we want",
+ "bg": "#FAF9F5",
+ "bg2": "#F2F0EA",
+ "alt": "#FFFFFF",
+ "texture": "none",
+ "ink": "#1B1C20",
+ "sub": "#463F33",
+ "card": "#FFFFFF",
+ "card_ink": "#1B1C20",
+ "accent": "#E23B2E",
+ "accent2": "#2456D6",
+ "accent3": "#E23B2E",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Marker",
+ "body_font": "Marker",
+ "title_weight": 400,
+ "body_weight": 400,
+ "line": 5,
+ "line_color": "#1B1C20",
+ "radius": 6,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#1B1C20",
+  "hi": "#2456D6",
+  "hi_ink": "#FFFFFF",
+  "line": 5,
+  "radius": 6,
+  "font": "title",
+  "size": 56
+ },
+ "speaker": "saturate(.92)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "sheet",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "sheet",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#E23B2E",
+   "#2456D6",
+   "#1B1C20"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#E23B2E",
+     "width": 10
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E23B2E",
+     "width": 10
+    }
+   ]
+  ]
+ }
+}

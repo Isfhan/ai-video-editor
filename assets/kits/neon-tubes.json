@@ -1,0 +1,86 @@
+{
+ "name": "Neon Tubes",
+ "about": "bent glass neon on a rainy night street: flicker on, glow, reflections",
+ "bg": "#0A1626",
+ "bg2": "#1A0A24",
+ "alt": "#2A0B0D",
+ "texture": "none",
+ "dark": true,
+ "ink": "#FFFFFF",
+ "sub": "#B9C4E0",
+ "card": "#0E1830",
+ "card_ink": "#FFFFFF",
+ "accent": "#FF3D9E",
+ "accent2": "#1FF2D9",
+ "accent3": "#3D75FF",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "TiltNeon",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 700,
+ "line": 3,
+ "line_color": "#1FF2D9",
+ "radius": 26,
+ "shadow": "glow",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#0A1626",
+  "ink": "#FFFFFF",
+  "hi": "#FF3D9E",
+  "hi_ink": "#FFFFFF",
+  "line": 3,
+  "radius": 24,
+  "font": "title",
+  "size": 60
+ },
+ "speaker": "contrast(1.08) saturate(1.1) brightness(.92)",
+ "overlay": {
+  "kind": "vignette",
+  "opacity": 0.55
+ },
+ "enter": "neon",
+ "grammar": {
+  "cut": "flicker",
+  "punch": 1.08,
+  "trans": "flicker",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#FF3D9E",
+   "#1FF2D9",
+   "#3D75FF"
+  ],
+  "hook": [
+   [
+    "flicker",
+    {}
+   ],
+   [
+    "ring",
+    {
+     "color": "#FF3D9E",
+     "glow": true,
+     "width": 10
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#1FF2D9",
+     "glow": true,
+     "width": 10
+    }
+   ]
+  ]
+ }
+}

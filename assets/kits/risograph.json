@@ -1,0 +1,96 @@
+{
+ "name": "Risograph Print",
+ "about": "two or three spot inks on warm paper, halftone dots, plates slightly off-register",
+ "bg": "#F4EEE2",
+ "bg2": "#EFE6D4",
+ "alt": "#FFE8A0",
+ "texture": "halftone",
+ "tex": "#0078BF26",
+ "ink": "#24305E",
+ "sub": "#5A5F7A",
+ "card": "#FBF6EC",
+ "card_ink": "#24305E",
+ "accent": "#FF48B0",
+ "accent2": "#0078BF",
+ "accent3": "#FFE800",
+ "accent3_ink": "#24305E",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 900,
+ "body_weight": 700,
+ "line": 0,
+ "radius": 6,
+ "shadow": "offset",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#F4EEE2",
+  "ink": "#24305E",
+  "hi": "#FF48B0",
+  "hi_ink": "#F4EEE2",
+  "radius": 6,
+  "size": 60
+ },
+ "speaker": "contrast(1.06) saturate(.82) sepia(.08)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.22
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.08,
+  "trans": "bars",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#FF48B0",
+   "#0078BF",
+   "#FFE800"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#FF48B0",
+     "width": 18
+    }
+   ],
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#FFE800"
+    }
+   ]
+  ]
+ }
+}

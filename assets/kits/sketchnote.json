@@ -1,0 +1,83 @@
+{
+ "name": "Sketchnote",
+ "about": "visual notes on dot-grid paper: black fineliner, grey shading, one yellow highlight",
+ "bg": "#FBFAF6",
+ "bg2": "#F4F2EA",
+ "alt": "#FFF3C9",
+ "texture": "dots",
+ "tex": "#1E1E2224",
+ "ink": "#1E1E22",
+ "sub": "#5B5852",
+ "card": "#FFFFFF",
+ "card_ink": "#1E1E22",
+ "accent": "#F5AA00",
+ "accent2": "#5B5852",
+ "accent3": "#F5AA00",
+ "accent3_ink": "#1E1E22",
+ "title_font": "Marker",
+ "body_font": "Hand",
+ "title_weight": 400,
+ "body_weight": 700,
+ "line": 4,
+ "line_color": "#1E1E22",
+ "radius": 22,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#1E1E22",
+  "hi": "#F5AA00",
+  "hi_ink": "#1E1E22",
+  "line": 4,
+  "radius": 18,
+  "font": "title",
+  "size": 58
+ },
+ "speaker": "saturate(.9) contrast(1.03)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "sheet",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#F5AA00",
+   "#1E1E22",
+   "#5B5852"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "confetti",
+     "n": 14
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "confetti",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#1E1E22",
+     "width": 10
+    }
+   ]
+  ]
+ }
+}

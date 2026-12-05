@@ -1,0 +1,81 @@
+{
+ "name": "Chalkboard",
+ "about": "dark green slate, chalk written stroke by stroke, a teacher's pace",
+ "bg": "#22362B",
+ "bg2": "#1A2B21",
+ "alt": "#2C2A26",
+ "texture": "paper",
+ "dark": true,
+ "ink": "#F2F0E6",
+ "sub": "#C9CDBF",
+ "card": "#2A3F33",
+ "card_ink": "#F2F0E6",
+ "accent": "#FFE27A",
+ "accent2": "#9FD4F0",
+ "accent3": "#FFE27A",
+ "accent3_ink": "#22362B",
+ "title_font": "Hand",
+ "body_font": "Hand",
+ "title_weight": 700,
+ "body_weight": 700,
+ "line": 3,
+ "line_color": "#F2F0E6",
+ "radius": 14,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#22362B",
+  "ink": "#F2F0E6",
+  "hi": "#FFE27A",
+  "hi_ink": "#22362B",
+  "line": 3,
+  "radius": 12,
+  "size": 62
+ },
+ "speaker": "saturate(.85) contrast(1.04)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.05,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#F2F0E6",
+   "#FFE27A"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "dust",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#F2F0E6",
+     "width": 8
+    }
+   ]
+  ]
+ }
+}

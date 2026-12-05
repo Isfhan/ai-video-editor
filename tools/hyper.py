@@ -133,6 +133,9 @@ STYLE_INFO = {
 
 def set_theme(name: str):
     global THEME, ACCENT
+    if name.startswith("lemo:") and name not in THEMES:     # a Lemo-Opuscar look as a full edit kit (tools/lemokit.py)
+        import lemokit
+        lemokit.register(name[5:])
     THEME = dict(THEMES.get(name, THEMES["paper"]), name=name)
     ACCENT = THEME["accent"]
     mg.UNDERLINE = THEME.get("ul") or ""
@@ -1852,6 +1855,8 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
         B.tw(f'tl.fromTo("#{fid}",{{opacity:0.9}},{{opacity:0,duration:0.35,ease:"power2.out"}},{f:.3f});')
     vfx.render(B, VFX_EVENTS)
     B.html.append('<div id="prog"></div>')
+    if THEME.get("name", "").startswith("lemo:"):
+        B.html.append('<div id="kitfx"></div>')      # the look's full-frame film texture (tools/lemokit.py)
     B.tw(f'tl.fromTo("#prog",{{scaleX:0}},{{scaleX:1,duration:{total:.3f},ease:"none"}},0);')
     for k, (t, src, vol) in enumerate(sfx_list):
         d = min(sfx_len(src), max(0.2, total - t))
@@ -1904,7 +1909,13 @@ def cmd_hyper(args):
     PLATFORM = args.platform or fx.get("platform") or ve.CFG.get("brand", {}).get("platform", "reels")
     wide = [a for a in (fx.get("avoid") or []) if a[2] >= W * 0.5 and a[1] > H * 0.4]
     CROP_BOTTOM = min([a[1] for a in wide] + [H])
-    theme = getattr(args, "theme", None) or fx.get("theme") or ve.CFG.get("brand", {}).get("theme", "paper")
+    import parts
+    import lemokit
+    cf = wd / "style_choice.json" if (wd / "style_choice.json").exists() else parts.parent_file(ve.vname(video), "style_choice.json")
+    choice = ve.load_json(cf) if cf else {}     # a part uses the main project's choice
+    picked = (f"lemo:{choice['style']}" if choice.get("source") == "lemo-opuscar" and lemokit.has_kit(choice.get("style", ""))
+              else choice.get("style") if choice.get("source") == "kit" else None)
+    theme = getattr(args, "theme", None) or fx.get("theme") or picked or ve.CFG.get("brand", {}).get("theme", "paper")
     set_theme(theme)
     # a theme with its own look (paper) wins over the config defaults; fx.json / CLI still override it
     THEME["typography"] = fx.get("typography") or THEME.get("typography") or ve.CFG.get("brand", {}).get("typography", "default")
@@ -1919,9 +1930,6 @@ def cmd_hyper(args):
     for sub in ("assets/fonts", "assets/sfx", "assets/broll"):
         (hf / sub).mkdir(parents=True, exist_ok=True)
 
-    import parts
-    cf = wd / "style_choice.json" if (wd / "style_choice.json").exists() else parts.parent_file(ve.vname(video), "style_choice.json")
-    choice = ve.load_json(cf) if cf else {}     # a part uses the main project's choice
     part = parts.part_info(ve.vname(video))
     args.look = fx.get("look") or choice.get("look") or {}       # colour grade, DSLR light, background (tools/look.py)
     args.voice = fx.get("voice") or choice.get("voice") or ve.CFG["audio"].get("voice", "studio")
@@ -1937,6 +1945,8 @@ def cmd_hyper(args):
         link_or_copy(ve.FONTS / f, hf / "assets" / "fonts" / f)
     for f in (ve.ASSETS / "sfx").glob("*.mp3"):
         link_or_copy(f, hf / "assets" / "sfx" / f.name)
+    if theme.startswith("lemo:"):
+        lemokit.copy_fonts(lemokit.load(theme[5:]), hf)
     global _LOGO_HF
     _LOGO_HF = hf
     tmpl = Path(__file__).resolve().parent / "hf_template"
@@ -2186,7 +2196,7 @@ def cmd_styles(args):
     4 snapshots per style -> output/_styles/style-board.jpg (+ one JPG per style). With a video/project,
     the demo uses a 16 s clip of it, so the user sees their own footage in each style."""
     themes = [t.strip() for t in args.only.split(",")] if args.only else list(STYLE_INFO)
-    bad = [t for t in themes if t not in THEMES]
+    bad = [t for t in themes if t not in THEMES and not t.startswith("lemo:")]
     if bad:
         sys.exit(f"unknown style(s): {bad} - choose from {list(THEMES)}")
     out = ve.OUT / "_styles"
@@ -2226,7 +2236,8 @@ def cmd_styles(args):
     board_rows = []
     base_from = None
     for th in themes:
-        d = ve.WORK / f"_style-{th}"
+        fn = th.replace(":", "-")          # lemo:<look> -> a file-safe name
+        d = ve.WORK / f"_style-{fn}"
         d.mkdir(parents=True, exist_ok=True)
         src = d / "source.mp4"
         src.unlink(missing_ok=True)
@@ -2240,10 +2251,10 @@ def cmd_styles(args):
         print(f"\n=== style: {th} - {STYLE_INFO.get(th, '')}")
         cmd_hyper(_default_args(str(src), snap=snaps, snap_only=True, theme=th))
         base_from = base_from or d
-        shots = ve.WORK / f"_style-{th}" / "hf" / ".hyperframes" / "artifacts" / "snapshots"
+        shots = ve.WORK / f"_style-{fn}" / "hf" / ".hyperframes" / "artifacts" / "snapshots"
         latest = max(shots.iterdir(), key=lambda p: p.stat().st_mtime)
         frames = sorted(latest.glob("frame-*.png"))[:4]
-        row = out / f"{th}.jpg"
+        row = out / f"{fn}.jpg"
         label = STYLE_INFO.get(th, th).replace(":", "\\:").replace("'", "").replace(",", "\\,")
         inputs = sum([["-i", str(f)] for f in frames], [])
         filt = "".join(f"[{i}:v]scale=360:640[s{i}];" for i in range(len(frames)))
@@ -2252,7 +2263,7 @@ def cmd_styles(args):
         ve.run([ve.FFMPEG, "-y", "-v", "error", *inputs, "-filter_complex", filt, "-frames:v", "1", "-q:v", "3", row],
                cwd=ve.ROOT)
         board_rows.append(row)
-        shutil.rmtree(ve.OUT / f"_style-{th}", ignore_errors=True)   # demo captions .srt, not needed
+        shutil.rmtree(ve.OUT / f"_style-{fn}", ignore_errors=True)   # demo captions .srt, not needed
     if len(board_rows) > 1:
         inputs = sum([["-i", str(r)] for r in board_rows], [])
         ve.run([ve.FFMPEG, "-y", "-v", "error", *inputs, "-filter_complex",
@@ -2309,7 +2320,7 @@ def add_parsers(sub):
     p.add_argument("--rebuild-base", action="store_true")
     p.add_argument("--platform", choices=["reels", "youtube"], help="reels = keep text clear of TikTok/Reels/Shorts UI")
     p.add_argument("--preview", action="store_true", help="build, then open the browser preview instead of rendering")
-    p.add_argument("--theme", choices=list(THEMES), help="visual theme (default from fx.json / config brand.theme)")
+    p.add_argument("--theme", help="visual theme: a kit (paper, comic, ...) or lemo:<look> (default from fx.json / the picker / config)")
     p.add_argument("--caption-style", choices=["editorial", "pill", "karaoke", "box", "neon", "pop", "color", "paper", "brutal", "terminal", "chalk", "comic", "blueprint", "neon-sign", "retro", "pixel", "hero"])
     p.add_argument("--caption-color", help="highlight colour of the spoken word, e.g. #FFE14D")
     p.set_defaults(fn=cmd_hyper)
@@ -2322,7 +2333,7 @@ def add_parsers(sub):
 
     p = sub.add_parser("gallery", help="snapshot (or --render) a showcase of every motion-graphics template")
     p.add_argument("--render", action="store_true")
-    p.add_argument("--theme", choices=list(THEMES), help="theme to show the templates in")
+    p.add_argument("--theme", help="theme to show the templates in (a kit or lemo:<look>)")
     p.set_defaults(fn=cmd_gallery)
 
     p = sub.add_parser("styles", help="style board: the same demo in every edit style (to pick a style before editing)")

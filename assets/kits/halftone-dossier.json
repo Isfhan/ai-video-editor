@@ -1,0 +1,84 @@
+{
+ "name": "Halftone Dossier",
+ "about": "cream archive paper, flat inks with halftone, heavy headlines, rubber stamps",
+ "bg": "#F1E6CC",
+ "bg2": "#E6D7B4",
+ "alt": "#D9442E",
+ "texture": "halftone",
+ "tex": "#9C2F2122",
+ "ink": "#1D1A16",
+ "sub": "#5B4E3A",
+ "card": "#FBF3DF",
+ "card_ink": "#1D1A16",
+ "accent": "#D9442E",
+ "accent2": "#2B4A7A",
+ "accent3": "#E9B23A",
+ "accent3_ink": "#1D1A16",
+ "title_font": "Anton",
+ "body_font": "Inter",
+ "title_weight": 400,
+ "body_weight": 800,
+ "upper": true,
+ "tracking": "0.02em",
+ "line": 5,
+ "line_color": "#1D1A16",
+ "radius": 2,
+ "shadow": "offset",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#FBF3DF",
+  "ink": "#1D1A16",
+  "hi": "#D9442E",
+  "hi_ink": "#FBF3DF",
+  "line": 5,
+  "radius": 2,
+  "size": 58
+ },
+ "speaker": "sepia(.25) contrast(1.12) saturate(.75)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.25
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "tilt",
+  "punch": 1.1,
+  "tilt": 1.5,
+  "trans": "panel",
+  "cap": "punch"
+ },
+ "vfx": {
+  "colors": [
+   "#D9442E",
+   "#2B4A7A",
+   "#E9B23A"
+  ],
+  "hook": [
+   [
+    "word",
+    {
+     "text": "FILE"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "word",
+    {
+     "text": "CONFIRMED"
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "shape",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ]
+ }
+}

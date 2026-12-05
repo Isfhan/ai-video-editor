@@ -1,0 +1,78 @@
+{
+ "name": "Blueprint (cyanotype)",
+ "about": "white technical line work on Prussian blue, drawn in drafting order",
+ "bg": "#18336B",
+ "bg2": "#0F2350",
+ "alt": "#1D3F80",
+ "texture": "grid",
+ "tex": "#E7F0F92a",
+ "dark": true,
+ "ink": "#E7F0F9",
+ "sub": "#9EB8DA",
+ "card": "#1D3F80",
+ "card_ink": "#E7F0F9",
+ "accent": "#E7F0F9",
+ "accent2": "#5B8CC4",
+ "accent3": "#E7F0F9",
+ "accent3_ink": "#18336B",
+ "title_font": "Mono",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 400,
+ "upper": true,
+ "tracking": "0.06em",
+ "line": 3,
+ "line_color": "#E7F0F9",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "outline",
+ "caption": {
+  "bg": "#0F2350",
+  "ink": "#E7F0F9",
+  "hi": "#E7F0F9",
+  "hi_ink": "#0F2350",
+  "line": 3,
+  "radius": 0,
+  "size": 54,
+  "upper": true
+ },
+ "speaker": "saturate(.8) contrast(1.05) hue-rotate(-6deg)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "plot",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.07,
+  "trans": "grid",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#E7F0F9",
+   "#5B8CC4"
+  ],
+  "hook": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E7F0F9",
+     "width": 6
+    }
+   ]
+  ]
+ }
+}

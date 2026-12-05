@@ -1,0 +1,78 @@
+{
+ "name": "CRT ASCII Terminal",
+ "about": "monospace characters lit by an old green phosphor screen, scanlines and glow",
+ "bg": "#050B07",
+ "bg2": "#0A140D",
+ "alt": "#0E1F14",
+ "texture": "scanlines",
+ "tex": "#39FF8814",
+ "dark": true,
+ "ink": "#8CFFB4",
+ "sub": "#4FA470",
+ "card": "#07120A",
+ "card_ink": "#8CFFB4",
+ "accent": "#39FF88",
+ "accent2": "#1F7A45",
+ "accent3": "#39FF88",
+ "accent3_ink": "#050B07",
+ "title_font": "Mono",
+ "body_font": "Mono",
+ "title_weight": 700,
+ "body_weight": 400,
+ "line": 2,
+ "line_color": "#39FF88",
+ "radius": 0,
+ "shadow": "glow",
+ "title_mark": "none",
+ "stat": "glow",
+ "caption": {
+  "bg": "#050B07",
+  "ink": "#8CFFB4",
+  "hi": "#39FF88",
+  "hi_ink": "#050B07",
+  "line": 2,
+  "radius": 0,
+  "size": 54
+ },
+ "speaker": "grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2) contrast(1.15) brightness(.95)",
+ "overlay": {
+  "kind": "scanlines",
+  "opacity": 0.3
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "glitch",
+  "punch": 1.08,
+  "trans": "glitch",
+  "cap": "type"
+ },
+ "vfx": {
+  "colors": [
+   "#39FF88"
+  ],
+  "hook": [
+   [
+    "glitch",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "flash": [
+   [
+    "glitch",
+    {}
+   ]
+  ],
+  "big": [
+   [
+    "glitch",
+    {}
+   ]
+  ]
+ }
+}

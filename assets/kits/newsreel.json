@@ -1,0 +1,81 @@
+{
+ "name": "1920s Newsreel",
+ "about": "black-and-white archive film, place-and-date cards, bold condensed headlines",
+ "bg": "#EFE7D6",
+ "bg2": "#D6CFC0",
+ "alt": "#17140F",
+ "texture": "paper",
+ "ink": "#17140F",
+ "sub": "#4A443A",
+ "card": "#F3EEE4",
+ "card_ink": "#17140F",
+ "accent": "#17140F",
+ "accent2": "#9E978A",
+ "accent3": "#F3EEE4",
+ "title_font": "Anton",
+ "body_font": "PlayfairI",
+ "title_weight": 400,
+ "body_weight": 700,
+ "upper": true,
+ "tracking": "0.04em",
+ "line": 4,
+ "line_color": "#17140F",
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0A0908",
+  "ink": "#F3EEE4",
+  "hi": "#F3EEE4",
+  "hi_ink": "#0A0908",
+  "radius": 0,
+  "upper": false,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "grayscale(1) contrast(1.25) brightness(1.02) sepia(.12)",
+ "overlay": {
+  "kind": "scratches",
+  "opacity": 0.35
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "flicker",
+  "punch": 1.06,
+  "trans": "flicker",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#F3EEE4",
+   "#17140F"
+  ],
+  "always": [
+   [
+    "grain",
+    {
+     "opacity": 0.3
+    }
+   ]
+  ],
+  "hook": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "enter": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

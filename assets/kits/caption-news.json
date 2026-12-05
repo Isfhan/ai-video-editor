@@ -1,0 +1,79 @@
+{
+ "name": "Caption News",
+ "about": "sound-off social news: huge caps captions, one keyword on a yellow block, hard cuts",
+ "bg": "#0E0E0C",
+ "bg2": "#151512",
+ "alt": "#F7F5EF",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F7F5EF",
+ "sub": "#8D8B83",
+ "card": "#151512",
+ "card_ink": "#F7F5EF",
+ "accent": "#FFC21A",
+ "accent2": "#FF4A3D",
+ "accent3": "#FFC21A",
+ "accent3_ink": "#0E0E0C",
+ "title_font": "Poppins",
+ "body_font": "Inter",
+ "title_weight": 900,
+ "body_weight": 800,
+ "upper": true,
+ "tracking": "-0.01em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "block",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0E0E0C",
+  "ink": "#F7F5EF",
+  "hi": "#FFC21A",
+  "hi_ink": "#0E0E0C",
+  "radius": 0,
+  "upper": true,
+  "font": "title",
+  "size": 64
+ },
+ "speaker": "contrast(1.08) saturate(1.05)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.14,
+  "trans": "bars",
+  "cap": "slam"
+ },
+ "vfx": {
+  "colors": [
+   "#FFC21A",
+   "#FF4A3D"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#FFC21A"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "sweep",
+    {
+     "color": "#FFC21A"
+    }
+   ]
+  ],
+  "flash": [
+   [
+    "sweep",
+    {
+     "color": "#F7F5EF"
+    }
+   ]
+  ]
+ }
+}

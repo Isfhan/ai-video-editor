@@ -1,0 +1,69 @@
+{
+ "name": "Red Paper-cut",
+ "about": "Chinese window-flower paper-cuts: red cut-outs on paper grounds, light through the holes",
+ "bg": "#F3E7CF",
+ "bg2": "#E9D8B6",
+ "alt": "#D2201F",
+ "texture": "paper",
+ "ink": "#7A0F12",
+ "sub": "#8A5A3A",
+ "card": "#FFF7E8",
+ "card_ink": "#7A0F12",
+ "accent": "#D2201F",
+ "accent2": "#E9B23A",
+ "accent3": "#D2201F",
+ "accent3_ink": "#FFF7E8",
+ "title_font": "PlayfairI",
+ "body_font": "Inter",
+ "title_weight": 900,
+ "body_weight": 700,
+ "line": 0,
+ "radius": 28,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#D2201F",
+  "ink": "#FFF7E8",
+  "hi": "#E9B23A",
+  "hi_ink": "#7A0F12",
+  "radius": 26,
+  "size": 60
+ },
+ "speaker": "saturate(.95) sepia(.08)",
+ "overlay": {
+  "kind": "grain",
+  "opacity": 0.15
+ },
+ "enter": "sheet",
+ "grammar": {
+  "cut": "drift",
+  "punch": 1.06,
+  "trans": "iris",
+  "cap": "drop"
+ },
+ "vfx": {
+  "colors": [
+   "#D2201F",
+   "#E9B23A"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "confetti",
+     "n": 16
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#D2201F",
+     "width": 14
+    }
+   ]
+  ]
+ }
+}

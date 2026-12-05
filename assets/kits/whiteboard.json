@@ -1,0 +1,72 @@
+{
+ "name": "Whiteboard Explainer",
+ "about": "glossy dry-erase board, handwriting written live, coloured markers for meaning",
+ "bg": "#FAFBFC",
+ "bg2": "#EEF1F4",
+ "alt": "#FFFFFF",
+ "texture": "none",
+ "ink": "#23262C",
+ "sub": "#4A5160",
+ "card": "#FFFFFF",
+ "card_ink": "#23262C",
+ "accent": "#C8363A",
+ "accent2": "#2A5CB3",
+ "accent3": "#2E8B57",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Marker",
+ "body_font": "Hand",
+ "title_weight": 400,
+ "body_weight": 700,
+ "line": 3,
+ "line_color": "#2A5CB3",
+ "radius": 16,
+ "shadow": "soft",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#23262C",
+  "hi": "#2A5CB3",
+  "hi_ink": "#FFFFFF",
+  "line": 3,
+  "radius": 14,
+  "font": "title",
+  "size": 58
+ },
+ "speaker": "saturate(.95) brightness(1.03)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "wipe",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.06,
+  "trans": "erase",
+  "cap": "wipe"
+ },
+ "vfx": {
+  "colors": [
+   "#C8363A",
+   "#2A5CB3",
+   "#2E8B57"
+  ],
+  "hook": [
+   [
+    "ring",
+    {
+     "color": "#2A5CB3",
+     "width": 10
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#C8363A",
+     "width": 10
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "name": "Pop Art",
+ "about": "sixties screen-print poster: Ben-Day dots, heavy black key lines, flat red, yellow and blue",
+ "bg": "#F8F2E2",
+ "bg2": "#F8F2E2",
+ "alt": "#FFD21F",
+ "texture": "halftone",
+ "tex": "#E4232B30",
+ "ink": "#141414",
+ "sub": "#3A3A3A",
+ "card": "#FFFFFF",
+ "card_ink": "#141414",
+ "accent": "#E4232B",
+ "accent2": "#1E62B0",
+ "accent3": "#FFD21F",
+ "accent3_ink": "#141414",
+ "title_font": "Anton",
+ "body_font": "Poppins",
+ "title_weight": 400,
+ "body_weight": 800,
+ "upper": true,
+ "line": 7,
+ "line_color": "#141414",
+ "radius": 4,
+ "shadow": "hard",
+ "title_mark": "block",
+ "stat": "offset",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#141414",
+  "hi": "#FFD21F",
+  "hi_ink": "#141414",
+  "line": 6,
+  "radius": 4,
+  "upper": true,
+  "font": "title",
+  "size": 62
+ },
+ "speaker": "contrast(1.15) saturate(1.35)",
+ "overlay": {
+  "kind": "halftone",
+  "opacity": 0.12
+ },
+ "enter": "pop",
+ "grammar": {
+  "cut": "tilt",
+  "punch": 1.14,
+  "tilt": 2,
+  "trans": "panel",
+  "cap": "punch"
+ },
+ "vfx": {
+  "colors": [
+   "#E4232B",
+   "#FFD21F",
+   "#1E62B0"
+  ],
+  "hook": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 14
+    }
+   ]
+  ],
+  "big": [
+   [
+    "word",
+    {}
+   ],
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 18
+    }
+   ]
+  ],
+  "pop": [
+   [
+    "burst",
+    {
+     "shape": "star",
+     "n": 8,
+     "spread": 200
+    }
+   ]
+  ]
+ }
+}

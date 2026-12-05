@@ -274,14 +274,21 @@ How to use it while editing:
    by frame) can make a short film clip, which then goes into a `broll` layout. Follow their `AGENTS.md`,
    `DIRECTOR.md`, `TECHNIQUE.md` in a copy under `work/<name>/lemo/`; it needs `npm install` and their Python core
    packages, and takes 30-60 minutes, so ask the user first.
-**Film-look edits** (the user picked a Lemo-Opuscar style in the picker): the speaker stays real; the story they
-tell is shown in that look. Read its `STYLE.md`, pick the 3-6 moments of the transcript that carry the story
-(the claim, the cause, the consequence, the numbers), and make one short scene clip per moment (method 3, in
-`work/<name>/lemo/`, sized for the layout: 1080x960 for `split_reverse`, 1080x1920 for `broll`). Place them as
-`split_reverse` / `broll` / `pip` layouts timed to the words. For captions, cuts and transitions use the closest
-kit (e.g. newsreel/caption-news -> `brutal`, neon-tubes -> `neon`, blueprint -> `blueprint`, chalkboard ->
-`chalk`, pixel-rpg -> `pixel`, papercut/marker-paper -> `paper`, pop-art/halftone -> `comic`) or build a matching
-kit (method 1). Tell the user up front that each scene takes several minutes to build.
+**Film-look edits** (mode edit + a Lemo-Opuscar look): **the whole video is in that look**: panels, titles, captions,
+cuts, transitions, effects, a film texture and the speaker's colour come from the look's **edit kit**
+`assets/kits/<slug>.json` (`tools/lemokit.py`; the schema is in its docstring). Nothing comes from the 10 kits.
+- `hyper` uses the kit automatically when the picker choice is a Lemo-Opuscar look (or set fx.json
+  `"theme": "lemo:<slug>"`). `styles <name> --only lemo:<slug>` shows it on the user's video.
+- **No kit yet** (the picker says "no edit kit yet"): read the look's `STYLE.md` (colour, type & subtitles, motion,
+  camera, transitions) and its poster, then write `assets/kits/<slug>.json` in your own words and values: palette,
+  texture, fonts (the bundled ones: Poppins, Inter, PlayfairI, Marker, Hand, Mono, Bangers, Shrikhand, Pixel, Anton,
+  TiltNeon), box/caption shapes, `speaker` filter (e.g. `grayscale(1)` for black-and-white film), `overlay`,
+  `grammar` (cut, transition, caption motion) and `vfx`. Check it with `styles <name> --only lemo:<slug>` and look at
+  the board before you design the edit. Ask the user before committing a new kit to the repo.
+- Design fx.json for the look (e.g. newsreel: place/date `card`s and `timeline`s; blueprint: `flow`s and diagrams;
+  caption-news: big `text` panels and `stat`s). Optional, ask first (several minutes each): 3-6 animated scene clips
+  made with the library's toolkit (method 3, sized 1080x960 for `split_reverse`, 1080x1920 for `broll`) for the
+  moments that carry the story.
 Rules: never change files inside `vendor/lemo-opuscar/` (copy what you need into `work/<name>/`). Their docs are
 CC BY-NC 4.0 with extra permission to adapt them for your own films; their code is MIT (credit it in
 `THIRD_PARTY_NOTICES.md` if you copy any into `tools/`). Never use their Clawd mascot or third-party logos. Styles
@@ -295,6 +302,7 @@ is the user's call.
 - `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
 - `tools/stylepicker.py` - browser style picker (`pick-style`, mode + style); `assets/style-previews/` - its kit preview images
 - `tools/film.py` - animated-film mode (`film-prep`, `film-render`)
+- `tools/lemokit.py` + `assets/kits/` - Lemo-Opuscar looks as full edit kits (`"theme": "lemo:<slug>"`)
 - `tools/parts.py` - split long videos into Reels/Shorts parts (`split`)
 - `tools/studio.py` - the browser Studio (`studio`; served by the same local server as the picker)
 - `tools/look.py` - colour grades, DSLR light, background blur / swap, studio voice (`looks`, `voice`)

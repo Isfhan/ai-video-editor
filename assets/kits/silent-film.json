@@ -1,0 +1,74 @@
+{
+ "name": "1920s Silent Film",
+ "about": "sepia film, ornate intertitle cards in white on black, gentle flicker",
+ "bg": "#0B0A08",
+ "bg2": "#1A1712",
+ "alt": "#EFE4CC",
+ "texture": "none",
+ "dark": true,
+ "ink": "#F4ECD8",
+ "sub": "#BFB49A",
+ "card": "#141210",
+ "card_ink": "#F4ECD8",
+ "accent": "#F4ECD8",
+ "accent2": "#8C7B5A",
+ "accent3": "#F4ECD8",
+ "accent3_ink": "#0B0A08",
+ "title_font": "PlayfairI",
+ "body_font": "PlayfairI",
+ "title_weight": 800,
+ "body_weight": 600,
+ "line": 3,
+ "line_color": "#F4ECD8",
+ "radius": 2,
+ "shadow": "none",
+ "title_mark": "underline",
+ "stat": "solid",
+ "caption": {
+  "bg": "#0B0A08",
+  "ink": "#F4ECD8",
+  "hi": "#F4ECD8",
+  "hi_ink": "#0B0A08",
+  "line": 3,
+  "radius": 2,
+  "font": "body",
+  "size": 58
+ },
+ "speaker": "sepia(.65) contrast(1.15) brightness(.98) saturate(.7)",
+ "overlay": {
+  "kind": "scratches",
+  "opacity": 0.4
+ },
+ "enter": "flicker",
+ "grammar": {
+  "cut": "flicker",
+  "punch": 1.05,
+  "trans": "iris",
+  "cap": "flicker"
+ },
+ "vfx": {
+  "colors": [
+   "#F4ECD8"
+  ],
+  "always": [
+   [
+    "grain",
+    {
+     "opacity": 0.32
+    }
+   ]
+  ],
+  "hook": [
+   [
+    "flicker",
+    {}
+   ]
+  ],
+  "flash": [
+   [
+    "flicker",
+    {}
+   ]
+  ]
+ }
+}

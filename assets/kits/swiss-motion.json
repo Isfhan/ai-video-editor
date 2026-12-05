@@ -1,0 +1,77 @@
+{
+ "name": "Swiss Motion Graphics",
+ "about": "modular grid, one grotesque typeface, one red signal colour, exact motion",
+ "bg": "#EAE9E5",
+ "bg2": "#EAE9E5",
+ "alt": "#E30613",
+ "texture": "grid",
+ "tex": "#11111114",
+ "ink": "#111111",
+ "sub": "#555555",
+ "card": "#FFFFFF",
+ "card_ink": "#111111",
+ "accent": "#E30613",
+ "accent2": "#111111",
+ "accent3": "#E30613",
+ "accent3_ink": "#FFFFFF",
+ "title_font": "Inter",
+ "body_font": "Inter",
+ "title_weight": 900,
+ "body_weight": 600,
+ "tracking": "-0.03em",
+ "line": 0,
+ "radius": 0,
+ "shadow": "none",
+ "title_mark": "none",
+ "stat": "solid",
+ "caption": {
+  "bg": "#FFFFFF",
+  "ink": "#111111",
+  "hi": "#E30613",
+  "hi_ink": "#FFFFFF",
+  "radius": 0,
+  "size": 60
+ },
+ "speaker": "contrast(1.04) saturate(.9)",
+ "overlay": {
+  "kind": "none"
+ },
+ "enter": "slide",
+ "grammar": {
+  "cut": "punch",
+  "punch": 1.1,
+  "trans": "bars",
+  "cap": "slide"
+ },
+ "vfx": {
+  "colors": [
+   "#E30613",
+   "#111111"
+  ],
+  "hook": [
+   [
+    "sweep",
+    {
+     "color": "#E30613"
+    }
+   ]
+  ],
+  "enter": [
+   [
+    "sweep",
+    {
+     "color": "#111111"
+    }
+   ]
+  ],
+  "big": [
+   [
+    "ring",
+    {
+     "color": "#E30613",
+     "width": 22
+    }
+   ]
+  ]
+ }
+}

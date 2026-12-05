@@ -83,7 +83,7 @@ def lemo_styles() -> list[dict]:
                     "num": s.get("num", "99"), "group": "lemo", "film": s.get("film", ""),
                     "img": f"/lemo/{d.name}/poster.jpg" if (d / "poster.jpg").exists() else "",
                     "video": FILMS + d.name + ".mp4", "start": s.get("frame_sec", 0),
-                    "imagegen": d.name in NEEDS_IMAGE_GEN})
+                    "imagegen": d.name in NEEDS_IMAGE_GEN, "kit": (ROOT / "assets" / "kits" / f"{d.name}.json").exists()})
     out.sort(key=lambda s: (s["num"], s["slug"]))
     return out
 
@@ -162,14 +162,16 @@ const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const cats=[...new Set(DATA.lemo.map(s=>s.category))];
 $("#cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${E(c)}</option>`).join("");
 function card(s){const t=s.group=="ours"?'<span class="tag ready">full motion edit: cuts, captions, panels, VFX</span>':
- (s.imagegen?'<span class="tag warn">needs an image generator</span>':mode=="film"?`<span class="tag ready">${E(s.category)} - drawn in code</span>`:`<span class="tag">${E(s.category)}</span>`);
+ (mode=="film"?(s.imagegen?'<span class="tag warn">needs an image generator</span>':`<span class="tag ready">${E(s.category)} - drawn in code</span>`):
+  s.kit?'<span class="tag ready">full edit kit: the whole video in this look</span>':'<span class="tag warn">no edit kit yet: ask your agent to make one</span>');
  const th=s.img?`style="background-image:url('${E(s.img)}')"`:"";
  return `<div class="card ${s.group} ${CHOSEN&&CHOSEN.style==s.slug?'chosen':''}" data-slug="${E(s.slug)}" data-g="${E(s.group)}"><div class="thumb" ${th}>${s.img?"":"preview not built yet"}</div>
  <div class="meta"><b>${E(s.name)}</b><p>${E(s.line)}</p>${t}</div></div>`}
 function render(){const q=$("#q").value.toLowerCase(),c=$("#cat").value;$("#cat").style.display=group=="lemo"?"":"none";
  let list=DATA[group].filter(s=>!q||(s.name+" "+s.line+" "+s.uses+" "+(s.category||"")+" "+s.slug).toLowerCase().includes(q));
  if(group=="lemo"&&c)list=list.filter(s=>s.category==c);let h="";
- if(group=="lemo"){for(const k of cats){const l=list.filter(s=>s.category==k);if(l.length)h+=`<h2>${E(k)}</h2><div class="grid">${l.map(card).join("")}</div>`}}
+ if(group=="lemo"){if(mode=="edit"){const kl=list.filter(s=>s.kit);if(kl.length)h+=`<h2>Full edit kits - the whole video in the look</h2><div class="grid">${kl.map(card).join("")}</div>`;list=list.filter(s=>!s.kit)}
+ for(const k of cats){const l=list.filter(s=>s.category==k);if(l.length)h+=`<h2>${E(k)}</h2><div class="grid">${l.map(card).join("")}</div>`}}
  else h=`<h2>Ready-made edit kits - fastest, every effect built in</h2><div class="grid">${list.map(card).join("")}</div>`;
  $("#main").innerHTML=h||"<p>No style matches.</p>";
  document.querySelectorAll(".card").forEach(e=>e.onclick=()=>openM(DATA[e.dataset.g].find(s=>s.slug==e.dataset.slug)))}
