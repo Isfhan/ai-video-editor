@@ -1385,6 +1385,8 @@ def main():
     hyper.add_parsers(sub)
     import stylepicker  # noqa: E402  (browser style picker)
     stylepicker.add_parsers(sub)
+    import film  # noqa: E402  (animated-film mode)
+    film.add_parsers(sub)
 
     args = ap.parse_args()
     args.fn(args)

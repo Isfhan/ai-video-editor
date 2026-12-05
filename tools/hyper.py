@@ -10,7 +10,7 @@ Final file: output/<name>_final.mp4 (+ .srt)
 
 fx.json - ALL TIMES ARE ORIGINAL VIDEO SECONDS (as in transcript.txt):
 {
-  "hook":     {"text": "Line 1\\nLine 2", "duration": 3},
+  "hook":     {"text": "Line 1\\nLine 2", "duration": 3, "y": 760},  # "y" optional: top px when a face sits at the default spot
   "avoid":    [[x, y, w, h]],          # burned-in text/logos in the speaker video (canvas px) - kept clear in "full"
   "captionY": 1250,                     # optional caption centre (px) for full-screen speaker shots
   "layouts":  [{"start": 86, "end": 94, "type": "split", "panel": {...}}, ...],
@@ -927,7 +927,7 @@ def geo() -> dict:
     if PLATFORM == "reels":
         return {"D": 1000, "cap_x": 80, "cap_w": 840, "top_y": 200, "text_w": 830,
                 "pip": {"s": 0.30, "x": 716, "y": 200}, "circle": {"cx": 250, "cy": 370, "r": 160},
-                "card": {"s": 0.58, "y": 360}, "pip_cap": 1215, "default_cap": 1150}
+                "card": {"s": 0.58, "y": 360}, "pip_cap": 1215, "default_cap": 1225}   # lowest caption inside the app-safe band
     return {"D": 960, "cap_x": 60, "cap_w": 960, "top_y": 150, "text_w": 900,
             "pip": {"s": 0.36, "x": 640, "y": 120}, "circle": {"cx": 290, "cy": 360, "r": 210},
             "card": {"s": 0.66, "y": 320}, "pip_cap": 1745, "default_cap": 1300}
@@ -1209,7 +1209,7 @@ def plan_timeline(fx: dict, segs: list, total: float, hf: Path):
     top_busy = []  # (s, e) occupancy of the top band
     if hook and hook.get("text"):
         he = min(total, float(hook.get("duration", 3)))
-        overlays.append({"type": "hook", "start": 0.0, "end": he, "text": hook["text"]})
+        overlays.append({"type": "hook", "start": 0.0, "end": he, "text": hook["text"], "y": hook.get("y")})
         top_busy.append((0.0, he))
     for c in sorted(fx.get("callouts", []), key=lambda c: float(c["at"])):
         sp = span(c)
@@ -1804,7 +1804,7 @@ def build_html(*, total, fps, cues, rtl, layouts, overlays, zooms, flashes, cuts
                 ls.append(f'<div class="hookl" id="{lid}" style="background:{bg};font-family:{tfont(ln)};font-size:{fs}px">{esc(ln)}</div>')
                 B.tw(f'tl.fromTo("#{lid}",{{scale:0,rotation:{rot * 4}}},{{scale:1,rotation:{rot},duration:0.45,ease:"back.out(2)"}},{o["start"] + 0.05 + i * 0.12:.3f});')
                 B.tw(f'tl.to("#{lid}",{{scale:0,opacity:0,duration:0.25,ease:"power2.in"}},{o["end"] - 0.25:.3f});')
-            B.html.append(f'<div id="{oid}" class="clip ovl" data-start="{o["start"]:.3f}" data-duration="{dur:.3f}" data-track-index="5" style="top:{geo()["top_y"] - 10}px;left:90px;width:{geo()["text_w"]}px">{"".join(ls)}</div>')
+            B.html.append(f'<div id="{oid}" class="clip ovl" data-start="{o["start"]:.3f}" data-duration="{dur:.3f}" data-track-index="5" style="top:{o.get("y") or geo()["top_y"] - 10}px;left:90px;width:{geo()["text_w"]}px">{"".join(ls)}</div>')
         elif o["type"] == "callout":
             pid = B.uid("pl")
             lsrc = resolve_logo(o["logo"]) if o.get("logo") else None

@@ -63,9 +63,13 @@ before editing.
 good take) and off-topic parts with `cut <name> --remove A-B` (original seconds), `--drop i j`, `--add A-B`.
 Tell the user briefly what you cut.
 
-### 4. Choose the edit style (ask the user, every video)
-Unless the user already named a style, **ask which edit style they want before designing the edit**, in the
-browser style picker:
+### 4. Choose the mode and the style (ask the user, every video)
+Unless the user already said, **ask what to make and in which style before designing anything**, in the browser
+style picker. The page first asks for one of two **modes**:
+- **Edit my video** (`"mode": "edit"`): the footage stays; steps 5-7 below (any kit or film look).
+- **Animated film** (`"mode": "film"`): only the voice and subtitles are kept and the whole video is re-told as an
+  animated film in a Lemo-Opuscar look: see "Animated film mode" below. Only film looks can be picked here.
+Then the style:
 - `pick-style <name> --wait` starts a local page (127.0.0.1:3003) and opens it in the browser. It shows the 10
   motion-edit kits (preview images in `assets/style-previews/`, shipped with the repo, never rebuilt per video)
   and the 99 Lemo-Opuscar film looks (poster + demo film streamed from their GitHub release when played). The
@@ -73,8 +77,8 @@ browser style picker:
   command returns. Give the user the link and tell them to pick there (run it in the background if your agent
   can; otherwise run it without `--wait` and read the choice later with `pick-style <name> --result`). The user
   may also just tell you a style name in chat. Stop the page with `pick-style --stop`.
-- `"source": "kit"` -> set fx.json `"theme"` to that style. `"source": "lemo-opuscar"` -> a film-look edit: see
-  "Film-look edits" in the Style library section below.
+- Mode edit: `"source": "kit"` -> set fx.json `"theme"` to that style; `"source": "lemo-opuscar"` -> a film-look
+  edit: see "Film-look edits" in the Style library section below. Mode film -> "Animated film mode".
 - `styles <name>` renders the same 16 s demo (hook, split + flow, picture-in-picture + list, stat) in every style
   using a clip of their own video (`--at <second>` picks the clip, `--only paper,brutal` limits the styles), and
   writes `output/_styles/style-board.jpg` (plus one JPG per style). Look at it yourself, then point the user to it.
@@ -174,6 +178,29 @@ Stop it with `preview <name> --stop`.
 610+, otherwise CPU). Then `frames output/<name>/<name>_final.mp4 --count 8` and check loudness (~ -14 LUFS).
 Report the path, duration before -> after, and the effects used.
 
+## Animated film mode (`"mode": "film"`)
+The whole video becomes an animated film in the chosen Lemo-Opuscar look; the real voice is the soundtrack and the
+subtitles stay (low on screen). Steps 0-3 are the same (project, inspect, transcript fixes, cut). Then:
+1. `film-prep <name>` writes `work/<name>/film/`: `voice.m4a` (the cut voice), `words.json` (every word and the
+   subtitle lines in EDITED seconds), fonts and a starter page (`index.html` + `film.js`, the library's page
+   contract: `window.render(t)`, `window.DUR`, `window.READY`). Default size 1080x1920 (`--size` to change).
+2. Read the look's `STYLE.md` and its engine (`styles/<slug>/demo/*.js`). Write a short treatment from the
+   transcript: who speaks (give every speaker a character and a subtitle colour), the 10-20 beats of the story
+   (the claim, the joke, the numbers, the twist) and a shot for each beat, cutting every 1-3 s on the words.
+   Then write `film.js`: import the engine from `/styles/<slug>/demo/...` (served from the library; to change a
+   module, copy it next to `film.js`, never edit the library). Characters, places and props are drawn in code;
+   lip flaps follow the word timings; titles and big words pop on the words that matter.
+3. `film-render <name> --stills 1.5,6,12,...` renders frames + `stills/sheet.jpg`. Look at it and fix what is
+   off (blown-out screens, faces, unreadable text) before rendering.
+4. `film-render <name>` renders the film and adds the voice (-14 LUFS) -> `work/<name>/film/preview.mp4`.
+   Open it for the user and wait for their OK (same rule as every edit). Then `film-render <name> --final` copies
+   it to `output/<name>/<name>_film.mp4` with an `.srt`.
+Styles that draw characters in code (no image generator): `cel-anime-80s` (anime), `scifi-toon`, `rubber-hose`,
+`midcentury-toon`, `stick-explainer`, and every non-character look. Styles marked ✦ (`text-flash-cuts`,
+`manga-panels`, `comic-history`) draw their characters with an image generator (Codex CLI,
+`python core/image/gen_image.py --check` in the library): without one, keep them to type, geometry and objects,
+or suggest `cel-anime-80s`. A 45 s film takes about an hour to write and a minute to render: tell the user.
+
 ## Other commands
 `render <name> --style engaging` (fast ffmpeg-only edit), `clips <name> --spec highlights.json` (shorts),
 `broll "<words>"`, `doctor` (health check), `merge`, `silences`.
@@ -215,7 +242,8 @@ is the user's call.
 - `tools/hyper.py` - HyperFrames engine (layouts, zones, overlap validator, themes, captions, panels, preview,
   gallery, background swap, logos, clean)
 - `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
-- `tools/stylepicker.py` - browser style picker (`pick-style`); `assets/style-previews/` - its kit preview images
+- `tools/stylepicker.py` - browser style picker (`pick-style`, mode + style); `assets/style-previews/` - its kit preview images
+- `tools/film.py` - animated-film mode (`film-prep`, `film-render`)
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
 - `assets/` - fonts (OFL), icons (simple-icons, CC0), sfx (Pixabay), shaders (MIT), user folders: logo/, music/,

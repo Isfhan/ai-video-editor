@@ -140,7 +140,8 @@ def plan(style: str, layouts: list, overlays: list, flashes: list, total: float,
         opts = next((dict(o) for k, o in base if k == m["kind"]), {})
         if m.get("text"):
             opts["text"] = m["text"]
-        ev.append({"at": m["at"], "kind": m["kind"], "opts": opts, "x": m.get("x", 540), "y": m.get("y", 760), "seed": 900 + i})
+        ev.append({"at": m["at"], "kind": m["kind"], "opts": opts, "x": m.get("x", 540), "y": m.get("y", 760), "seed": 900 + i,
+                   "placed": "x" in m or "y" in m})
     for e in ev:
         e["colors"] = (rec or {}).get("colors", ["#ffffff", "#FFD84D"])
     return sorted(ev, key=lambda e: e["at"])
@@ -234,6 +235,8 @@ def _word(B, e, k):
     _wrap(B, e, 1.0, z=47, track=k)
     wid = B.uid("wd")
     x, y = r.choice([300, 780]), 470   # upper corner, clear of the centred graphic and the captions
+    if e.get("placed"):                # fx.json vfxEvents with explicit "x"/"y" (e.g. to keep a face clear)
+        x, y = e["x"], e["y"]
     if o.get("pixel"):
         inner = (f'<div style="font:700 74px Pixel;color:#FFEC27;text-shadow:5px 5px 0 #FF004D,10px 10px 0 #000;white-space:nowrap">'
                  f'{text}</div>')

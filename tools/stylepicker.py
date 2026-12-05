@@ -10,7 +10,8 @@ Two groups of styles:
   (made once with `styles` and committed; they are not rebuilt for each new video);
 - the Lemo-Opuscar film looks (vendor/lemo-opuscar/styles/*): poster + demo film, streamed from the library's
   GitHub release only when the user presses play (nothing of the user's is uploaded).
-The page writes the choice to work/<project>/style_choice.json; the agent reads it and continues the edit.
+The page first asks for the mode: "edit" (edit the footage) or "film" (an animated film from the voice only, film
+looks only). It writes {style, name, mode, source} to work/<project>/style_choice.json; the agent reads it and continues.
 """
 from __future__ import annotations
 
@@ -119,9 +120,14 @@ main{padding:22px 28px 80px}h2{font-size:15px;color:var(--dim);text-transform:up
 .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
 .done{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d3b2a;color:#c9f5da;border:1px solid #2f6b47;padding:14px 22px;border-radius:12px;display:none;z-index:10;font-weight:600}
 .chosen{outline:3px solid var(--acc)}
+.modes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.mode{flex:1;min-width:260px;text-align:left;background:var(--card);border:2px solid var(--line);color:var(--txt);padding:12px 16px;border-radius:12px;cursor:pointer;font:inherit}
+.mode b{font-size:16px;display:block}.mode span{color:var(--dim);font-size:13px}.mode.on{border-color:var(--acc);background:#232016}
 </style></head><body>
 <header><h1>Pick a style for <b>__PROJECT__</b></h1>
-<p class="sub">Click a style to watch its preview, then press <b>Use this style</b>. Go back to your AI agent afterwards: it continues the edit in that style.</p>
+<p class="sub">1. Choose what to make. 2. Click a style to watch its preview, then press <b>Use this style</b>. Go back to your AI agent afterwards: it continues in that style.</p>
+<div class="modes"><button class="mode on" data-m="edit"><b>Edit my video</b><span>Your footage stays: cuts, captions, motion graphics, effects (any style).</span></button>
+<button class="mode" data-m="film"><b>Animated film</b><span>Keep only your voice + subtitles: the whole video is re-told as an animated film in a Lemo-Opuscar look.</span></button></div>
 <div class="bar"><button class="tab on" data-g="ours">Motion edit kits (10)</button><button class="tab" data-g="lemo">Film looks - Lemo-Opuscar (<span id="nl"></span>)</button>
 <input id="q" placeholder="Search: news, paper, neon, 3D, map ..." size="30"><select id="cat"></select></div></header>
 <main id="main"></main>
@@ -129,12 +135,12 @@ main{padding:22px 28px 80px}h2{font-size:15px;color:var(--dim);text-transform:up
 <div style="display:flex;gap:10px"><button class="btn ghost" onclick="closeM()">Back</button><button class="btn" id="use">Use this style</button></div></div></div></div>
 <div class="done" id="done"></div>
 <script>
-const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null;
+const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null,mode=(CHOSEN&&CHOSEN.mode)||"edit";
 const $=s=>document.querySelector(s);$("#nl").textContent=DATA.lemo.length;
 const cats=[...new Set(DATA.lemo.map(s=>s.category))];
 $("#cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${c}</option>`).join("");
 function card(s){const t=s.group=="ours"?'<span class="tag ready">full motion edit: cuts, captions, panels, VFX</span>':
- (s.imagegen?'<span class="tag warn">needs an image generator</span>':`<span class="tag">${s.category}</span>`);
+ (s.imagegen?'<span class="tag warn">needs an image generator</span>':mode=="film"?`<span class="tag ready">${s.category} - drawn in code</span>`:`<span class="tag">${s.category}</span>`);
  const th=s.img?`style="background-image:url('${s.img}')"`:"";
  return `<div class="card ${s.group} ${CHOSEN&&CHOSEN.style==s.slug?'chosen':''}" data-slug="${s.slug}" data-g="${s.group}"><div class="thumb" ${th}>${s.img?"":"preview not built yet"}</div>
  <div class="meta"><b>${s.name}</b><p>${s.line}</p>${t}</div></div>`}
@@ -147,17 +153,22 @@ function render(){const q=$("#q").value.toLowerCase(),c=$("#cat").value;$("#cat"
  document.querySelectorAll(".card").forEach(e=>e.onclick=()=>openM(DATA[e.dataset.g].find(s=>s.slug==e.dataset.slug)))}
 function openM(s){cur=s;$("#mt").textContent=s.name;$("#ml").textContent=s.line;
  $("#mu").innerHTML=(s.uses?"Good for: "+s.uses:"")+(s.group=="lemo"?`<br>Demo film${s.film?" <i>"+s.film+"</i>":""}${s.story?": "+s.story:""} - it streams from the Lemo-Opuscar library (it can take a few seconds to start).`+
-  "<br>With a film look your talk is edited and the story is shown in that look next to you (split screen / full-screen scenes); this takes longer to build.":"");
+  (mode=="film"?"<br><b>Animated film:</b> only your voice and subtitles are kept; every second becomes a scene in this look. Takes the longest to build.":
+  "<br>With a film look your talk is edited and the story is shown in that look next to you (split screen / full-screen scenes); this takes longer to build."):"");
  $("#media").innerHTML=s.video?`<video src="${s.video}${s.start?"#t="+s.start:""}" ${s.img?`poster="${s.img}"`:""} controls autoplay muted playsinline></video>`:
   (s.img?`<img src="${s.img}">`:'<p style="padding:30px">No preview yet: ask your agent to run <code>styles</code>.</p>');$("#m").classList.add("on")}
 function closeM(){$("#m").classList.remove("on");$("#media").innerHTML=""}
 $("#m").onclick=e=>{if(e.target.id=="m")closeM()};document.onkeydown=e=>{if(e.key=="Escape")closeM()};
 $("#use").onclick=async()=>{const r=await fetch("/choose",{method:"POST",headers:{"Content-Type":"application/json"},
- body:JSON.stringify({style:cur.slug,name:cur.name,source:cur.group=="ours"?"kit":"lemo-opuscar"})});
- if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${cur.name}. Go back to your AI agent - it continues the edit now.`;d.style.display="block";
+ body:JSON.stringify({style:cur.slug,name:cur.name,mode,source:cur.group=="ours"?"kit":"lemo-opuscar"})});
+ if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${cur.name} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");group=b.dataset.g;render()});
-$("#q").oninput=render;$("#cat").onchange=render;render();
+function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on",x.dataset.m==m));
+ const kt=document.querySelector('.tab[data-g="ours"]');kt.style.display=m=="film"?"none":"";
+ if(m=="film"){group="lemo";document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.g=="lemo"))}render()}
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$("#q").oninput=render;$("#cat").onchange=render;setMode(mode);
 </script></body></html>"""
 
 
@@ -203,7 +214,10 @@ def make_handler(project: str):
                 ok = {s["slug"] for s in our_styles() + lemo_styles()}
                 if d.get("style") not in ok:
                     raise ValueError("unknown style")
-                rec = {"style": d["style"], "name": str(d.get("name", ""))[:80],
+                mode = d.get("mode", "edit")
+                if mode not in ("edit", "film") or (mode == "film" and d["style"] in OUR_INFO):
+                    raise ValueError("an animated film needs a Lemo-Opuscar look")
+                rec = {"style": d["style"], "name": str(d.get("name", ""))[:80], "mode": mode,
                        "source": "kit" if d["style"] in OUR_INFO else "lemo-opuscar",
                        "chosen_at": time.strftime("%Y-%m-%d %H:%M:%S")}
                 cf = choice_file(project)
