@@ -306,8 +306,11 @@ PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>__P
 <meta name="viewport" content="width=device-width,initial-scale=1">
 __UI__<style>
 html,body{height:100%;overflow:hidden}
-.app{height:100dvh;display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:52px minmax(0,1fr);grid-template-areas:"side tb" "side main"}
-.side{grid-area:side;background:var(--side);border-right:1px solid var(--sep);display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto}
+.app{height:100dvh;display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:52px minmax(0,1fr);grid-template-areas:"side tb" "side main";transition:grid-template-columns .28s cubic-bezier(.3,.7,.2,1)}
+.app.collapsed{grid-template-columns:0px minmax(0,1fr)}
+.app.collapsed .side{visibility:hidden;border-right-color:transparent;transition:visibility 0s .28s}
+#sbt{margin-left:-6px}#sbt[aria-expanded=false]{color:var(--txt)}
+.side{grid-area:side;background:var(--side);border-right:1px solid var(--sep);display:flex;flex-direction:column;padding:12px 10px;overflow:hidden auto;min-width:0;white-space:nowrap}
 .appid{display:flex;gap:10px;align-items:center;padding:4px 8px 14px}
 .icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(180deg,#48484a,#1c1c1e);display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .icon svg{width:18px;height:18px}
@@ -322,7 +325,7 @@ html,body{height:100%;overflow:hidden}
 .bdot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
 .pdot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--txt3);flex:none}.pdot.ok{background:var(--green-fill);border-color:var(--green-fill)}
 .sfoot{margin-top:auto;padding:14px 10px 4px;font-size:11.5px;color:var(--txt3);display:flex;gap:7px;align-items:center}.sfoot svg{width:13px;height:13px;flex:none}
-.tb{grid-area:tb;display:flex;align-items:center;gap:12px;padding:0 10px 0 18px;background:var(--bar);border-bottom:1px solid var(--sep);min-width:0}
+.tb{grid-area:tb;display:flex;align-items:center;gap:12px;padding:0 10px 0 14px;background:var(--bar);border-bottom:1px solid var(--sep);min-width:0}
 .ttl{min-width:0;flex:0 1 auto}.ttl b{display:block;font-size:14px;line-height:1.2}.ttl span{display:block;font-size:11.5px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .act{flex:1 1 auto;min-width:0;max-width:560px;margin:0 auto;height:30px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:7px;background:var(--fill2);font-size:12.5px;color:var(--txt2)}
 .act span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -389,7 +392,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 @media (max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}.ed{grid-template-columns:minmax(0,1fr) 250px}.inner{padding:22px 22px 40px}}
 @media (max-width:820px){
  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tb" "main" "tabs"}
- .side{display:none}
+ .side{display:none}#sbt{display:none}
  .tb{flex-wrap:wrap;padding:8px 10px 8px 14px;gap:8px}.act{order:3;flex:1 1 100%;max-width:none;justify-content:flex-start}
  .ttl{flex:1}.ttl span{max-width:none}
  .tabbar{grid-area:tabs;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bar);border-top:1px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -404,13 +407,13 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 }
 </style></head><body>
 <div class="app">
- <aside class="side">
+ <aside class="side" id="side">
   <div class="appid"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div><b>Video Editor</b><span>with your AI agent</span></div></div>
   <div class="sh">Steps</div><div id="steps"></div>
   <div id="partsnav"></div>
   <div class="sfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Everything stays on this computer</div>
  </aside>
- <header class="tb"><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
+ <header class="tb"><button class="tbtn" id="sbt" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M5.5 8.5h2M5.5 11h2M5.5 13.5h2" stroke-linecap="round"/></svg></button><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
   <div class="act" id="act"><i class="spin" id="spin"></i><span id="say">Connecting ...</span></div>
   <div class="tbr"><span id="turn"></span>__TOGGLE__</div></header>
  <main><div id="view"></div><div class="foot" id="foot"></div></main>
@@ -540,6 +543,13 @@ async function addFiles(fs){const ok=fs.filter(f=>VEXT.test(f.name)),bad=fs.leng
  let done=[],err=null;for(let i=0;i<ok.length;i++){const r=await sendFile(ok[i],i+1,ok.length);if(r.ok)done.push(r.file);else{err=r.err;break}}
  $("#up").style.display="none";
  toast(err?`Could not add ${ok[done.length].name}: ${err}`:`Added ${done.length} clip${done.length>1?"s":""}${bad?` (${bad} other file${bad>1?"s":""} skipped)`:""}. Your agent prepares the video again.`);load(true)}
+// collapsible sidebar (remembered; Control-Command-S on a Mac, Ctrl+Alt+S elsewhere, like the View menu of a Mac app)
+const MAC=/Mac|iPhone|iPad/.test(navigator.platform),KEY=MAC?"⌃⌘S":"Ctrl+Alt+S";
+function setSide(open,save){$(".app").classList.toggle("collapsed",!open);const b=$("#sbt");b.setAttribute("aria-expanded",open);
+ b.title=(open?"Hide Sidebar":"Show Sidebar")+" ("+KEY+")";b.setAttribute("aria-label",open?"Hide sidebar":"Show sidebar");if(save)localStorage.setItem("ve-sidebar",open?"open":"closed")}
+$("#sbt").onclick=()=>setSide($(".app").classList.contains("collapsed"),true);
+addEventListener("keydown",e=>{if(e.code=="KeyS"&&e.ctrlKey&&(MAC?e.metaKey:e.altKey&&!e.metaKey)){e.preventDefault();$("#sbt").click()}});
+$(".app").style.transition="none";setSide(localStorage.getItem("ve-sidebar")!="closed",false);requestAnimationFrame(()=>requestAnimationFrame(()=>$(".app").style.transition=""));
 load(true);setInterval(()=>load(false),3000);
 </script></body></html>"""
 
