@@ -1124,7 +1124,9 @@ def build_base(video: Path, segs: list, args, info: dict) -> Path:
     wd = ve.workdir(video)
     base, stamp = wd / "base.mp4", wd / "base.stamp"
     fmt = "9:16" if info["height"] >= info["width"] else "16:9"
-    key = json.dumps({"segs": segs, "fmt": fmt, "music": getattr(args, "music", None)})
+    lk = getattr(args, "look", None) or {}
+    voice = getattr(args, "voice", None) or ve.CFG["audio"].get("voice", "studio")
+    key = json.dumps({"segs": segs, "fmt": fmt, "music": getattr(args, "music", None), "look": lk, "voice": voice, "v": 2})
     if base.exists() and stamp.exists() and stamp.read_text() == key and not args.rebuild_base:
         print("base video up to date (reusing)")
         return base
@@ -1135,7 +1137,10 @@ def build_base(video: Path, segs: list, args, info: dict) -> Path:
     b.crop_x, b.crop_y, b.preview = 0.5, 0.5, False
     b.clean_audio, b.normalize, b.duck = True, True, True
     b.music_volume = getattr(args, "music_volume", None)
+    b.look, b.voice = lk, voice
     r = ve.render_core(video, segs, base, b, tag="base", fx={})
+    import look
+    look.apply_background(base, lk.get("background", "none"), wd)   # blur / studio / colour / image (cutout, cached)
     stamp.write_text(key)
     print(f"base video ready ({r['seconds']}s)")
     return base
@@ -1913,6 +1918,10 @@ def cmd_hyper(args):
     for sub in ("assets/fonts", "assets/sfx", "assets/broll"):
         (hf / sub).mkdir(parents=True, exist_ok=True)
 
+    choice = ve.load_json(wd / "style_choice.json") if (wd / "style_choice.json").exists() else {}
+    args.look = fx.get("look") or choice.get("look") or {}       # colour grade, DSLR light, background (tools/look.py)
+    args.voice = fx.get("voice") or choice.get("voice") or ve.CFG["audio"].get("voice", "studio")
+    print(f"look: {args.look or 'natural grade + DSLR light'} | voice: {args.voice}")
     base = build_base(video, segs, args, info)
     link_or_copy(base, hf / "assets" / "base.mp4")
     if (hf / "assets" / "base.mp4").stat().st_size != base.stat().st_size:

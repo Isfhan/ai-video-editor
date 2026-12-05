@@ -7,7 +7,7 @@ description: Edit the user's videos from raw/<project>/ - merge shots, fix the t
 
 Follow the **Workflow** section of `AGENTS.md` in the repository root, step by step (0 Project, 1 Inspect,
 2 Transcribe + fix, 3 Cut, 4 Ask the mode and style (`pick-style <name> --wait`: browser picker; the user picks "Edit my video" or
-"Animated film" and a style), 5 Design fx.json, 6 Build + look + browser preview, wait for the user's OK,
+"Animated film", a style and, for edits, colour / light / background / voice: see "Look & sound"), 5 Design fx.json, 6 Build + look + browser preview, wait for the user's OK,
 7 Render + verify). For `"mode": "film"` follow "Animated film mode" in AGENTS.md instead of steps 5-7
 (`film-prep`, write the film, `film-render --stills`, `film-render`, the user's OK, `--final`). Read `LOCAL.md` first if it
 exists (the user's personal preferences).

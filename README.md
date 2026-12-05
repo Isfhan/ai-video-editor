@@ -35,18 +35,53 @@ The script installs FFmpeg, Python 3.12, Node.js, the Python packages, HyperFram
 Whisper model, then
 runs a health check. It is safe to run again. Details and troubleshooting: [SETUP.md](SETUP.md).
 
-## Edit your first video
-1. Tell your agent: **"new project my-first-video"**.
-2. Put your clips in `raw\my-first-video\` (several shots are merged in order).
-3. Tell your agent: **"edit my-first-video"**. It opens the style picker in your browser. Choose what to make:
-   - **Edit my video**: your footage with cuts, captions, motion graphics and effects, or
-   - **Animated film**: only your voice and subtitles stay, and the whole video is re-told as an animated film
-     (80s anime, cartoons, ink wash, newsreel, ... any Lemo-Opuscar look).
+## Edit your first video (5 minutes of your time)
+You only talk to your AI agent; it runs every command for you.
 
-   Then watch the previews and click the style you want (or say it up front: *"in the paper style"*,
-   *"as an 80s anime film"*).
-4. Look at the snapshots it shows you, ask for changes, watch the browser preview, then let it render.
-5. When you are happy: *"clean my-first-video"* removes the large working files.
+1. **Make a project.** Say: *"new project my-first-video"*. A folder `raw\my-first-video\` appears.
+2. **Add your clips.** Copy your video file(s) into that folder. Several clips are joined in name order.
+3. **Start.** Say: *"edit my-first-video"*. The agent listens to the video, writes and fixes the transcript and
+   cuts the pauses and mistakes. Then a page opens in your browser (`127.0.0.1:3003`) with 3 simple steps:
+
+   | step | you choose | you see |
+   |---|---|---|
+   | 1 | **Edit my video** (your footage + effects) or **Animated film** (only your voice, re-told as a cartoon) | two big buttons |
+   | 2 | a **style** (paper, comic, neon, ... or one of 99 film looks) | a preview picture or film of every style |
+   | 3 | **colour, light, background and voice** (Edit my video only) | your own video in every colour grade, DSLR light on/off, background blur / spotlight / studio, and your voice before/after the studio cleanup |
+
+   Not sure? Keep the first options: they always look good. Press **Done** and go back to the agent.
+4. **Check.** The agent shows snapshots, then a **live preview** in the browser. Ask for any change in plain
+   words (*"make the captions bigger"*, *"no graphic at 0:20"*). Nothing is rendered before you say OK.
+5. **Get your video** in `output\my-first-video\` (+ an `.srt` subtitle file).
+   Say *"clean my-first-video"* to delete the big working files.
+
+### What it does to your footage and sound (Edit my video)
+- **Colour grade:** natural (default), warm, cool / tech, cinematic, bright & airy, moody, vivid.
+- **DSLR light:** a soft lens fall-off, brighter face tones and smoother skin, like a big-sensor camera.
+- **Background:** keep it, blur it like a DSLR (bokeh), dim it (spotlight) or replace it (grey studio, a colour,
+  your own picture). Needs a cut-out of every frame: about 10-15 s per second of video on a normal PC.
+- **Studio voice (always on, also for animated films):** removes fan / AC / traffic noise and hiss between
+  words, cuts the boxy room sound, adds presence and air, de-esses, compresses and sets the loudness to -14 LUFS
+  (the level of Reels, TikTok and YouTube). Listen to before/after in step 3, or ask for `voice <project>`.
+
+## Which AI agents can use it?
+Any agent that can **run commands** in a terminal and **read files** can make a full edit: all the tools are plain
+command-line programs and the whole playbook is in one text file, [AGENTS.md](AGENTS.md). Agents that can also
+**look at images** check their own snapshots, which gives cleaner edits.
+
+| agent | reads the playbook | looks at snapshots | notes |
+|---|---|---|---|
+| Claude Code | `CLAUDE.md` -> `AGENTS.md` + the `edit-video` skill | yes | best tested |
+| OpenAI Codex CLI | `AGENTS.md` | yes | |
+| Gemini CLI | `GEMINI.md` -> `AGENTS.md` | yes | |
+| Cursor (agent mode) | `AGENTS.md` | yes | |
+| OpenCode | `AGENTS.md` | depends on the model | |
+| GitHub Copilot (VS Code agent mode) | `AGENTS.md` | yes | |
+| Aider and others | say *"read AGENTS.md first"* | depends | works if it can run shell commands |
+
+Tips: say *"read AGENTS.md and edit my-first-video"* if your agent does not pick it up by itself. **Animated
+films** are written as code scene by scene, so they need a strong coding model; the motion edits work with any
+good model.
 
 ## How the repo is organised
 
@@ -58,6 +93,8 @@ runs a health check. It is safe to run again. Details and troubleshooting: [SETU
 | `tools/hyper.py` | Motion edit engine: layouts, themes, captions, overlays, overlap check, preview, render. |
 | `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
 | `tools/stock.py` | Optional stock footage from Pixabay / Pexels. |
+| `tools/look.py` | Colour grades, DSLR light, background blur / swap, studio voice. |
+| `tools/stylepicker.py`, `tools/film.py` | Browser picker; animated-film mode. |
 | `tools/hf_template/` | HyperFrames project template (pins the engine version). |
 | `config.json` | Shared defaults (theme, captions, audio loudness, encoding). |
 | `vendor/lemo-opuscar/` | [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) film-style library (git submodule, ~100 style recipes the agent can borrow from). |
@@ -118,7 +155,9 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |
 | `hyper <name>` | Final render to `output/<name>/` |
-| `pick-style <name>` | Browser style picker at `127.0.0.1:3003`: mode (edit / animated film), 10 edit kits + 99 Lemo-Opuscar film looks |
+| `pick-style <name>` | Browser picker at `127.0.0.1:3003`: mode (edit / animated film), style (10 kits + 99 film looks), colour / light / background / voice |
+| `looks <name>` | Preview every colour grade, light and background on a frame of your video |
+| `voice <name>` | Before/after sample of the studio voice cleanup |
 | `film-prep`, `film-render <name>` | Animated-film mode: voice + subtitle timings, stills, preview, `--final` |
 | `styles [<name>]` | Style board: the same demo in every style, to pick one |
 | `gallery [--theme X]` | Snapshot every graphic template |

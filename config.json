@@ -24,6 +24,7 @@
     "true_peak": -1.5,
     "highpass_hz": 80,
     "denoise_nf": -25,
+    "voice": "studio",
     "music_volume": 0.18,
     "sfx_volume": 0.35
   },

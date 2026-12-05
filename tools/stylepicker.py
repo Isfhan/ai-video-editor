@@ -122,10 +122,16 @@ main{padding:22px 28px 80px}h2{font-size:15px;color:var(--dim);text-transform:up
 .chosen{outline:3px solid var(--acc)}
 .modes{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
 .mode{flex:1;min-width:260px;text-align:left;background:var(--card);border:2px solid var(--line);color:var(--txt);padding:12px 16px;border-radius:12px;cursor:pointer;font:inherit}
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 20px 8px}
+.lk .o{background:#0b0c10;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.lk .o img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}.lk .o b{display:block;padding:6px 8px 0;font-size:14px}
+.lk .o small{display:block;padding:0 8px 8px;color:var(--dim);font-size:12px;line-height:1.3}.lk .o.on{border-color:var(--acc)}
+.step{padding:16px 20px 4px}.step h3{margin:0;font-size:18px}.step p{margin:4px 0 0;color:var(--dim)}
+.voice{display:flex;gap:18px;flex-wrap:wrap;padding:6px 20px 10px;align-items:center}.voice audio{height:36px}
 .mode b{font-size:16px;display:block}.mode span{color:var(--dim);font-size:13px}.mode.on{border-color:var(--acc);background:#232016}
 </style></head><body>
 <header><h1>Pick a style for <b>__PROJECT__</b></h1>
-<p class="sub">1. Choose what to make. 2. Click a style to watch its preview, then press <b>Use this style</b>. Go back to your AI agent afterwards: it continues in that style.</p>
+<p class="sub"><b>Step 1</b> choose what to make. <b>Step 2</b> click a style to see it, then press <b>Use this style</b>. <b>Step 3</b> (Edit my video) pick colour, light, background and voice. Then go back to your AI agent: it continues on its own.</p>
 <div class="modes"><button class="mode on" data-m="edit"><b>Edit my video</b><span>Your footage stays: cuts, captions, motion graphics, effects (any style).</span></button>
 <button class="mode" data-m="film"><b>Animated film</b><span>Keep only your voice + subtitles: the whole video is re-told as an animated film in a Lemo-Opuscar look.</span></button></div>
 <div class="bar"><button class="tab on" data-g="ours">Motion edit kits (10)</button><button class="tab" data-g="lemo">Film looks - Lemo-Opuscar (<span id="nl"></span>)</button>
@@ -133,6 +139,10 @@ main{padding:22px 28px 80px}h2{font-size:15px;color:var(--dim);text-transform:up
 <main id="main"></main>
 <div class="modal" id="m"><div class="box"><div id="media"></div><div class="info"><div><h3 id="mt"></h3><p id="ml"></p><p id="mu"></p></div>
 <div style="display:flex;gap:10px"><button class="btn ghost" onclick="closeM()">Back</button><button class="btn" id="use">Use this style</button></div></div></div></div>
+<div class="modal" id="lm"><div class="box" style="max-width:1200px">
+<div class="step"><h3>Step 3 - Colour, light, background and voice</h3><p>Every picture is made from <b>your own video</b>. Click one in each row, then press <b>Done</b>. Not sure? Keep the first choices - they always look good.</p></div>
+<div id="lkbody"><p style="padding:20px">Building previews from your video (about 20 seconds) ...</p></div>
+<div class="info"><div><p id="lsum"></p></div><div style="display:flex;gap:10px"><button class="btn ghost" onclick="$('#lm').classList.remove('on')">Back</button><button class="btn" id="ldone">Done</button></div></div></div></div>
 <div class="done" id="done"></div>
 <script>
 const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null,mode=(CHOSEN&&CHOSEN.mode)||"edit";
@@ -159,14 +169,37 @@ function openM(s){cur=s;$("#mt").textContent=s.name;$("#ml").textContent=s.line;
   (s.img?`<img src="${s.img}">`:'<p style="padding:30px">No preview yet: ask your agent to run <code>styles</code>.</p>');$("#m").classList.add("on")}
 function closeM(){$("#m").classList.remove("on");$("#media").innerHTML=""}
 $("#m").onclick=e=>{if(e.target.id=="m")closeM()};document.onkeydown=e=>{if(e.key=="Escape")closeM()};
-$("#use").onclick=async()=>{const r=await fetch("/choose",{method:"POST",headers:{"Content-Type":"application/json"},
- body:JSON.stringify({style:cur.slug,name:cur.name,mode,source:cur.group=="ours"?"kit":"lemo-opuscar"})});
+let LOOK={grade:"natural",light:true,background:"none"},VOICE="studio";
+async function save(extra){return fetch("/choose",{method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify(Object.assign({style:cur.slug,name:cur.name,mode,source:cur.group=="ours"?"kit":"lemo-opuscar"},extra||{}))})}
+function opt(row,val,img,title,sub,on){return `<div class="o ${on?"on":""}" data-row="${row}" data-v="${val}">${img?`<img src="/looks/${img}?${Date.now()}" onerror="this.style.display='none'">`:""}<b>${title}</b><small>${sub}</small></div>`}
+async function lookStep(){$("#lm").classList.add("on");let st;
+ for(let i=0;i<90;i++){st=await (await fetch("/looks/status")).json();if(st.ready||st.error)break;await new Promise(r=>setTimeout(r,2000))}
+ if(!st.ready){$("#lkbody").innerHTML=`<p style="padding:20px">Previews could not be built${st.error?": "+st.error:""}. Press Done to use the default look (natural colour, DSLR light, studio voice).</p>`;return}
+ const G=st.grades,B=st.backgrounds;let h=`<div class="step"><h3>Colour grade</h3><p>The overall colour mood of your video.</p></div><div class="lk">`+
+  G.map(g=>opt("grade",g[0],"grade_"+g[0]+".jpg",g[1],g[2],LOOK.grade==g[0])).join("")+`</div>`+
+  `<div class="step"><h3>Light</h3><p>DSLR light: soft lens falloff, brighter face, smoother skin.</p></div><div class="lk">`+
+  opt("light","on","grade_natural.jpg","DSLR light","Recommended",LOOK.light===true)+opt("light","off","light_off.jpg","Camera light","No extra light",LOOK.light===false)+`</div>`+
+  `<div class="step"><h3>Background</h3><p>Blur or replace the room behind you. Anything but "Keep" cuts you out of every frame: about ${st.bg_minutes} min extra on this PC.</p></div><div class="lk">`+
+  B.map(b=>opt("background",b[0],b[0]=="none"?"original.jpg":"bg_"+b[0]+".jpg",b[1],b[2],LOOK.background==b[0])).join("")+`</div>`+
+  `<div class="step"><h3>Voice</h3><p>Studio voice removes fan / AC / traffic noise and room echo between words and makes the voice crisp. Listen to 12 seconds of your video:</p></div>`+
+  `<div class="voice"><span>Before</span><audio controls src="/looks/voice_before.m4a?${Date.now()}"></audio><span>After (studio)</span><audio controls src="/looks/voice_after.m4a?${Date.now()}"></audio>
+  <select id="vsel"><option value="studio">Studio voice (recommended)</option><option value="clean">Light cleanup</option><option value="off">Original sound</option></select></div>`;
+ $("#lkbody").innerHTML=h;$("#vsel").value=VOICE;$("#vsel").onchange=e=>{VOICE=e.target.value;sum()};
+ document.querySelectorAll("#lkbody .o").forEach(e=>e.onclick=()=>{const r=e.dataset.row,v=e.dataset.v;
+  LOOK[r]=r=="light"?v=="on":v;document.querySelectorAll(`#lkbody .o[data-row="${r}"]`).forEach(x=>x.classList.toggle("on",x==e));sum()});sum()}
+function sum(){$("#lsum").textContent=`Colour: ${LOOK.grade} | light: ${LOOK.light?"DSLR":"camera"} | background: ${LOOK.background} | voice: ${VOICE}`}
+$("#ldone").onclick=async()=>{const r=await save({look:LOOK,voice:VOICE});if(r.ok){$("#lm").classList.remove("on");finish()}};
+function finish(){const d=$("#done");d.innerHTML=`Chosen: ${cur.name} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
+ document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}
+$("#use").onclick=async()=>{if(mode=="edit"){closeM();return lookStep()}
+ const r=await save({voice:"studio"});
  if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${cur.name} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");group=b.dataset.g;render()});
 function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on",x.dataset.m==m));
  const kt=document.querySelector('.tab[data-g="ours"]');kt.style.display=m=="film"?"none":"";
- if(m=="film"){group="lemo";document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.g=="lemo"))}render()}
+ group=m=="film"?"lemo":"ours";document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.g==group));render()}
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("#q").oninput=render;$("#cat").onchange=render;setMode(mode);
 </script></body></html>"""
@@ -193,15 +226,19 @@ def make_handler(project: str):
                 data = json.dumps({"ours": our_styles(), "lemo": lemo_styles()})
                 html = PAGE.replace("__DATA__", data).replace("__CHOSEN__", chosen).replace("__PROJECT__", project)
                 return self._send(200, html.encode("utf-8"))
+            if path == "/looks/status":
+                return self._send(200, json.dumps(looks_status(project)).encode(), "application/json")
             base, rel = None, None
-            if path.startswith("/ours/"):
+            if path.startswith("/looks/"):
+                base, rel = WORK / project / "looks", path[7:]
+            elif path.startswith("/ours/"):
                 base, rel = OURS_IMG, path[6:]
             elif path.startswith("/lemo/"):
                 base, rel = LEMO, path[6:]
             if base is not None:
                 f = (base / rel).resolve()
-                if base.resolve() in f.parents and f.is_file() and f.suffix.lower() in (".jpg", ".png", ".mp4"):
-                    ctype = {".jpg": "image/jpeg", ".png": "image/png", ".mp4": "video/mp4"}[f.suffix.lower()]
+                if base.resolve() in f.parents and f.is_file() and f.suffix.lower() in (".jpg", ".png", ".mp4", ".m4a"):
+                    ctype = {".jpg": "image/jpeg", ".png": "image/png", ".mp4": "video/mp4", ".m4a": "audio/mp4"}[f.suffix.lower()]
                     return self._send(200, f.read_bytes(), ctype)
             self._send(404, b"not found", "text/plain")
 
@@ -220,6 +257,14 @@ def make_handler(project: str):
                 rec = {"style": d["style"], "name": str(d.get("name", ""))[:80], "mode": mode,
                        "source": "kit" if d["style"] in OUR_INFO else "lemo-opuscar",
                        "chosen_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+                if d.get("voice") in ("studio", "clean", "off"):
+                    rec["voice"] = d["voice"]
+                lk = d.get("look")
+                if mode == "edit" and isinstance(lk, dict):
+                    import look as L
+                    rec["look"] = {"grade": lk.get("grade") if lk.get("grade") in L.GRADES else "natural",
+                                   "light": bool(lk.get("light", True)),
+                                   "background": lk.get("background") if lk.get("background") in L.BACKGROUNDS else "none"}
                 cf = choice_file(project)
                 cf.parent.mkdir(parents=True, exist_ok=True)
                 cf.write_text(json.dumps(rec, indent=2), encoding="utf-8")
@@ -229,7 +274,55 @@ def make_handler(project: str):
     return H
 
 
+_LOOKS = {"error": None, "busy": False}
+
+
+def looks_status(project: str) -> dict:
+    import look as L
+    d = WORK / project / "looks"
+    ready = (d / "grade_natural.jpg").exists() and (d / "voice_after.m4a").exists() and not _LOOKS["busy"]
+    src = WORK / project / "source.mp4"
+    mins = 0
+    if src.exists():
+        try:
+            import ve
+            edl = WORK / project / "edl.json"   # the cut length when the cut exists, else the whole video
+            secs = (sum(x["end"] - x["start"] for x in json.loads(edl.read_text(encoding="utf-8"))["segments"])
+                    if edl.exists() else ve.probe(src)["duration"])
+            mins = int(secs * 12 / 60) + 1
+        except Exception:  # noqa: BLE001
+            pass
+    return {"ready": ready, "error": _LOOKS["error"], "bg_minutes": mins,
+            "grades": [[k, v[0], v[1]] for k, v in L.GRADES.items() if k != "none"],
+            "backgrounds": [[k, v[0], v[1]] for k, v in L.BACKGROUNDS.items() if k == "none" or (d / f"bg_{k}.jpg").exists()]}
+
+
+def _build_looks(project: str):
+    """Preview pictures (grades, light, backgrounds) and the voice before/after, from the user's own video."""
+    d = WORK / project / "looks"
+    if (d / "grade_natural.jpg").exists() and (d / "voice_after.m4a").exists():
+        return
+    if not (WORK / project / "source.mp4").exists() and not (ROOT / "raw" / project).is_dir():
+        _LOOKS["error"] = "no video for this project yet"
+        return
+    _LOOKS["busy"] = True
+    try:
+        import argparse
+        import look as L
+        L.build_previews(project)
+        L.cmd_voice(argparse.Namespace(project=project, at=None, dur=12.0, voice=None))
+    except SystemExit as e:
+        _LOOKS["error"] = str(e)[:300]
+    except Exception as e:  # noqa: BLE001
+        _LOOKS["error"] = str(e)[:300]
+    finally:
+        _LOOKS["busy"] = False
+
+
 def serve(project: str, port: int = PORT):
+    import threading
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    threading.Thread(target=_build_looks, args=(project,), daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", port), make_handler(project)).serve_forever()
 
 

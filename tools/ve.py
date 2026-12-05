@@ -979,7 +979,11 @@ def build_graph(ctx: dict, audio_only=False, loudnorm=None) -> str:
         chain = "[vcat]"
         filters = []
         if getattr(opts, "enhance", False):
-            filters.append("hqdn3d=2:1.5:4:4,unsharp=5:5:0.8:5:5:0,eq=contrast=1.05:saturation=1.15:gamma=1.02")
+            if getattr(opts, "look", None) is not None:   # HyperFrames base: denoise + colour grade + DSLR light
+                import look as _look
+                filters.append(",".join(x for x in ("hqdn3d=2:1.5:4:4,unsharp=5:5:0.6:5:5:0", _look.video_filter(opts.look)) if x))
+            else:
+                filters.append("hqdn3d=2:1.5:4:4,unsharp=5:5:0.8:5:5:0,eq=contrast=1.05:saturation=1.15:gamma=1.02")
         if ctx.get("ass_name"):
             fontsdir = os.path.relpath(FONTS, WORK / "x").replace("\\", "/")
             filters.append(f"subtitles=filename={ctx['ass_name']}:fontsdir='{fontsdir}'")
@@ -998,8 +1002,11 @@ def build_graph(ctx: dict, audio_only=False, loudnorm=None) -> str:
     # ---- audio chain
     ach = "[acat]"
     if opts.clean_audio and has_a:
-        L.append(f"{ach}highpass=f={A['highpass_hz']},afftdn=nf={A['denoise_nf']}[acl]")
-        ach = "[acl]"
+        import look as _look
+        vf = _look.voice_filter(getattr(opts, "voice", None))
+        if vf:
+            L.append(f"{ach}{vf}[acl]")
+            ach = "[acl]"
     if ctx.get("music_idx") is not None:
         mv = opts.music_volume if opts.music_volume is not None else A["music_volume"]
         fade_st = max(0.0, total - 2.5)
@@ -1387,6 +1394,8 @@ def main():
     stylepicker.add_parsers(sub)
     import film  # noqa: E402  (animated-film mode)
     film.add_parsers(sub)
+    import look  # noqa: E402  (colour grade, DSLR light, backgrounds, studio voice)
+    look.add_parsers(sub)
 
     args = ap.parse_args()
     args.fn(args)

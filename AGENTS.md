@@ -77,6 +77,10 @@ Then the style:
   command returns. Give the user the link and tell them to pick there (run it in the background if your agent
   can; otherwise run it without `--wait` and read the choice later with `pick-style <name> --result`). The user
   may also just tell you a style name in chat. Stop the page with `pick-style --stop`.
+- In mode edit the page then shows **step 3: colour grade, light, background and voice**, all previewed on the
+  user's own video (built by the page itself with `looks` + `voice`). The choice is saved as `"look"` and `"voice"`
+  in `style_choice.json`; `hyper` uses it automatically unless fx.json sets its own `"look"` / `"voice"` (see
+  "Look & sound" below).
 - Mode edit: `"source": "kit"` -> set fx.json `"theme"` to that style; `"source": "lemo-opuscar"` -> a film-look
   edit: see "Film-look edits" in the Style library section below. Mode film -> "Animated film mode".
 - `styles <name>` renders the same 16 s demo (hook, split + flow, picture-in-picture + list, stat) in every style
@@ -178,6 +182,23 @@ Stop it with `preview <name> --stop`.
 610+, otherwise CPU). Then `frames output/<name>/<name>_final.mp4 --count 8` and check loudness (~ -14 LUFS).
 Report the path, duration before -> after, and the effects used.
 
+## Look & sound (`tools/look.py`)
+Every edit gets a colour grade, DSLR-style light and a studio voice; the background can be blurred or replaced.
+- fx.json `"look": {"grade": "natural", "light": true, "background": "none"}` (or the picker's choice):
+  grade `natural` (default) | `warm` | `cool` | `cinematic` | `bright` | `moody` | `vivid` | `none`;
+  light `true` (soft lens fall-off, lifted face tones, skin smoothing) | `"strong"` | `false`;
+  background `none` | `blur` (DSLR bokeh) | `dim` (spotlight) | `studio` | `color:#hex` | `image:<path>`.
+  A background needs a person cut-out of the whole cut video (about 10-15 s per second on a CPU, cached in
+  `work/<name>/base_person.webm`): tell the user how long it takes before choosing one for them.
+- fx.json `"voice"`: `studio` (default, `config.json` audio.voice) | `clean` (lighter) | `off`. Studio = adaptive
+  denoise + noise gate between words + mud cut + presence/air EQ + de-esser + compressor, then -14 LUFS. It is
+  also used for the animated-film voice (`film-prep --voice`). An RNNoise model (`assets/models/*.rnnn`) is used
+  first when present.
+- Pick from the user's own footage: `looks <name> [--at <sec>]` -> `work/<name>/looks/*.jpg` + `sheet.jpg`;
+  `voice <name> [--at <sec>]` -> `looks/voice_before.m4a` / `voice_after.m4a` (same loudness, to compare).
+- Changing the look rebuilds the base video (`base.mp4`) automatically. Check a frame in the snapshots: skin must
+  look natural, nothing crushed to black. Very noisy recordings: compare `--voice studio` and `clean` by ear.
+
 ## Animated film mode (`"mode": "film"`)
 The whole video becomes an animated film in the chosen Lemo-Opuscar look; the real voice is the soundtrack and the
 subtitles stay (low on screen). Steps 0-3 are the same (project, inspect, transcript fixes, cut). Then:
@@ -203,7 +224,7 @@ or suggest `cel-anime-80s`. A 45 s film takes about an hour to write and a minut
 
 ## Other commands
 `render <name> --style engaging` (fast ffmpeg-only edit), `clips <name> --spec highlights.json` (shorts),
-`broll "<words>"`, `doctor` (health check), `merge`, `silences`.
+`broll "<words>"`, `doctor` (health check), `merge`, `silences`, `looks`, `voice`.
 
 ## Style library: Lemo-Opuscar (`vendor/lemo-opuscar/`)
 A git submodule (pinned) of [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar): 99 film styles,
@@ -244,6 +265,7 @@ is the user's call.
 - `tools/mg.py` - motion-graphics templates; `tools/vfx.py` - style-matched VFX layer; `tools/grammar.py` - per-style cuts, transitions, caption motion; `tools/stock.py` - stock b-roll + progress
 - `tools/stylepicker.py` - browser style picker (`pick-style`, mode + style); `assets/style-previews/` - its kit preview images
 - `tools/film.py` - animated-film mode (`film-prep`, `film-render`)
+- `tools/look.py` - colour grades, DSLR light, background blur / swap, studio voice (`looks`, `voice`)
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
 - `assets/` - fonts (OFL), icons (simple-icons, CC0), sfx (Pixabay), shaders (MIT), user folders: logo/, music/,

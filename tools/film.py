@@ -130,7 +130,9 @@ def cmd_film_prep(args):
     # the voice of the cut: the kept parts of source.mp4 joined (same cut as the edit)
     edl = json.loads((wd / "edl.json").read_text(encoding="utf-8"))["segments"]
     parts = "".join(f"[0:a]atrim={s['start']:.3f}:{s['end']:.3f},asetpts=PTS-STARTPTS[a{i}];" for i, s in enumerate(edl))
-    fc = parts + "".join(f"[a{i}]" for i in range(len(edl))) + f"concat=n={len(edl)}:v=0:a=1[out]"
+    import look
+    vf = look.voice_filter(getattr(args, "voice", None))   # studio voice cleanup (noise, EQ, compression)
+    fc = parts + "".join(f"[a{i}]" for i in range(len(edl))) + f"concat=n={len(edl)}:v=0:a=1" + (f",{vf}" if vf else "") + "[out]"
     ve.run([ve.FFMPEG, "-v", "error", "-y", "-i", wd / "source.mp4", "-filter_complex", fc, "-map", "[out]",
             "-c:a", "aac", "-b:a", "192k", fd / "voice.m4a"])
     made = []
@@ -209,6 +211,7 @@ def add_parsers(sub):
     p = sub.add_parser("film-prep", help="animated-film mode: voice + word timings + starter page in work/<name>/film/")
     p.add_argument("project")
     p.add_argument("--size", default="1080x1920", help="film size (default 1080x1920 vertical)")
+    p.add_argument("--voice", choices=["studio", "clean", "off"], help="voice cleanup (default: config audio.voice = studio)")
     p.set_defaults(fn=cmd_film_prep)
     p = sub.add_parser("film-render", help="animated-film mode: stills, preview with the voice, or --final copy to output/")
     p.add_argument("project")
