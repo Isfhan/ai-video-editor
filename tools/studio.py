@@ -122,7 +122,8 @@ def state(project: str) -> dict:
         "final": "done" if fin else "todo",
     }
     return {"project": project, "status": st.get("text", ""), "status_age": round(time.time() - st.get("t", 0)) if st else None,
-            "clips": clips, "info": info, "lines": lines, "kept": round(edl["kept_duration"], 1) if edl else None,
+            "clips": clips, "info": info, "lines": lines,
+            "rtl": (tr or {}).get("language") in ("ur", "ar", "fa", "he", "ps", "sd", "yi"), "kept": round(edl["kept_duration"], 1) if edl else None,
             "choice": choice, "mode": (choice or {}).get("mode", "edit"), "steps": steps,
             "sheet": f"/media/sheet.jpg?{int(sheet.stat().st_mtime)}" if sheet else "",
             "snaps": [f"/media/snap/{f.name}?{int(f.stat().st_mtime)}" for f in snapshot_frames(project)],
@@ -226,11 +227,13 @@ h2{font-size:24px;margin:6px 0 4px}.lead{color:var(--dim);margin:0 0 18px;max-wi
 .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}.btn.go{background:var(--ok);color:#06210f}.btn:disabled{opacity:.45;cursor:default}
 video,img.full{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh;object-fit:contain}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.muted{color:var(--dim)}
-.tr{display:grid;grid-template-columns:64px 1fr 92px;gap:10px;align-items:start;padding:8px 6px;border-bottom:1px solid #20242d}
+.tr{display:grid;grid-template-columns:34px 58px 1fr;gap:10px;align-items:start;padding:8px 6px;border-bottom:1px solid #20242d}
 .tr .tm{color:var(--dim);font:12px/2.2 ui-monospace,monospace;cursor:pointer}.tr .tm:hover{color:var(--acc)}
 .tr .tx{outline:none;padding:4px 8px;border-radius:8px;border:1px solid transparent;min-height:32px}.tr .tx:focus{border-color:var(--acc);background:#11141a}
 .tr .tx.ed{border-color:#3a5;}.tr.cut .tx{text-decoration:line-through;color:#6b7280}
-.tg{border:0;border-radius:999px;padding:5px 10px;font-weight:700;font-size:12px;cursor:pointer;background:#1d3b2a;color:#7ee2a8}.tr.cut .tg{background:#3b1d1d;color:#ff9b9b}
+.kp{appearance:none;width:22px;height:22px;margin:5px 0 0;border:2px solid #4a5160;border-radius:6px;cursor:pointer;display:grid;place-items:center;background:#0b0d12}
+.kp:checked{background:var(--ok);border-color:var(--ok)}.kp:checked::after{content:"✓";color:#06210f;font-weight:900;font-size:14px}
+.kp:hover{border-color:var(--acc)}.tr.cut{background:#1a1213}.tr.cut .tm::after{content:" cut";color:var(--cut);font-weight:700}
 .sticky{position:sticky;top:76px;z-index:3}.split{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start}
 textarea{width:100%;min-height:90px;background:#0b0d12;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font:inherit}
 .fb{padding:10px 12px;border-radius:10px;background:#11141a;margin-top:8px}.fb small{color:var(--dim)}
@@ -258,17 +261,17 @@ function vVideo(){const i=S.info;return `<h2>1. Your video</h2><p class="lead">$
  (i?`<div class="card"><video controls src="/media/source.mp4" preload="metadata"></video><p class="muted" style="margin:10px 0 0">${fmt(i.duration)} long · ${i.width}×${i.height}</p></div>`:
   `<div class="card"><p>${S.clips.length?"Your agent is getting the video ready ...":"No clips yet: put your video files in <b>raw/"+E(S.project)+"/</b>."}</p></div>`)+(S.clips.length?`<div class="card">${S.clips.map(c=>`<span class="chip">${E(c)}</span>`).join("")}</div>`:"")}
 function vTranscript(){if(!S.lines.length)return `<h2>2. Words & cuts</h2><p class="lead">Your agent is writing down what you say (this takes a few minutes). It shows up here when it is ready.</p>`;
- return `<h2>2. Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). Press <b>Keep</b> / <b>Cut</b> to choose what stays in the video. Click a time to hear that moment. Then press <b>Save</b>.</p>
+ return `<h2>2. Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). <b>Ticked lines stay in the video; untick a line to cut it.</b> Click a time to hear that moment. Then press <b>Save</b>.</p>
  <div class="split"><div class="sticky"><div class="card"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video>
- <p class="muted" style="margin:10px 0">Video length after cuts: <b id="kept">${S.kept??"-"}</b> s</p><button class="btn" id="save">Save changes</button> <button class="btn ghost" id="undo">Undo</button></div></div>
- <div class="card" style="padding:6px 10px">${S.lines.map(l=>`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><div class="tm" data-s="${l.s}">${fmt(l.s)}</div><div class="tx ${edits[l.i]!=null?"ed":""}" contenteditable="true" spellcheck="false" dir="auto">${E(edits[l.i]??l.text)}</div><div><button class="tg">${(keep[l.i]??l.keep)?"Keep":"Cut"}</button></div></div>`).join("")}</div></div>`}
+ <p class="muted" style="margin:10px 0">Video length after cuts: <b id="kept">${S.kept!=null?fmt(S.kept):"-"}</b></p><button class="btn" id="save">Save changes</button> <button class="btn ghost" id="undo">Undo</button></div></div>
+ <div class="card" style="padding:6px 10px">${S.lines.map(l=>`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" title="Ticked = stays in the video. Untick to cut this line." ${(keep[l.i]??l.keep)?"checked":""}><div class="tm" data-s="${l.s}">${fmt(l.s)}</div><div class="tx ${edits[l.i]!=null?"ed":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
 function bindTranscript(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.dataset.i,l=S.lines.find(x=>x.i==i);
  r.querySelector(".tm").onclick=()=>{const v=$("#sv");v.currentTime=l.s;v.play()};
  const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("ed")};
- r.querySelector(".tg").onclick=()=>{const k=!(keep[i]??l.keep);keep[i]=k;r.classList.toggle("cut",!k);r.querySelector(".tg").textContent=k?"Keep":"Cut"}});
+ r.querySelector(".kp").onchange=e=>{const k=e.target.checked;keep[i]=k;r.classList.toggle("cut",!k)}});
  const sv=$("#save");if(sv)sv.onclick=async()=>{try{let m=[];if(Object.keys(edits).length){const r=await post("/api/transcript",{edits});m.push(r.changed+" line(s) fixed")}
   const kk={};for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)kk[k]=v}
-  if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("video is now "+r.kept_seconds+" s")}
+  if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("video is now "+fmt(r.kept_seconds))}
   edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+". Your agent sees it.":"Nothing changed");await load(true)}catch(e){toast("Could not save: "+e.message)}};
  const u=$("#undo");if(u)u.onclick=()=>{edits={};keep={};draw(true)}}
 function vStyle(){const c=S.choice;return `<h2>3. Style & look</h2><p class="lead">Choose what to make, the style, and (for an edit) the colour, light, background and voice. Every option has a preview.</p>`+

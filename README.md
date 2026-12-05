@@ -50,7 +50,7 @@ You only talk to your AI agent, and you follow along in the **Studio**, a page i
    | step | what you do |
    |---|---|
    | **1 Video** | watch your joined clips |
-   | **2 Words & cuts** | fix any wrong word (they become your subtitles) and press **Keep / Cut** on each line |
+   | **2 Words & cuts** | fix any wrong word (they become your subtitles); every line is ticked, untick a line to cut it |
    | **3 Style & look** | choose **Edit my video** or **Animated film**, a style, then colour, light, background and voice, each previewed on your own video |
    | **4 Preview & changes** | watch the snapshots and the live preview, write what should change, press **Looks good** |
    | **5 Final video** | play and download it |
