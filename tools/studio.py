@@ -265,47 +265,82 @@ def api_post(project: str, path: str, d: dict):
 # ------------------------------------------------------------------------------------------------- page
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Studio - __PROJECT__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--txt:#e9ecf2;--dim:#9aa3b2;--acc:#ffd84d;--ok:#3ddc84;--cut:#ff6b6b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,sans-serif;display:grid;grid-template-columns:260px 1fr;min-height:100vh}
-nav{border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh}
-nav h1{font-size:19px;margin:0 0 2px}nav h1 b{color:var(--acc)}nav .p{color:var(--dim);font-size:13px;margin:0 0 20px;word-break:break-all}
-.st{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;cursor:pointer;margin-bottom:6px;border:1px solid transparent}
-.st:hover{background:var(--card)}.st.on{background:var(--card);border-color:var(--line)}
-.st i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:#262b35;color:var(--dim);flex:none}
-.st.done i{background:var(--ok);color:#06210f}.st.ready i{background:var(--acc);color:#111}.st.on i{outline:2px solid var(--acc)}.st b{display:block;font-size:14px}.st span{color:var(--dim);font-size:12px}
-main{padding:0 34px 60px;max-width:1180px;width:100%;margin:0 auto}
-.agent{position:sticky;top:0;z-index:4;background:rgba(15,17,21,.95);backdrop-filter:blur(6px);padding:16px 0 12px;border-bottom:1px solid var(--line);margin-bottom:22px;display:flex;gap:12px;align-items:center}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 #ffd84d88;animation:p 1.6s infinite;flex:none}.dot.idle{background:#4a5160;animation:none}
-@keyframes p{70%{box-shadow:0 0 0 10px #ffd84d00}100%{box-shadow:0 0 0 0 #ffd84d00}}
-h2{font-size:24px;margin:6px 0 4px}.lead{color:var(--dim);margin:0 0 18px;max-width:760px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.btn{background:var(--acc);color:#111;border:0;padding:11px 20px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}.btn.go{background:var(--ok);color:#06210f}.btn:disabled{opacity:.45;cursor:default}
+__UI__<style>
+body{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;z-index:6}
+.brand{display:flex;align-items:center;gap:12px;margin:0 6px 18px}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on-acc);box-shadow:0 8px 20px -8px var(--acc);flex:none}
+.logo svg{width:22px;height:22px}
+.brand h1{font-size:19px;margin:0;line-height:1.1}.brand h1 b{color:var(--acc)}.brand small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.proj{margin:0 6px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj b{color:var(--txt);font-weight:600}
+#steps{position:relative;flex:1}
+.st{position:relative;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;transition:background .12s}
+.st:not(:last-child)::after{content:"";position:absolute;left:27px;top:44px;width:2px;height:18px;background:var(--line)}
+.st.done:not(:last-child)::after{background:var(--ok)}
+.st:hover{background:var(--card)}.st.on{background:var(--card);border-color:var(--line2);box-shadow:var(--shadow)}
+.st i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:var(--card2);border:1px solid var(--line2);color:var(--dim);flex:none;position:relative;z-index:1}
+.st.done i{background:var(--ok);border-color:var(--ok);color:#04110b}.st.ready i{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.st.on i{box-shadow:var(--ring)}.st b{display:block;font-size:14px;font-weight:650}.st span{color:var(--dim);font-size:12px}
+.navfoot{display:flex;gap:10px;align-items:center;margin:12px 6px 0;padding-top:14px;border-top:1px solid var(--line)}
+.navfoot p{margin:0;font-size:12px;color:var(--faint);line-height:1.45}
+main{position:relative;z-index:1;padding:0 clamp(16px,3.2vw,40px) 70px;max-width:1220px;width:100%;margin:0 auto}
+.agent{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px);
+ margin:0 calc(-1 * clamp(16px,3.2vw,40px)) 26px;padding:14px clamp(16px,3.2vw,40px);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.agent .who{font-weight:650}.agent #say{color:var(--dim)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:p 1.8s infinite;flex:none}.dot.idle{background:var(--faint);animation:none}
+@keyframes p{0%{box-shadow:0 0 0 0 var(--acc-soft)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.eyebrow{font:600 12px/1 UI;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:4px 0 10px}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;line-height:1.15}.lead{color:var(--dim);margin:0 0 22px;max-width:760px;font-size:15.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
 video,img.full{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh;object-fit:contain}
-.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.muted{color:var(--dim)}
-.tr{display:grid;grid-template-columns:34px 58px 1fr;gap:10px;align-items:start;padding:8px 6px;border-bottom:1px solid #20242d}
-.tr .tm{color:var(--dim);font:12px/2.2 ui-monospace,monospace;cursor:pointer}.tr .tm:hover{color:var(--acc)}
-.tr .tx{outline:none;padding:4px 8px;border-radius:8px;border:1px solid transparent;min-height:32px}.tr .tx:focus{border-color:var(--acc);background:#11141a}
-.tr .tx.ed{border-color:#3a5;}.tr.cut .tx{text-decoration:line-through;color:#6b7280}
-.kp{appearance:none;width:22px;height:22px;margin:5px 0 0;border:2px solid #4a5160;border-radius:6px;cursor:pointer;display:grid;place-items:center;background:#0b0d12}
-.kp:checked{background:var(--ok);border-color:var(--ok)}.kp:checked::after{content:"✓";color:#06210f;font-weight:900;font-size:14px}
-.kp:hover{border-color:var(--acc)}.tr.cut{background:#1a1213}.tr.cut .tm::after{content:" cut";color:var(--cut);font-weight:700}
-.sticky{position:sticky;top:76px;z-index:3}.split{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start}
-textarea{width:100%;min-height:90px;background:#0b0d12;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font:inherit}
-.fb{padding:10px 12px;border-radius:10px;background:#11141a;margin-top:8px}.fb small{color:var(--dim)}
-.toast{position:fixed;right:24px;bottom:24px;background:#1d3b2a;color:#c9f5da;border:1px solid #2f6b47;padding:12px 18px;border-radius:12px;display:none;font-weight:600}
-iframe{width:100%;height:82vh;border:1px solid var(--line);border-radius:14px;background:#0f1115}
-.snaps{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.snaps img{height:300px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
-select{background:#0b0d12;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
-.pdiv{padding:10px 6px 6px;color:var(--acc);font-weight:700;font-size:13px;border-bottom:1px solid #5a4a12;letter-spacing:.04em}
-.splitc{border-color:#5a4a12;background:#1c1a12}.partc h3{margin:0 0 10px;font-size:17px}
-.chip{display:inline-block;background:#262b35;color:var(--dim);border-radius:999px;padding:3px 10px;font-size:12px;margin:2px 4px 2px 0}
-@media(max-width:900px){body{grid-template-columns:1fr}nav{position:static;height:auto}.split{grid-template-columns:1fr}}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tr{display:grid;grid-template-columns:30px 54px minmax(0,1fr);gap:10px;align-items:start;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .12s}
+.tr:hover{background:var(--card2)}
+.tr .tm{color:var(--dim);font:12px/2.3 UIMono,ui-monospace,monospace;cursor:pointer}.tr .tm:hover{color:var(--acc)}
+.tr .tx{outline:none;padding:5px 10px;border-radius:10px;border:1px solid transparent;min-height:34px;font-size:15.5px}
+.tr .tx[dir=rtl]{font-family:Nastaliq,UI,sans-serif;font-size:19px;line-height:2.1}
+.tr .tx:focus{border-color:var(--acc);background:var(--bg2)}
+.tr .tx.ed{border-color:var(--ok)}.tr.cut .tx{text-decoration:line-through;color:var(--faint)}
+.kp{appearance:none;width:22px;height:22px;margin:6px 0 0;border:2px solid var(--line2);border-radius:7px;cursor:pointer;display:grid;place-items:center;background:var(--bg2);transition:all .12s}
+.kp:checked{background:var(--ok);border-color:var(--ok)}.kp:checked::after{content:"";width:6px;height:11px;border:solid #04110b;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.kp:hover{border-color:var(--acc)}.tr.cut{background:var(--cut-soft)}.tr.cut .tm::after{content:" cut";color:var(--cut);font-weight:700}
+.pdiv{padding:16px 8px 8px;color:var(--acc);font:700 12px/1 UI;letter-spacing:.12em;border-bottom:1px solid var(--acc-soft)}
+.sticky{position:sticky;top:84px;z-index:3}.split{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
+textarea{width:100%;min-height:96px;resize:vertical}
+.fb{padding:10px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-top:8px}.fb small{color:var(--dim)}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--card);color:var(--txt);border:1px solid var(--ok);box-shadow:var(--shadow);padding:12px 18px;border-radius:14px;display:none;font-weight:600;z-index:20;max-width:calc(100vw - 40px)}
+iframe{width:100%;height:min(82vh,1100px);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.snaps{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.snaps a{scroll-snap-align:start;flex:none}
+.snaps img{height:clamp(220px,34vh,320px);aspect-ratio:9/16;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;transition:transform .15s}
+.snaps img:hover{transform:translateY(-3px)}
+select{padding:10px 12px}
+.splitc{border-color:var(--acc);background:linear-gradient(180deg,var(--acc-soft),transparent 140%),var(--card)}.partc h3{margin:0 0 12px;font-size:18px}
+.empty{display:flex;gap:14px;align-items:center;color:var(--dim)}.empty .sp{width:22px;height:22px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc);animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (max-width:900px){
+ body{grid-template-columns:minmax(0,1fr)}
+ nav{position:sticky;height:auto;padding:12px 14px 10px;border-right:0;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .brand{margin:0 0 10px}.proj{display:none}
+ #steps{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+ .st{flex:none;scroll-snap-align:start;padding:7px 12px 7px 8px;margin:0;border:1px solid var(--line);background:var(--card)}.st::after{display:none}
+ .st span{display:none}.st i{width:26px;height:26px;font-size:12px}
+ .navfoot{position:absolute;top:12px;right:14px;margin:0;padding:0;border:0}.navfoot p{display:none}
+ .agent{top:0;position:relative;margin-bottom:20px}
+ .split{grid-template-columns:minmax(0,1fr)}.sticky{position:static}
+ iframe{height:78vh}
+}
+@media (max-width:560px){
+ body{font-size:14.5px}.card{padding:16px;border-radius:14px}
+ .row .btn{flex:1 1 100%}.row>div[style*="flex:1"]{display:none}
+ .tr{grid-template-columns:26px 46px minmax(0,1fr);gap:8px}
+}
 </style></head><body>
-<nav><h1>AI Video <b>Studio</b></h1><p class="p">__PROJECT__</p><div id="steps"></div>
-<p class="muted" style="font-size:12px;margin-top:22px">Your AI agent does the work; this page shows every step and lets you change things with a click. Nothing leaves your computer.</p></nav>
-<main><div class="agent"><div class="dot" id="dot"></div><div><b>Your agent:</b> <span id="say">waiting ...</span></div></div><div id="view"></div></main>
+<nav><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div>
+<div><h1>AI Video <b>Studio</b></h1><small>Edit by talking to your agent</small></div></div>
+<div class="proj">Project <b>__PROJECT__</b></div><div id="steps"></div>
+<div class="navfoot">__TOGGLE__<p>Your AI agent does the work. Nothing leaves your computer.</p></div></nav>
+<main><div class="agent"><div class="dot" id="dot"></div><div><span class="who">Your agent:</span> <span id="say">waiting ...</span></div></div><div id="view"></div></main>
 <div class="toast" id="toast"></div>
 <script>
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -317,9 +352,9 @@ function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(Math.floor(s%
 function nav(){ $("#steps").innerHTML=STEPS.map((s,i)=>`<div class="st ${S.steps[s[0]]} ${cur==s[0]?"on":""}" data-k="${s[0]}"><i>${S.steps[s[0]]=="done"?"✓":i+1}</i><div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join("");
  document.querySelectorAll(".st").forEach(e=>e.onclick=()=>{cur=e.dataset.k;draw(true)})}
 function pickStep(){for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
-function vVideo(){const i=S.info;return `<h2>1. Your video</h2><p class="lead">${S.clips.length} clip(s) in <b>raw/${E(S.project)}/</b>, joined in name order. Add more clips to that folder any time.</p>`+
+function vVideo(){const i=S.info;return `<div class="eyebrow">Step 1 of 5</div><h2>Your video</h2><p class="lead">${S.clips.length} clip(s) in <b>raw/${E(S.project)}/</b>, joined in name order. Add more clips to that folder any time.</p>`+
  (i?`<div class="card"><video controls src="/media/source.mp4" preload="metadata"></video><p class="muted" style="margin:10px 0 0">${fmt(i.duration)} long · ${i.width}×${i.height}</p></div>`:
-  `<div class="card"><p>${S.clips.length?"Your agent is getting the video ready ...":"No clips yet: put your video files in <b>raw/"+E(S.project)+"/</b>."}</p></div>`)+(S.clips.length?`<div class="card">${S.clips.map(c=>`<span class="chip">${E(c)}</span>`).join("")}</div>`:"")}
+  `<div class="card empty">${S.clips.length?'<div class="sp"></div>':""}<p style="margin:0">${S.clips.length?"Your agent is getting the video ready ...":"No clips yet: put your video files in <b>raw/"+E(S.project)+"/</b>."}</p></div>`)+(S.clips.length?`<div class="card">${S.clips.map(c=>`<span class="chip">${E(c)}</span>`).join("")}</div>`:"")}
 function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,n=ch>1?ch:p.suggested;
  return `<div class="card splitc"><b>Your video is ${fmt(S.kept)} long - Reels, Shorts and TikTok take up to ${fmt(p.max)}.</b>
  <p class="muted" style="margin:4px 0 12px">Split it into parts (cut at the end of a sentence, each part gets "Part 1/${n}" on its hook), or keep one long video for YouTube.</p>`+
@@ -327,8 +362,8 @@ function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return ""
  `<div class="row"><select id="spn">${[2,3,4,5,6,7,8].map(k=>`<option value="${k}" ${k==n?"selected":""}>${k} parts</option>`).join("")}</select>
  <button class="btn" id="spl">${ch>1?"Change the split":"Split into parts"}</button><button class="btn ghost" id="full">Keep full length</button>
  <span class="muted" style="font-size:13px">Suggested: ${p.suggested} parts of ${p.suggested_lengths.map(fmt).join(" · ")}</span></div></div>`}
-function vTranscript(){if(!S.lines.length)return `<h2>2. Words & cuts</h2><p class="lead">Your agent is writing down what you say (this takes a few minutes). It shows up here when it is ready.</p>`;
- return `<h2>2. Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). <b>Ticked lines stay in the video; untick a line to cut it.</b> Click a time to hear that moment. Then press <b>Save</b>.</p>${splitBox()}
+function vTranscript(){if(!S.lines.length)return `<div class="eyebrow">Step 2 of 5</div><h2>Words & cuts</h2><p class="lead">Your agent is writing down what you say (this takes a few minutes). It shows up here when it is ready.</p>`;
+ return `<div class="eyebrow">Step 2 of 5</div><h2>Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). <b>Ticked lines stay in the video; untick a line to cut it.</b> Click a time to hear that moment. Then press <b>Save</b>.</p>${splitBox()}
  <div class="split"><div class="sticky"><div class="card"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video>
  <p class="muted" style="margin:10px 0">Video length after cuts: <b id="kept">${S.kept!=null?fmt(S.kept):"-"}</b></p><button class="btn" id="save">Save changes</button> <button class="btn ghost" id="undo">Undo</button></div></div>
  <div class="card" style="padding:6px 10px">${S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">PART ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" title="Ticked = stays in the video. Untick to cut this line." ${(keep[l.i]??l.keep)?"checked":""}><div class="tm" data-s="${l.s}">${fmt(l.s)}</div><div class="tx ${edits[l.i]!=null?"ed":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
@@ -343,28 +378,28 @@ function bindTranscript(){document.querySelectorAll(".tr").forEach(r=>{const i=+
  const u=$("#undo");if(u)u.onclick=()=>{edits={};keep={};draw(true)};
  const sp=async n=>{try{const r=await post("/api/split",{parts:n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(" · ")}`:"Keeping the full length");await load(true)}catch(e){toast("Could not split: "+e.message)}};
  const sb=$("#spl");if(sb)sb.onclick=()=>sp(+$("#spn").value);const fb=$("#full");if(fb)fb.onclick=()=>sp(1)}
-function vStyle(){const c=S.choice;return `<h2>3. Style & look</h2><p class="lead">Choose what to make, the style, and (for an edit) the colour, light, background and voice. Every option has a preview.</p>`+
+function vStyle(){const c=S.choice;return `<div class="eyebrow">Step 3 of 5</div><h2>Style & look</h2><p class="lead">Choose what to make, the style, and (for an edit) the colour, light, background and voice. Every option has a preview.</p>`+
  (c?`<div class="card row"><div>Chosen: <b>${E(c.name)}</b> · ${c.mode=="film"?"animated film":"edit my video"}${c.look?` · colour ${E(c.look.grade)} · ${c.look.light?"DSLR light":"camera light"} · background ${E(c.look.background)}`:""}${c.voice?` · ${E(c.voice)} voice`:""}</div></div>`:"")+
  `<iframe src="/style" title="Style picker"></iframe>`}
-function vPreview(){let h=`<h2>4. Preview & changes</h2><p class="lead">Watch the edit. Tell your agent what to change in your own words, or approve it for the final render.</p>`;
+function vPreview(){let h=`<div class="eyebrow">Step 4 of 5</div><h2>Preview & changes</h2><p class="lead">Watch the edit. Tell your agent what to change in your own words, or approve it for the final render.</p>`;
  if(S.preview_video)h+=`<div class="card"><video controls src="${S.preview_video}"></video></div>`;
  if(S.live_preview)h+=`<div class="card row"><div style="flex:1"><b>Live preview is ready.</b> <span class="muted">Plays the full edit in your browser.</span></div><a class="btn" href="${S.live_preview}" target="_blank" rel="noopener">Open live preview</a></div>`;
  if(S.snaps.length)h+=`<div class="card"><p class="muted" style="margin:0 0 10px">Snapshots of the edit (click one to enlarge)</p><div class="snaps">${S.snaps.map(u=>`<a href="${u}" target="_blank"><img src="${u}"></a>`).join("")}</div></div>`;
  else if(S.sheet)h+=`<div class="card"><p class="muted" style="margin:0 0 10px">Snapshots of the edit</p><img class="full" src="${S.sheet}"></div>`;
  for(const p of S.parts){h+=`<div class="card partc"><h3>Part ${p.i} <span class="muted">· ${fmt(p.kept)}</span></h3>`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
   (p.snaps.length?`<div class="snaps">${p.snaps.map(u=>`<a href="${u}" target="_blank"><img src="${u}"></a>`).join("")}</div>`:(p.preview_video?"":`<p class="muted" style="margin:0">Not built yet.</p>`))+`</div>`}
- if(!S.preview_video&&!S.live_preview&&!S.sheet&&!S.parts.some(p=>p.snaps.length||p.preview_video))h+=`<div class="card"><p>Your agent is designing the edit. Snapshots and the preview show up here.</p></div>`;
+ if(!S.preview_video&&!S.live_preview&&!S.sheet&&!S.parts.some(p=>p.snaps.length||p.preview_video))h+=`<div class="card empty"><div class="sp"></div><p style="margin:0">Your agent is designing the edit. Snapshots and the preview show up here.</p></div>`;
  h+=`<div class="card"><b>What should change?</b><p class="muted" style="margin:4px 0 10px">For example: "bigger subtitles", "remove the graphic at 0:20", "warmer colours", "use the comic style".</p>
  <textarea id="fbt" placeholder="Write your change request ..."></textarea><div class="row" style="margin-top:12px">${S.parts.length?`<select id="fbp"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:""}<button class="btn ghost" id="fbs">Send to agent</button><div style="flex:1"></div>
  <button class="btn go" id="ap" ${(S.sheet||S.preview_video||S.live_preview||S.parts.some(p=>p.snaps.length||p.preview_video))?"":"disabled"}>Looks good - make the final video${S.parts.length>1?"s":""}</button></div>
  ${S.feedback.slice().reverse().map(f=>`<div class="fb">${f.type=="approve_render"?"✅ <b>Approved for the final render</b>":"💬 "+E(f.data.text)} <small>· ${E(f.t)}</small></div>`).join("")}</div>`;return h}
 function bindPreview(){const b=$("#fbs");if(b)b.onclick=async()=>{let t=$("#fbt").value.trim();if(!t)return;const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent - your agent works on it");load(true)};
  const a=$("#ap");if(a)a.onclick=async()=>{await post("/api/approve");toast("Approved - your agent renders the final video");load(true)}}
-function vFinal(){if(S.parts.length)return `<h2>5. Final videos</h2><p class="lead">${S.parts.length} parts, saved in <b>output/${E(S.project)}/</b> (each with an .srt subtitle file).${S.progress?" "+E(S.progress):""}</p>`+
+function vFinal(){if(S.parts.length)return `<div class="eyebrow">Step 5 of 5</div><h2>Final videos</h2><p class="lead">${S.parts.length} parts, saved in <b>output/${E(S.project)}/</b> (each with an .srt subtitle file).${S.progress?" "+E(S.progress):""}</p>`+
  S.parts.map(p=>`<div class="card partc"><h3>Part ${p.i} <span class="muted">· ${fmt(p.kept)}</span></h3>`+(p.final?`<video controls src="${p.final}"></video><div class="row" style="margin-top:12px"><a class="btn" href="${p.final}" download="${E(p.final_name)}">Download ${E(p.final_name)}</a></div>`:
  `<p class="muted" style="margin:0">Not rendered yet - your agent renders it after you approve the preview.</p>`)+`</div>`).join("");
- if(!S.final)return `<h2>5. Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent renders the final video. It appears here."}</p>`;
- return `<h2>5. Final video 🎉</h2><p class="lead">Saved as <b>output/${E(S.project)}/${E(S.final_name)}</b> (with an .srt subtitle file).</p><div class="card"><video controls src="${S.final}"></video>
+ if(!S.final)return `<div class="eyebrow">Step 5 of 5</div><h2>Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent renders the final video. It appears here."}</p>`;
+ return `<div class="eyebrow">Step 5 of 5</div><h2>Final video 🎉</h2><p class="lead">Saved as <b>output/${E(S.project)}/${E(S.final_name)}</b> (with an .srt subtitle file).</p><div class="card"><video controls src="${S.final}"></video>
  <div class="row" style="margin-top:12px"><a class="btn" href="${S.final}" download="${E(S.final_name)}">Download</a><span class="muted">Want changes? Go to step 4 and tell your agent.</span></div></div>`}
 function draw(force){if(!force&&document.activeElement&&document.activeElement.classList.contains("tx"))return;
  nav();const v={video:vVideo,transcript:vTranscript,style:vStyle,preview:vPreview,final:vFinal}[cur]();
@@ -380,7 +415,8 @@ load(true);setInterval(()=>load(false),3000);
 
 def page(project: str) -> str:
     import html
-    return PAGE.replace("__PROJECT__", html.escape(project))
+    import ui
+    return PAGE.replace("__UI__", ui.UI_HEAD).replace("__TOGGLE__", ui.UI_TOGGLE).replace("__PROJECT__", html.escape(project))
 
 
 # ------------------------------------------------------------------------------------------------- CLI
