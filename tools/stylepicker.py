@@ -105,88 +105,94 @@ def choice_file(project: str) -> Path:
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pick a style - __PROJECT__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 __UI__<style>
-header{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:18px clamp(14px,3vw,32px) 14px}
+header{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--rule);padding:18px clamp(14px,3vw,32px) 14px}
 .hrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
-h1{margin:0 0 4px;font-size:clamp(20px,2.6vw,26px);line-height:1.15}h1 b{color:var(--acc)}.sub{color:var(--dim);margin:0;max-width:900px;font-size:14px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
-.tab{background:var(--card);border:1px solid var(--line2);color:var(--txt);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:650;transition:all .12s}
-.tab:hover{border-color:var(--acc)}.tab.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
-#q{flex:1;min-width:200px;max-width:420px}
-main{position:relative;z-index:1;padding:8px clamp(14px,3vw,32px) 90px}
-h2{font:650 12.5px/1 UI;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin:30px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s;box-shadow:var(--shadow)}
-.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 22px 50px -20px var(--acc)}
-.thumb{aspect-ratio:16/9;background:var(--bg2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(32px,4.4vw,48px)}.sub{color:var(--dim);margin:4px 0 0;font-size:15px}.sub b{color:var(--txt)}
+.how{list-style:none;padding:0;margin:12px 0 0;display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--dim);counter-reset:h}
+.how li{counter-increment:h;display:flex;gap:8px;align-items:center}.how b{color:var(--txt)}
+.how li::before{content:counter(h);width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel2);color:var(--txt);flex:none}
+.embed .hrow{display:none}.embed .how{margin-top:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mode{text-align:left;background:var(--panel);border:1.5px solid var(--rule2);padding:13px 16px 13px 46px;border-radius:12px;cursor:pointer;position:relative}
+.mode::before{content:"";position:absolute;left:16px;top:17px;width:18px;height:18px;border-radius:50%;border:2px solid var(--rule2);background:var(--bg)}
+.mode:hover{border-color:var(--tally)}
+.mode.on{border-color:var(--tally);background:var(--tally-soft)}
+.mode.on::before{border-color:var(--tally);background:radial-gradient(circle,var(--tally) 0 4.5px,var(--bg) 5.5px)}
+.mode b{font:760 22px/1.1 Brico;font-stretch:78%;display:block;margin-bottom:3px}.mode span{color:var(--dim);font-size:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.seg{display:inline-flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px}
+.tab{background:transparent;border:0;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--dim)}
+.tab:hover{color:var(--txt)}.tab.on{background:var(--panel);color:var(--txt);box-shadow:var(--lift)}
+#q{flex:1;min-width:180px;max-width:380px}
+main{padding:6px clamp(14px,3vw,32px) 90px}
+h2{font-size:28px;margin:30px 0 2px}.gsub{color:var(--dim);margin:0 0 14px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .12s}
+.card:hover{border-color:var(--tally)}
+.thumb{aspect-ratio:16/9;background:var(--panel2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px}
 .ours .thumb{background-size:contain}
-.meta{padding:14px 16px 16px}.meta b{font:650 16.5px/1.25 Display,UI,sans-serif}.meta p{margin:6px 0 0;color:var(--dim);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.modal{position:fixed;inset:0;background:rgba(5,7,10,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
-.modal.on{display:flex;animation:fi .16s ease-out}@keyframes fi{from{opacity:0}to{opacity:1}}
-.box{background:var(--card);border:1px solid var(--line2);border-radius:20px;max-width:1100px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 40px 100px #0008}
+.meta{padding:12px 15px 15px}.meta b{font:720 19px/1.2 Brico;font-stretch:85%}.meta p{margin:5px 0 0;color:var(--dim);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chosen{border:2px solid var(--tally)}.chosen .meta b::after{content:"Your choice";font:600 12.5px Brico;color:var(--tally);margin-left:8px;vertical-align:2px}
+.modal{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
+.modal.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--rule2);border-radius:16px;max-width:1100px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 40px 100px -20px #000a}
 .box video,.box img{width:100%;display:block;background:#000;max-height:62vh;object-fit:contain}
 .info{padding:18px 22px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.info h3{margin:0;font-size:24px}.info p{margin:6px 0 0;color:var(--dim);max-width:700px}
-.done{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card);color:var(--txt);border:1px solid var(--ok);box-shadow:var(--shadow);padding:14px 22px;border-radius:14px;display:none;z-index:10;font-weight:600;max-width:calc(100vw - 32px)}
-.chosen{outline:3px solid var(--acc);outline-offset:2px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.mode{text-align:left;background:var(--card);border:1.5px solid var(--line2);color:var(--txt);padding:14px 16px 14px 48px;border-radius:14px;cursor:pointer;position:relative;transition:all .12s}
-.mode::before{content:"";position:absolute;left:16px;top:17px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);background:var(--bg2)}
-.mode.on{border-color:var(--acc);background:linear-gradient(180deg,var(--acc-soft),transparent),var(--card)}
-.mode.on::before{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 0 5px,var(--bg2) 6px)}
-.mode b{font:650 16px/1.2 Display,UI,sans-serif;display:block}.mode span{color:var(--dim);font-size:13px}
+.info h3{margin:0;font-size:32px}.info p{margin:6px 0 0;color:var(--dim);max-width:68ch}
+.done{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:13px 20px;border-radius:12px;display:none;z-index:10;font-weight:600;max-width:calc(100vw - 32px)}
 .lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px;padding:0 22px 8px}
-.lk .o{background:var(--bg2);border:2px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .12s,transform .12s}
-.lk .o:hover{transform:translateY(-2px)}
-.lk .o img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}.lk .o b{display:block;padding:8px 10px 0;font-size:14px}
-.lk .o small{display:block;padding:2px 10px 10px;color:var(--dim);font-size:12px;line-height:1.35}.lk .o.on{border-color:var(--acc);box-shadow:var(--ring)}
-.step{padding:18px 22px 6px}.step h3{margin:0;font-size:19px}.step p{margin:4px 0 0;color:var(--dim)}
+.lk .o{background:var(--panel2);border:2px solid var(--rule);border-radius:12px;overflow:hidden;cursor:pointer}
+.lk .o:hover{border-color:var(--rule2)}
+.lk .o img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}.lk .o b{display:block;padding:8px 10px 0;font-size:14.5px}
+.lk .o small{display:block;padding:2px 10px 10px;color:var(--dim);font-size:12.5px;line-height:1.35}.lk .o.on{border-color:var(--tally);box-shadow:var(--ring)}
+.step{padding:20px 22px 8px}.step h3{margin:0;font-size:24px}.step p{margin:4px 0 0;color:var(--dim);max-width:72ch}
 .voice{display:flex;gap:14px;flex-wrap:wrap;padding:8px 22px 12px;align-items:center}.voice audio{height:38px;max-width:100%}
 @media (max-width:720px){
- .modes{grid-template-columns:1fr}.sub{display:none}
- .modal{padding:0;align-items:flex-end}.box{max-height:96vh;border-radius:20px 20px 0 0}
- .info .btn{flex:1}.info>div:last-child{width:100%}
+ .modes{grid-template-columns:1fr}.how{display:none}
+ .modal{padding:0;align-items:flex-end}.box{max-height:96vh;border-radius:16px 16px 0 0}
+ .info .btn{flex:1}.info>div:last-child{width:100%}#q{max-width:none}
 }
 </style></head><body>
-<header><div class="hrow"><h1>Pick a style for <b>__PROJECT__</b></h1>__TOGGLE__</div>
-<p class="sub"><b>Step 1</b> choose what to make. <b>Step 2</b> click a style to see it, then press <b>Use this style</b>. <b>Step 3</b> (Edit my video) pick colour, light, background and voice. Then go back to your AI agent: it continues on its own.</p>
-<div class="modes"><button class="mode on" data-m="edit"><b>Edit my video</b><span>Your footage stays: cuts, captions, motion graphics, effects (any style).</span></button>
-<button class="mode" data-m="film"><b>Animated film</b><span>Keep only your voice + subtitles: the whole video is re-told as an animated film in a Lemo-Opuscar look.</span></button></div>
-<div class="bar"><button class="tab on" data-g="ours">Motion edit kits (10)</button><button class="tab" data-g="lemo">Film looks - Lemo-Opuscar (<span id="nl"></span>)</button>
-<input id="q" placeholder="Search: news, paper, neon, 3D, map ..." size="30"><select id="cat"></select></div></header>
+<header><div class="hrow"><div><h1>Pick a style</h1><p class="sub">For <b>__PROJECT__</b></p></div>__TOGGLE__</div>
+<ol class="how"><li>Choose what to make</li><li>Open a style and press <b>Use this style</b></li><li>For an edit: choose colour, light, background and voice</li></ol>
+<div class="modes"><button class="mode on" data-m="edit"><b>Edit my video</b><span>Your footage stays. Cuts, subtitles, graphics and effects in the style you pick.</span></button>
+<button class="mode" data-m="film"><b>Animated film</b><span>Only your voice and subtitles stay. The whole video is re-told as an animated film.</span></button></div>
+<div class="bar"><div class="seg"><button class="tab on" data-g="ours">Edit kits (10)</button><button class="tab" data-g="lemo">Film looks (<span id="nl"></span>)</button></div>
+<input id="q" placeholder="Search: news, paper, neon, 3D, map ..." aria-label="Search styles"><select id="cat" aria-label="Category"></select></div></header>
 <main id="main"></main>
 <div class="modal" id="m"><div class="box"><div id="media"></div><div class="info"><div><h3 id="mt"></h3><p id="ml"></p><p id="mu"></p></div>
 <div style="display:flex;gap:10px"><button class="btn ghost" onclick="closeM()">Back</button><button class="btn" id="use">Use this style</button></div></div></div></div>
 <div class="modal" id="lm"><div class="box" style="max-width:1200px">
-<div class="step"><h3>Step 3 - Colour, light, background and voice</h3><p>Every picture is made from <b>your own video</b>. Click one in each row, then press <b>Done</b>. Not sure? Keep the first choices - they always look good.</p></div>
-<div id="lkbody"><p style="padding:20px">Building previews from your video (about 20 seconds) ...</p></div>
+<div class="step"><h3>Colour, light, background and voice</h3><p>Every picture is made from your own video. Pick one in each row, then press <b>Done</b>. Not sure? The first choices always look good.</p></div>
+<div id="lkbody"><div class="step"><p>Making previews from your video. This takes about 20 seconds.</p></div></div>
 <div class="info"><div><p id="lsum"></p></div><div style="display:flex;gap:10px"><button class="btn ghost" onclick="$('#lm').classList.remove('on')">Back</button><button class="btn" id="ldone">Done</button></div></div></div></div>
-<div class="done" id="done"></div>
+<div class="done" id="done" role="status"></div>
 <script>
 const DATA=__DATA__, CHOSEN=__CHOSEN__;let group="ours",cur=null,mode=(CHOSEN&&CHOSEN.mode)||"edit";
-const $=s=>document.querySelector(s);$("#nl").textContent=DATA.lemo.length;
+const $=s=>document.querySelector(s);if(window.top!==window)document.documentElement.classList.add("embed");$("#nl").textContent=DATA.lemo.length;
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cats=[...new Set(DATA.lemo.map(s=>s.category))];
 $("#cat").innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${E(c)}</option>`).join("");
-function card(s){const t=s.group=="ours"?'<span class="tag ready">full motion edit: cuts, captions, panels, VFX</span>':
- (mode=="film"?(s.imagegen?'<span class="tag warn">needs an image generator</span>':`<span class="tag ready">${E(s.category)} - drawn in code</span>`):
-  s.kit?'<span class="tag ready">full edit kit: the whole video in this look</span>':'<span class="tag warn">no edit kit yet: ask your agent to make one</span>');
+function card(s){const t=s.group=="ours"?'<span class="tag ready">Full edit: cuts, subtitles, graphics, effects</span>':
+ (mode=="film"?(s.imagegen?'<span class="tag warn">Needs an image generator</span>':`<span class="tag ready">${E(s.category)}</span>`):
+  s.kit?'<span class="tag ready">Full edit kit: the whole video in this look</span>':'<span class="tag warn">No edit kit yet: your agent can make one</span>');
  const th=s.img?`style="background-image:url('${E(s.img)}')"`:"";
  return `<div class="card ${s.group} ${CHOSEN&&CHOSEN.style==s.slug?'chosen':''}" data-slug="${E(s.slug)}" data-g="${E(s.group)}"><div class="thumb" ${th}>${s.img?"":"preview not built yet"}</div>
  <div class="meta"><b>${E(s.name)}</b><p>${E(s.line)}</p>${t}</div></div>`}
 function render(){const q=$("#q").value.toLowerCase(),c=$("#cat").value;$("#cat").style.display=group=="lemo"?"":"none";
  let list=DATA[group].filter(s=>!q||(s.name+" "+s.line+" "+s.uses+" "+(s.category||"")+" "+s.slug).toLowerCase().includes(q));
  if(group=="lemo"&&c)list=list.filter(s=>s.category==c);let h="";
- if(group=="lemo"){if(mode=="edit"){const kl=list.filter(s=>s.kit);if(kl.length)h+=`<h2>Full edit kits - the whole video in the look</h2><div class="grid">${kl.map(card).join("")}</div>`;list=list.filter(s=>!s.kit)}
+ if(group=="lemo"){if(mode=="edit"){const kl=list.filter(s=>s.kit);if(kl.length)h+=`<h2>Ready for a full edit</h2><p class="gsub">Captions, graphics, cuts and effects all in this look.</p><div class="grid">${kl.map(card).join("")}</div>`;list=list.filter(s=>!s.kit)}
  for(const k of cats){const l=list.filter(s=>s.category==k);if(l.length)h+=`<h2>${E(k)}</h2><div class="grid">${l.map(card).join("")}</div>`}}
- else h=`<h2>Ready-made edit kits - fastest, every effect built in</h2><div class="grid">${list.map(card).join("")}</div>`;
- $("#main").innerHTML=h||"<p>No style matches.</p>";
+ else h=`<h2>Edit kits</h2><p class="gsub">The fastest to build. Every effect is built in.</p><div class="grid">${list.map(card).join("")}</div>`;
+ $("#main").innerHTML=h||'<p class="gsub" style="margin-top:30px">No style matches that search. Try another word, or clear the search box.</p>';
  document.querySelectorAll(".card").forEach(e=>e.onclick=()=>openM(DATA[e.dataset.g].find(s=>s.slug==e.dataset.slug)))}
 function openM(s){cur=s;$("#mt").textContent=s.name;$("#ml").textContent=s.line;
- $("#mu").innerHTML=(s.uses?"Good for: "+E(s.uses):"")+(s.group=="lemo"?`<br>Demo film${s.film?" <i>"+E(s.film)+"</i>":""}${s.story?": "+E(s.story):""} - it streams from the Lemo-Opuscar library (it can take a few seconds to start).`+
-  (mode=="film"?"<br><b>Animated film:</b> only your voice and subtitles are kept; every second becomes a scene in this look. Takes the longest to build.":
-  "<br>With a film look your talk is edited and the story is shown in that look next to you (split screen / full-screen scenes); this takes longer to build."):"");
+ $("#mu").innerHTML=(s.uses?"Good for: "+E(s.uses):"")+(s.group=="lemo"?`<br>Demo film${s.film?" <i>"+E(s.film)+"</i>":""}${s.story?": "+E(s.story):""}. It streams from the internet, so it can take a few seconds to start.`+
+  (mode=="film"?"<br><b>Animated film:</b> only your voice and subtitles stay, and every moment becomes a scene in this look. This takes the longest to build.":
+  (cur&&cur.kit?"<br>Your whole edit (subtitles, graphics, cuts, effects) is made in this look.":"<br>This look has no edit kit yet: your agent makes one first, which takes longer.")):"");
  $("#media").innerHTML=s.video?`<video src="${E(s.video)}${s.start?"#t="+Number(s.start):""}" ${s.img?`poster="${E(s.img)}"`:""} controls autoplay muted playsinline></video>`:
-  (s.img?`<img src="${E(s.img)}">`:'<p style="padding:30px">No preview yet: ask your agent to run <code>styles</code>.</p>');$("#m").classList.add("on")}
+  (s.img?`<img src="${E(s.img)}">`:'<p style="padding:30px">No preview picture yet. Ask your agent to make the style board.</p>');$("#m").classList.add("on")}
 function closeM(){$("#m").classList.remove("on");$("#media").innerHTML=""}
 $("#m").onclick=e=>{if(e.target.id=="m")closeM()};document.onkeydown=e=>{if(e.key=="Escape")closeM()};
 let LOOK={grade:"natural",light:true,background:"none"},VOICE="studio";
@@ -195,7 +201,7 @@ async function save(extra){return fetch("/choose",{method:"POST",headers:{"Conte
 function opt(row,val,img,title,sub,on){return `<div class="o ${on?"on":""}" data-row="${row}" data-v="${val}">${img?`<img src="/looks/${img}?${Date.now()}" onerror="this.style.display='none'">`:""}<b>${E(title)}</b><small>${E(sub)}</small></div>`}
 async function lookStep(){$("#lm").classList.add("on");let st;
  for(let i=0;i<90;i++){st=await (await fetch("/looks/status")).json();if(st.ready||st.error)break;await new Promise(r=>setTimeout(r,2000))}
- if(!st.ready){$("#lkbody").innerHTML=`<p style="padding:20px">Previews could not be built${st.error?": "+st.error:""}. Press Done to use the default look (natural colour, DSLR light, studio voice).</p>`;return}
+ if(!st.ready){$("#lkbody").innerHTML=`<div class="step"><p>The previews could not be made${st.error?" ("+E(st.error)+")":""}. Press Done to use the default look: natural colour, DSLR light and studio voice.</p></div>`;return}
  const G=st.grades,B=st.backgrounds;let h=`<div class="step"><h3>Colour grade</h3><p>The overall colour mood of your video.</p></div><div class="lk">`+
   G.map(g=>opt("grade",g[0],"grade_"+g[0]+".jpg",g[1],g[2],LOOK.grade==g[0])).join("")+`</div>`+
   `<div class="step"><h3>Light</h3><p>DSLR light: soft lens falloff, brighter face, smoother skin.</p></div><div class="lk">`+
@@ -208,13 +214,13 @@ async function lookStep(){$("#lm").classList.add("on");let st;
  $("#lkbody").innerHTML=h;$("#vsel").value=VOICE;$("#vsel").onchange=e=>{VOICE=e.target.value;sum()};
  document.querySelectorAll("#lkbody .o").forEach(e=>e.onclick=()=>{const r=e.dataset.row,v=e.dataset.v;
   LOOK[r]=r=="light"?v=="on":v;document.querySelectorAll(`#lkbody .o[data-row="${r}"]`).forEach(x=>x.classList.toggle("on",x==e));sum()});sum()}
-function sum(){$("#lsum").textContent=`Colour: ${LOOK.grade} | light: ${LOOK.light?"DSLR":"camera"} | background: ${LOOK.background} | voice: ${VOICE}`}
+function sum(){$("#lsum").textContent=`Your choice: ${LOOK.grade} colour, ${LOOK.light?"DSLR":"camera"} light, ${LOOK.background=="none"?"own":LOOK.background} background, ${VOICE=="off"?"original":VOICE} voice`}
 $("#ldone").onclick=async()=>{const r=await save({look:LOOK,voice:VOICE});if(r.ok){$("#lm").classList.remove("on");finish()}};
-function finish(){const d=$("#done");d.innerHTML=`Chosen: ${E(cur.name)} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
+function finish(){const d=$("#done");d.innerHTML=`Chosen: ${E(cur.name)} (${mode=="film"?"animated film":"edit my video"}). Your agent carries on from here.`;d.style.display="block";
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}
 $("#use").onclick=async()=>{if(mode=="edit"){closeM();return lookStep()}
  const r=await save({voice:"studio"});
- if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${E(cur.name)} (${mode=="film"?"animated film":"edit my video"}). Go back to your AI agent - it continues now.`;d.style.display="block";
+ if(r.ok){closeM();const d=$("#done");d.innerHTML=`Chosen: ${E(cur.name)} (${mode=="film"?"animated film":"edit my video"}). Your agent carries on from here.`;d.style.display="block";
  document.querySelectorAll(".card").forEach(e=>e.classList.toggle("chosen",e.dataset.slug==cur.slug))}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");group=b.dataset.g;render()});
 function setMode(m){mode=m;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("on",x.dataset.m==m));

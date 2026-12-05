@@ -266,149 +266,193 @@ def api_post(project: str, path: str, d: dict):
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Studio - __PROJECT__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 __UI__<style>
-body{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}
-nav{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;z-index:6}
-.brand{display:flex;align-items:center;gap:12px;margin:0 6px 18px}
-.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--on-acc);box-shadow:0 8px 20px -8px var(--acc);flex:none}
-.logo svg{width:22px;height:22px}
-.brand h1{font-size:19px;margin:0;line-height:1.1}.brand h1 b{color:var(--acc)}.brand small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
-.proj{margin:0 6px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.proj b{color:var(--txt);font-weight:600}
-#steps{position:relative;flex:1}
-.st{position:relative;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;transition:background .12s}
-.st:not(:last-child)::after{content:"";position:absolute;left:27px;top:44px;width:2px;height:18px;background:var(--line)}
-.st.done:not(:last-child)::after{background:var(--ok)}
-.st:hover{background:var(--card)}.st.on{background:var(--card);border-color:var(--line2);box-shadow:var(--shadow)}
-.st i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:var(--card2);border:1px solid var(--line2);color:var(--dim);flex:none;position:relative;z-index:1}
-.st.done i{background:var(--ok);border-color:var(--ok);color:#04110b}.st.ready i{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-.st.on i{box-shadow:var(--ring)}.st b{display:block;font-size:14px;font-weight:650}.st span{color:var(--dim);font-size:12px}
-.navfoot{display:flex;gap:10px;align-items:center;margin:12px 6px 0;padding-top:14px;border-top:1px solid var(--line)}
-.navfoot p{margin:0;font-size:12px;color:var(--faint);line-height:1.45}
-main{position:relative;z-index:1;padding:0 clamp(16px,3.2vw,40px) 70px;max-width:1220px;width:100%;margin:0 auto}
-.agent{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px);
- margin:0 calc(-1 * clamp(16px,3.2vw,40px)) 26px;padding:14px clamp(16px,3.2vw,40px);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
-.agent .who{font-weight:650}.agent #say{color:var(--dim)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:p 1.8s infinite;flex:none}.dot.idle{background:var(--faint);animation:none}
-@keyframes p{0%{box-shadow:0 0 0 0 var(--acc-soft)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.eyebrow{font:600 12px/1 UI;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:4px 0 10px}
-h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;line-height:1.15}.lead{color:var(--dim);margin:0 0 22px;max-width:760px;font-size:15.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
-video,img.full{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh;object-fit:contain}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.tr{display:grid;grid-template-columns:30px 54px minmax(0,1fr);gap:10px;align-items:start;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:10px;transition:background .12s}
-.tr:hover{background:var(--card2)}
-.tr .tm{color:var(--dim);font:12px/2.3 UIMono,ui-monospace,monospace;cursor:pointer}.tr .tm:hover{color:var(--acc)}
-.tr .tx{outline:none;padding:5px 10px;border-radius:10px;border:1px solid transparent;min-height:34px;font-size:15.5px}
-.tr .tx[dir=rtl]{font-family:Nastaliq,UI,sans-serif;font-size:19px;line-height:2.1}
-.tr .tx:focus{border-color:var(--acc);background:var(--bg2)}
-.tr .tx.ed{border-color:var(--ok)}.tr.cut .tx{text-decoration:line-through;color:var(--faint)}
-.kp{appearance:none;width:22px;height:22px;margin:6px 0 0;border:2px solid var(--line2);border-radius:7px;cursor:pointer;display:grid;place-items:center;background:var(--bg2);transition:all .12s}
-.kp:checked{background:var(--ok);border-color:var(--ok)}.kp:checked::after{content:"";width:6px;height:11px;border:solid #04110b;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.kp:hover{border-color:var(--acc)}.tr.cut{background:var(--cut-soft)}.tr.cut .tm::after{content:" cut";color:var(--cut);font-weight:700}
-.pdiv{padding:16px 8px 8px;color:var(--acc);font:700 12px/1 UI;letter-spacing:.12em;border-bottom:1px solid var(--acc-soft)}
-.sticky{position:sticky;top:84px;z-index:3}.split{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
-textarea{width:100%;min-height:96px;resize:vertical}
-.fb{padding:10px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-top:8px}.fb small{color:var(--dim)}
-.toast{position:fixed;right:20px;bottom:20px;background:var(--card);color:var(--txt);border:1px solid var(--ok);box-shadow:var(--shadow);padding:12px 18px;border-radius:14px;display:none;font-weight:600;z-index:20;max-width:calc(100vw - 40px)}
-iframe{width:100%;height:min(82vh,1100px);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
-.snaps{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.snaps a{scroll-snap-align:start;flex:none}
-.snaps img{height:clamp(220px,34vh,320px);aspect-ratio:9/16;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;transition:transform .15s}
-.snaps img:hover{transform:translateY(-3px)}
-select{padding:10px 12px}
-.splitc{border-color:var(--acc);background:linear-gradient(180deg,var(--acc-soft),transparent 140%),var(--card)}.partc h3{margin:0 0 12px;font-size:18px}
-.empty{display:flex;gap:14px;align-items:center;color:var(--dim)}.empty .sp{width:22px;height:22px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc);animation:r 1s linear infinite;flex:none}
+header.top{position:sticky;top:0;z-index:8;background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--rule)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,36px)}
+.bar{display:flex;align-items:center;gap:14px;padding:14px 0 4px}
+.brand{display:flex;align-items:center;gap:9px;font:760 21px/1 Brico;font-stretch:78%}
+.brand svg{width:30px;height:30px;flex:none}
+.proj{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding-left:14px;border-left:1px solid var(--rule2)}
+.fill{flex:1}
+.privacy{font-size:13px;color:var(--dim)}
+.track{position:relative;padding:12px 0 12px}
+.ruler{height:10px;margin-bottom:6px;opacity:.9;
+ background:repeating-linear-gradient(90deg,var(--rule2) 0 1px,transparent 1px 60px) left bottom/100% 10px no-repeat,
+ repeating-linear-gradient(90deg,var(--rule2) 0 1px,transparent 1px 12px) left bottom/100% 4px no-repeat}
+#steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.clip{position:relative;height:52px;border-radius:8px;padding:7px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+ border:1px dashed var(--rule2);color:var(--dim);background:repeating-linear-gradient(135deg,transparent 0 7px,var(--panel2) 7px 9px)}
+.clip b{font-weight:650;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip b i{font-style:normal}
+.clip small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.clip.done{border:1px solid transparent;background:var(--k);color:var(--on-clip)}
+.clip.ready{border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 20%,var(--bg));color:var(--txt)}
+.clip:hover{filter:brightness(1.07)}
+.clip.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--k)}
+#ph{position:absolute;top:8px;bottom:6px;width:2px;margin-left:-4px;background:var(--tally);left:0;transition:left .45s cubic-bezier(.3,.7,.2,1);pointer-events:none;z-index:2}
+#ph::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid var(--tally);border-bottom:0}
+.now{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:0 0 14px;font-size:14.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--tally);flex:none;animation:p 1.6s infinite}
+.dot.idle{background:var(--faint);animation:none}
+@keyframes p{50%{opacity:.25}}
+#say{color:var(--dim);flex:1 1 260px;min-width:0}#say b{color:var(--txt)}
+.turn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--tally);background:var(--tally-soft);color:var(--txt);padding:6px 14px;border-radius:999px;font-weight:650;font-size:14px;cursor:pointer}
+.turn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tally);flex:none}
+span.turn{cursor:default}
+main{padding:36px 0 140px}
+h2{font-size:clamp(36px,5.4vw,58px);margin:0 0 12px}
+.lead{color:var(--dim);margin:0 0 28px;max-width:64ch;font-size:16.5px}.lead b{color:var(--txt)}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px;box-shadow:var(--lift)}
+.sec{margin:0 0 30px}
+h3{font-size:25px;margin:0 0 6px}
+video,img.full{width:100%;border-radius:10px;background:#000;display:block;max-height:68vh;object-fit:contain}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta{color:var(--dim);margin:12px 0 0;font-size:14.5px}
+.clips{margin-top:12px}.clips span{display:inline-block;background:var(--panel2);border-radius:6px;padding:2px 9px;margin:3px 4px 0 0;font-size:13.5px}
+.decide{border-left:4px solid var(--tally);background:var(--panel);border-radius:4px 14px 14px 4px;padding:18px 20px;margin-bottom:28px;box-shadow:var(--lift)}
+.decide p{margin:0;color:var(--dim);max-width:70ch}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.opt{border:1.5px solid var(--rule2);background:transparent;border-radius:10px;padding:9px 14px;cursor:pointer;text-align:left;line-height:1.3}
+.opt b{display:block;font-size:15px}.opt small{color:var(--dim);font-size:13px}
+.opt:hover{border-color:var(--tally)}.opt.on{border-color:var(--tally);background:var(--tally-soft)}
+.opt .sg{display:block;color:var(--tally);font-weight:650;font-size:12.5px}
+.ed{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:26px;align-items:start}
+.side{position:sticky;top:var(--hh,200px)}
+.len{margin:14px 0 0;font-size:14px;color:var(--dim)}.len b{font:760 34px/1 Brico;font-stretch:78%;color:var(--txt);display:block;margin-top:4px}
+.lines{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:6px}
+.tr{display:grid;grid-template-columns:28px 50px minmax(0,1fr);gap:10px;align-items:start;padding:6px 8px;border-radius:8px}
+.tr:hover{background:var(--panel2)}
+.tr .tm{color:var(--dim);line-height:2.7;cursor:pointer;background:none;border:0;padding:0;text-align:left}.tr .tm:hover{color:var(--tally)}
+.tr .tx{outline:none;padding:5px 10px;border-radius:8px;border:1px solid transparent;min-height:34px}
+.tr .tx[dir=rtl]{font-family:Nastaliq,Brico,sans-serif;font-size:19px;line-height:2.15}
+.tr .tx:hover{border-color:var(--rule2)}.tr .tx:focus{border-color:var(--tally);background:var(--bg)}
+.tr .tx.chg{border-color:var(--ok);border-style:dashed}
+.tr.cut{background:var(--cut-soft)}.tr.cut .tx{text-decoration:line-through;color:var(--faint)}
+.kp{appearance:none;width:22px;height:22px;margin:7px 0 0;border:2px solid var(--rule2);border-radius:6px;cursor:pointer;display:grid;place-items:center;background:var(--bg)}
+.kp:checked{background:var(--ok);border-color:var(--ok)}
+.kp:checked::after{content:"";width:6px;height:11px;border:solid var(--panel);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.kp:hover{border-color:var(--tally)}
+.pdiv{display:flex;align-items:center;gap:10px;padding:16px 8px 6px;font-weight:650;font-size:14.5px;color:var(--tally)}
+.pdiv::after{content:"";flex:1;height:1px;background:var(--tally);opacity:.35}
+.savebar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,160%);transition:transform .25s;z-index:9;display:flex;gap:12px;align-items:center;
+ background:var(--panel);border:1px solid var(--rule2);box-shadow:0 18px 50px -12px #0009;border-radius:14px;padding:10px 10px 10px 18px;max-width:calc(100vw - 24px)}
+.savebar.on{transform:translate(-50%,0)}#dirty{font-weight:600;white-space:nowrap}
+iframe{width:100%;height:min(84vh,1150px);border:1px solid var(--rule);border-radius:14px;background:var(--bg)}
+.part{padding:24px 0;border-top:1px solid var(--rule)}.part:first-child{border-top:0;padding-top:0}
+.part h3 .muted{font:400 16px Brico;margin-left:10px}
+.snaps{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}.snaps a{scroll-snap-align:start;flex:none}
+.snaps img{height:clamp(220px,36vh,340px);aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:1px solid var(--rule);display:block}
+.wait{display:flex;gap:12px;align-items:center;color:var(--dim)}
+.sp{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--rule2);border-top-color:var(--tally);animation:r 1s linear infinite;flex:none}
 @keyframes r{to{transform:rotate(360deg)}}
-@media (max-width:900px){
- body{grid-template-columns:minmax(0,1fr)}
- nav{position:sticky;height:auto;padding:12px 14px 10px;border-right:0;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
- .brand{margin:0 0 10px}.proj{display:none}
- #steps{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
- .st{flex:none;scroll-snap-align:start;padding:7px 12px 7px 8px;margin:0;border:1px solid var(--line);background:var(--card)}.st::after{display:none}
- .st span{display:none}.st i{width:26px;height:26px;font-size:12px}
- .navfoot{position:absolute;top:12px;right:14px;margin:0;padding:0;border:0}.navfoot p{display:none}
- .agent{top:0;position:relative;margin-bottom:20px}
- .split{grid-template-columns:minmax(0,1fr)}.sticky{position:static}
- iframe{height:78vh}
-}
-@media (max-width:560px){
- body{font-size:14.5px}.card{padding:16px;border-radius:14px}
- .row .btn{flex:1 1 100%}.row>div[style*="flex:1"]{display:none}
- .tr{grid-template-columns:26px 46px minmax(0,1fr);gap:8px}
+.ask textarea{width:100%;min-height:100px;resize:vertical;margin:12px 0}
+.hist{margin-top:14px}.fb{padding:10px 0;border-top:1px solid var(--rule);font-size:14.5px}.fb small{color:var(--faint);margin-left:8px}
+.approve{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px;border-radius:14px;border:1.5px solid var(--ok);background:var(--ok-soft)}
+.approve p{margin:0;color:var(--dim)}.approve .btn{background:var(--ok);color:var(--on-ok)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--txt);color:var(--bg);padding:11px 18px;border-radius:12px;display:none;font-weight:600;z-index:20;max-width:calc(100vw - 32px)}
+:root{--on-ok:#05140d}:root[data-theme=light]{--on-ok:#fff}
+@media (max-width:960px){.ed{grid-template-columns:minmax(0,1fr)}.side{position:static}.side video{max-height:42vh}}
+@media (max-width:640px){
+ header.top{position:static}.privacy,.proj{display:none}
+ .clip{height:48px;padding:4px 2px;align-items:center;text-align:center}.clip small{display:none}.clip b{font-size:11.5px;font-weight:600;display:flex;flex-direction:column;line-height:1.1;max-width:100%}.clip b i{font:760 17px/1 Brico;font-stretch:78%}
+ main{padding-top:26px}.panel{padding:14px}
+ .tr{grid-template-columns:24px 44px minmax(0,1fr);gap:7px;padding:6px 4px}
+ .row .btn,.approve .btn,.approve>div{flex:1 1 100%}.opt{flex:1 1 calc(50% - 8px)}
+ .savebar{left:12px;right:12px;transform:translateY(160%)}.savebar.on{transform:none}.savebar .btn{flex:1}#dirty{display:none}
 }
 </style></head><body>
-<nav><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div>
-<div><h1>AI Video <b>Studio</b></h1><small>Edit by talking to your agent</small></div></div>
-<div class="proj">Project <b>__PROJECT__</b></div><div id="steps"></div>
-<div class="navfoot">__TOGGLE__<p>Your AI agent does the work. Nothing leaves your computer.</p></div></nav>
-<main><div class="agent"><div class="dot" id="dot"></div><div><span class="who">Your agent:</span> <span id="say">waiting ...</span></div></div><div id="view"></div></main>
-<div class="toast" id="toast"></div>
+<header class="top"><div class="wrap">
+ <div class="bar"><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2.5" y="7" width="20" height="18" rx="4" stroke="currentColor" stroke-width="2.4"/><path d="M22.5 13.2l6.5-3.7v13l-6.5-3.7" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="8.8" cy="12.6" r="2.7" style="fill:var(--tally)"/></svg>Studio</div>
+ <div class="proj">__PROJECT__</div><div class="fill"></div><span class="privacy">Runs only on this computer</span>__TOGGLE__</div>
+ <div class="track"><div class="ruler"></div><ol id="steps" aria-label="Steps"></ol><div id="ph"></div></div>
+ <div class="now" aria-live="polite"><span class="dot" id="dot"></span><span id="say">Connecting to your agent ...</span><span id="turn"></span></div>
+</div></header>
+<main class="wrap"><div id="view"></div></main>
+<div class="savebar" id="savebar"><span id="dirty"></span><button class="btn ghost" id="undo">Undo</button><button class="btn" id="save">Save changes</button></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);let S=null,cur=null,edits={},keep={};
-const STEPS=[["video","Video","your clips"],["transcript","Words & cuts","fix words, choose what stays"],["style","Style & look","how it looks and sounds"],["preview","Preview & changes","watch, ask, approve"],["final","Final video","download"]];
-function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3500)}
+const STEPS=[["video","Video"],["transcript","Words"],["style","Style"],["preview","Preview"],["final","Final"]];
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3800)}
 async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error(await r.text());return r.json()}
 function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
-function nav(){ $("#steps").innerHTML=STEPS.map((s,i)=>`<div class="st ${S.steps[s[0]]} ${cur==s[0]?"on":""}" data-k="${s[0]}"><i>${S.steps[s[0]]=="done"?"✓":i+1}</i><div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join("");
- document.querySelectorAll(".st").forEach(e=>e.onclick=()=>{cur=e.dataset.k;draw(true)})}
-function pickStep(){for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
-function vVideo(){const i=S.info;return `<div class="eyebrow">Step 1 of 5</div><h2>Your video</h2><p class="lead">${S.clips.length} clip(s) in <b>raw/${E(S.project)}/</b>, joined in name order. Add more clips to that folder any time.</p>`+
- (i?`<div class="card"><video controls src="/media/source.mp4" preload="metadata"></video><p class="muted" style="margin:10px 0 0">${fmt(i.duration)} long · ${i.width}×${i.height}</p></div>`:
-  `<div class="card empty">${S.clips.length?'<div class="sp"></div>':""}<p style="margin:0">${S.clips.length?"Your agent is getting the video ready ...":"No clips yet: put your video files in <b>raw/"+E(S.project)+"/</b>."}</p></div>`)+(S.clips.length?`<div class="card">${S.clips.map(c=>`<span class="chip">${E(c)}</span>`).join("")}</div>`:"")}
-function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,n=ch>1?ch:p.suggested;
- return `<div class="card splitc"><b>Your video is ${fmt(S.kept)} long - Reels, Shorts and TikTok take up to ${fmt(p.max)}.</b>
- <p class="muted" style="margin:4px 0 12px">Split it into parts (cut at the end of a sentence, each part gets "Part 1/${n}" on its hook), or keep one long video for YouTube.</p>`+
- (ch?`<p style="margin:0 0 12px">✅ ${ch>1?`Split into <b>${ch} parts</b>: ${p.lengths.map(fmt).join(" · ")}`:"<b>Keeping the full length.</b>"}</p>`:"")+
- `<div class="row"><select id="spn">${[2,3,4,5,6,7,8].map(k=>`<option value="${k}" ${k==n?"selected":""}>${k} parts</option>`).join("")}</select>
- <button class="btn" id="spl">${ch>1?"Change the split":"Split into parts"}</button><button class="btn ghost" id="full">Keep full length</button>
- <span class="muted" style="font-size:13px">Suggested: ${p.suggested} parts of ${p.suggested_lengths.map(fmt).join(" · ")}</span></div></div>`}
-function vTranscript(){if(!S.lines.length)return `<div class="eyebrow">Step 2 of 5</div><h2>Words & cuts</h2><p class="lead">Your agent is writing down what you say (this takes a few minutes). It shows up here when it is ready.</p>`;
- return `<div class="eyebrow">Step 2 of 5</div><h2>Words & cuts</h2><p class="lead">Everything you say, line by line. <b>Click a line's words to fix them</b> (they become your subtitles). <b>Ticked lines stay in the video; untick a line to cut it.</b> Click a time to hear that moment. Then press <b>Save</b>.</p>${splitBox()}
- <div class="split"><div class="sticky"><div class="card"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video>
- <p class="muted" style="margin:10px 0">Video length after cuts: <b id="kept">${S.kept!=null?fmt(S.kept):"-"}</b></p><button class="btn" id="save">Save changes</button> <button class="btn ghost" id="undo">Undo</button></div></div>
- <div class="card" style="padding:6px 10px">${S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">PART ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" title="Ticked = stays in the video. Untick to cut this line." ${(keep[l.i]??l.keep)?"checked":""}><div class="tm" data-s="${l.s}">${fmt(l.s)}</div><div class="tx ${edits[l.i]!=null?"ed":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
+function need(){if(!S.clips.length)return ["video","add your video clips"];const p=S.split;
+ if(S.steps.transcript=="done"&&p&&S.kept!=null&&S.kept>p.max&&!p.chosen)return ["transcript","split into parts or keep it long?"];
+ if(S.steps.transcript=="done"&&S.steps.style!="done")return ["style","pick a style"];
+ if(S.steps.preview=="ready")return ["preview","watch the preview"];
+ if(S.steps.final=="done")return ["final","download your video"];return null}
+function sub(k){const n=need(),st=S.steps[k];if(n&&n[0]==k&&st!="done")return "Your turn";
+ return st=="done"?"Done":st=="ready"?(k=="video"?"Getting ready":"Ready to watch"):"Not yet"}
+function ph(){const on=document.querySelector(".clip.on");if(on)$("#ph").style.left=on.offsetLeft+"px"}
+function nav(){$("#steps").innerHTML=STEPS.map((s,i)=>`<li class="clip ${S.steps[s[0]]} ${cur==s[0]?"on":""}" style="--k:var(--c${i+1})" data-k="${s[0]}" tabindex="0" role="button" ${cur==s[0]?'aria-current="step"':""}><b><i>${i+1}</i> ${s[1]}</b><small>${sub(s[0])}</small></li>`).join("");
+ document.querySelectorAll(".clip").forEach(e=>{e.onclick=()=>go(e.dataset.k);e.onkeydown=v=>{if(v.key=="Enter"||v.key==" "){v.preventDefault();go(e.dataset.k)}}});
+ ph();const n=need();$("#turn").innerHTML=n?(cur!=n[0]?`<button class="turn" id="tb">Your turn: ${E(n[1])}</button>`:`<span class="turn">Your turn: ${E(n[1])}</span>`):"";
+ const b=$("#tb");if(b)b.onclick=()=>go(n[0]);document.documentElement.style.setProperty("--hh",($("header.top").offsetHeight+18)+"px")}
+addEventListener("resize",()=>{if(S)ph()});
+function go(k){cur=k;draw(true);scrollTo(0,0)}
+function pickStep(){const n=need();if(n)return n[0];for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
+function clipList(){return S.clips.length?`<div class="clips">${S.clips.map(c=>`<span>${E(c)}</span>`).join("")}</div>`:""}
+function vVideo(){const i=S.info,n=S.clips.length;let h=`<h2>Your video</h2><p class="lead">${n?`${n} clip${n>1?"s":""} from <b>raw/${E(S.project)}/</b>, joined in name order. Add more clips to that folder whenever you like.`:`Put your video files in the folder <b>raw/${E(S.project)}/</b>. Your agent picks them up from there.`}</p>`;
+ if(i)h+=`<div class="panel"><video controls src="/media/source.mp4" preload="metadata"></video><p class="meta">${fmt(i.duration)} long, ${i.width}×${i.height}</p>${clipList()}</div>`;
+ else if(n)h+=`<div class="panel"><div class="wait"><div class="sp"></div>Your agent is joining your clips into one video.</div>${clipList()}</div>`;return h}
+function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,top=Math.min(8,Math.max(p.suggested+2,4));
+ let o=`<button class="opt ${ch==1?"on":""}" data-n="1"><b>Keep full length</b><small>One ${fmt(S.kept)} video, for YouTube</small></button>`;
+ for(let n=2;n<=top;n++){const L=ch==n&&p.lengths?p.lengths:(n==p.suggested?p.suggested_lengths:null);
+  o+=`<button class="opt ${ch==n?"on":""}" data-n="${n}"><b>${n} parts${n==p.suggested?'<span class="sg">suggested</span>':""}</b><small>${L?L.map(fmt).join(", "):"about "+fmt(S.kept/n)+" each"}</small></button>`}
+ return `<div class="decide"><h3>${ch?(ch>1?`Split into ${ch} parts`:"Keeping the full length"):`Your video is ${fmt(S.kept)} long`}</h3><p>Reels, Shorts and TikTok take videos up to ${fmt(p.max)}. Each part ends on a full sentence and opens with “Part 1/${ch>1?ch:p.suggested}” on its title. ${ch?"You can change this at any time.":"Choose one:"}</p><div class="opts">${o}</div></div>`}
+function vTranscript(){if(!S.lines.length)return `<h2>Words and cuts</h2><p class="lead">Your agent is writing down everything you say. It takes a few minutes and shows up here when it is ready.</p><div class="panel"><div class="wait"><div class="sp"></div>Listening to your video ...</div></div>`;
+ return `<h2>Words and cuts</h2><p class="lead">Every line you say. <b>Click a line to fix its words</b>: they become your subtitles. <b>Untick a line to cut it</b> from the video. Click a time to hear that moment.</p>${splitBox()}
+ <div class="ed"><div class="side"><div class="panel"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video><p class="len">Length after cuts<b id="kept">${S.kept!=null?fmt(S.kept):"-"}</b></p></div></div>
+ <div class="lines">${S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">Part ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><input type="checkbox" class="kp" aria-label="Keep this line" title="Ticked: stays in the video. Untick to cut it." ${(keep[l.i]??l.keep)?"checked":""}><button class="tm tc" title="Play from here">${fmt(l.s)}</button><div class="tx ${edits[l.i]!=null?"chg":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("")}</div></div>`}
+function changes(){let n=Object.keys(edits).length;for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)n++}return n}
+function dirtyBar(){const n=cur=="transcript"?changes():0;$("#savebar").classList.toggle("on",n>0);$("#dirty").textContent=n+" unsaved change"+(n==1?"":"s")}
 function bindTranscript(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.dataset.i,l=S.lines.find(x=>x.i==i);
  r.querySelector(".tm").onclick=()=>{const v=$("#sv");v.currentTime=l.s;v.play()};
- const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("ed")};
- r.querySelector(".kp").onchange=e=>{const k=e.target.checked;keep[i]=k;r.classList.toggle("cut",!k)}});
- const sv=$("#save");if(sv)sv.onclick=async()=>{try{let m=[];if(Object.keys(edits).length){const r=await post("/api/transcript",{edits});m.push(r.changed+" line(s) fixed")}
-  const kk={};for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)kk[k]=v}
-  if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("video is now "+fmt(r.kept_seconds))}
-  edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+". Your agent sees it.":"Nothing changed");await load(true)}catch(e){toast("Could not save: "+e.message)}};
- const u=$("#undo");if(u)u.onclick=()=>{edits={};keep={};draw(true)};
- const sp=async n=>{try{const r=await post("/api/split",{parts:n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(" · ")}`:"Keeping the full length");await load(true)}catch(e){toast("Could not split: "+e.message)}};
- const sb=$("#spl");if(sb)sb.onclick=()=>sp(+$("#spn").value);const fb=$("#full");if(fb)fb.onclick=()=>sp(1)}
-function vStyle(){const c=S.choice;return `<div class="eyebrow">Step 3 of 5</div><h2>Style & look</h2><p class="lead">Choose what to make, the style, and (for an edit) the colour, light, background and voice. Every option has a preview.</p>`+
- (c?`<div class="card row"><div>Chosen: <b>${E(c.name)}</b> · ${c.mode=="film"?"animated film":"edit my video"}${c.look?` · colour ${E(c.look.grade)} · ${c.look.light?"DSLR light":"camera light"} · background ${E(c.look.background)}`:""}${c.voice?` · ${E(c.voice)} voice`:""}</div></div>`:"")+
- `<iframe src="/style" title="Style picker"></iframe>`}
-function vPreview(){let h=`<div class="eyebrow">Step 4 of 5</div><h2>Preview & changes</h2><p class="lead">Watch the edit. Tell your agent what to change in your own words, or approve it for the final render.</p>`;
- if(S.preview_video)h+=`<div class="card"><video controls src="${S.preview_video}"></video></div>`;
- if(S.live_preview)h+=`<div class="card row"><div style="flex:1"><b>Live preview is ready.</b> <span class="muted">Plays the full edit in your browser.</span></div><a class="btn" href="${S.live_preview}" target="_blank" rel="noopener">Open live preview</a></div>`;
- if(S.snaps.length)h+=`<div class="card"><p class="muted" style="margin:0 0 10px">Snapshots of the edit (click one to enlarge)</p><div class="snaps">${S.snaps.map(u=>`<a href="${u}" target="_blank"><img src="${u}"></a>`).join("")}</div></div>`;
- else if(S.sheet)h+=`<div class="card"><p class="muted" style="margin:0 0 10px">Snapshots of the edit</p><img class="full" src="${S.sheet}"></div>`;
- for(const p of S.parts){h+=`<div class="card partc"><h3>Part ${p.i} <span class="muted">· ${fmt(p.kept)}</span></h3>`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
-  (p.snaps.length?`<div class="snaps">${p.snaps.map(u=>`<a href="${u}" target="_blank"><img src="${u}"></a>`).join("")}</div>`:(p.preview_video?"":`<p class="muted" style="margin:0">Not built yet.</p>`))+`</div>`}
- if(!S.preview_video&&!S.live_preview&&!S.sheet&&!S.parts.some(p=>p.snaps.length||p.preview_video))h+=`<div class="card empty"><div class="sp"></div><p style="margin:0">Your agent is designing the edit. Snapshots and the preview show up here.</p></div>`;
- h+=`<div class="card"><b>What should change?</b><p class="muted" style="margin:4px 0 10px">For example: "bigger subtitles", "remove the graphic at 0:20", "warmer colours", "use the comic style".</p>
- <textarea id="fbt" placeholder="Write your change request ..."></textarea><div class="row" style="margin-top:12px">${S.parts.length?`<select id="fbp"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:""}<button class="btn ghost" id="fbs">Send to agent</button><div style="flex:1"></div>
- <button class="btn go" id="ap" ${(S.sheet||S.preview_video||S.live_preview||S.parts.some(p=>p.snaps.length||p.preview_video))?"":"disabled"}>Looks good - make the final video${S.parts.length>1?"s":""}</button></div>
- ${S.feedback.slice().reverse().map(f=>`<div class="fb">${f.type=="approve_render"?"✅ <b>Approved for the final render</b>":"💬 "+E(f.data.text)} <small>· ${E(f.t)}</small></div>`).join("")}</div>`;return h}
-function bindPreview(){const b=$("#fbs");if(b)b.onclick=async()=>{let t=$("#fbt").value.trim();if(!t)return;const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent - your agent works on it");load(true)};
- const a=$("#ap");if(a)a.onclick=async()=>{await post("/api/approve");toast("Approved - your agent renders the final video");load(true)}}
-function vFinal(){if(S.parts.length)return `<div class="eyebrow">Step 5 of 5</div><h2>Final videos</h2><p class="lead">${S.parts.length} parts, saved in <b>output/${E(S.project)}/</b> (each with an .srt subtitle file).${S.progress?" "+E(S.progress):""}</p>`+
- S.parts.map(p=>`<div class="card partc"><h3>Part ${p.i} <span class="muted">· ${fmt(p.kept)}</span></h3>`+(p.final?`<video controls src="${p.final}"></video><div class="row" style="margin-top:12px"><a class="btn" href="${p.final}" download="${E(p.final_name)}">Download ${E(p.final_name)}</a></div>`:
- `<p class="muted" style="margin:0">Not rendered yet - your agent renders it after you approve the preview.</p>`)+`</div>`).join("");
- if(!S.final)return `<div class="eyebrow">Step 5 of 5</div><h2>Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent renders the final video. It appears here."}</p>`;
- return `<div class="eyebrow">Step 5 of 5</div><h2>Final video 🎉</h2><p class="lead">Saved as <b>output/${E(S.project)}/${E(S.final_name)}</b> (with an .srt subtitle file).</p><div class="card"><video controls src="${S.final}"></video>
- <div class="row" style="margin-top:12px"><a class="btn" href="${S.final}" download="${E(S.final_name)}">Download</a><span class="muted">Want changes? Go to step 4 and tell your agent.</span></div></div>`}
-function draw(force){if(!force&&document.activeElement&&document.activeElement.classList.contains("tx"))return;
+ const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("chg");dirtyBar()};
+ r.querySelector(".kp").onchange=e=>{keep[i]=e.target.checked;r.classList.toggle("cut",!e.target.checked);dirtyBar()}});
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=async()=>{try{const r=await post("/api/split",{parts:+b.dataset.n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(", ")}`:"Keeping the full length");await load(true)}catch(e){toast("Could not split: "+e.message)}})}
+$("#save").onclick=async()=>{try{let m=[];if(Object.keys(edits).length){const r=await post("/api/transcript",{edits});m.push(r.changed+" line"+(r.changed==1?"":"s")+" fixed")}
+ const kk={};for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)kk[k]=v}
+ if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("the video is now "+fmt(r.kept_seconds))}
+ edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+". Your agent sees it.":"Nothing to save");await load(true)}catch(e){toast("Could not save: "+e.message)}};
+$("#undo").onclick=()=>{edits={};keep={};draw(true)};
+function vStyle(){const c=S.choice;let s="Choose what to make, then a style. For an edit you also choose colour, light, background and voice. Every option shows a preview made from your own video.";
+ if(c){s=`You chose <b>${E(c.name)}</b> to ${c.mode=="film"?"turn your talk into an animated film":"edit your video"}`;
+  if(c.look)s+=`, with ${E(c.look.grade)} colour, ${c.look.light?"DSLR light":"camera light"} and ${c.look.background=="none"?"your own background":E(c.look.background)+" background"}`;
+  if(c.voice)s+=`. Sound: ${c.voice=="off"?"original":E(c.voice)+" voice"}`;s+=". Pick again below to change it."}
+ return `<h2>Style and look</h2><p class="lead">${s}</p><iframe src="/style" title="Style picker"></iframe>`}
+function hasPrev(){return !!(S.sheet||S.preview_video||S.live_preview||S.parts.some(p=>p.snaps.length||p.preview_video))}
+function snaps(a){return `<div class="snaps">${a.map(u=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Snapshot of the edit" loading="lazy"></a>`).join("")}</div>`}
+function vPreview(){const pl=S.parts.length>1?"s":"",busy=S.status&&S.status_age<900;let h=`<h2>Preview</h2><p class="lead">Watch the edit. Ask for changes in your own words, or approve it and your agent makes the final video${pl}.</p>`;
+ if(S.live_preview)h+=`<div class="sec row"><a class="btn" href="${S.live_preview}" target="_blank" rel="noopener">Play the full edit</a><span class="muted">Opens the live preview in a new tab.</span></div>`;
+ if(S.preview_video)h+=`<div class="sec panel"><video controls src="${S.preview_video}"></video></div>`;
+ if(S.snaps.length)h+=`<div class="sec"><h3>Snapshots</h3><p class="muted" style="margin:0 0 10px">Click one to see it full size.</p>${snaps(S.snaps)}</div>`;
+ else if(S.sheet)h+=`<div class="sec panel"><img class="full" src="${S.sheet}" alt="Snapshots of the edit"></div>`;
+ if(S.parts.length)h+=`<div class="sec">`+S.parts.map(p=>`<div class="part"><h3>Part ${p.i}<span class="muted">${fmt(p.kept)}</span></h3>`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
+  (p.snaps.length?snaps(p.snaps):(p.preview_video?"":`<div class="wait">${busy?'<div class="sp"></div>':""}<span>Not built yet. Snapshots show up here when your agent has built this part.</span></div>`))+`</div>`).join("")+`</div>`;
+ else if(!hasPrev())h+=`<div class="sec panel"><div class="wait"><div class="sp"></div>Your agent is designing the edit. Snapshots and the preview show up here.</div></div>`;
+ h+=`<div class="sec panel ask"><h3>What should change?</h3><p class="muted" style="margin:0">For example: “bigger subtitles”, “remove the graphic at 0:20”, “warmer colours”, “use the comic style”.</p>
+ <textarea id="fbt" placeholder="Write your change here"></textarea><div class="row">${S.parts.length?`<select id="fbp" aria-label="Which part"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:""}<button class="btn ghost" id="fbs">Send to your agent</button></div>
+ ${S.feedback.length?`<div class="hist">${S.feedback.slice().reverse().map(f=>`<div class="fb">${f.type=="approve_render"?"<b>Approved for the final video</b>":E(f.data.text)}<small>${E(f.t)}</small></div>`).join("")}</div>`:""}</div>
+ <div class="approve"><div><h3>Happy with it?</h3><p>${hasPrev()?`Your agent makes the final video${pl} next.`:"You can approve once there is something to watch."}</p></div><button class="btn big" id="ap" ${hasPrev()?"":"disabled"}>Looks good, make the final video${pl}</button></div>`;return h}
+function bindPreview(){const b=$("#fbs");if(b)b.onclick=async()=>{let t=$("#fbt").value.trim();if(!t){$("#fbt").focus();return}const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;
+  await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent. Your agent is working on it.");load(true)};
+ const a=$("#ap");if(a)a.onclick=async()=>{await post("/api/approve");toast("Approved. Your agent is making the final video.");load(true)}}
+function vFinal(){const o=`output/${E(S.project)}/`;
+ if(S.parts.length)return `<h2>Final videos</h2><p class="lead">${S.parts.length} parts, saved in <b>${o}</b> with a subtitle file (.srt) for each.${S.progress?" "+E(S.progress):""}</p>`+S.parts.map(p=>`<div class="part"><h3>Part ${p.i}<span class="muted">${fmt(p.kept)}</span></h3>`+
+  (p.final?`<video controls src="${p.final}"></video><div class="row" style="margin-top:12px"><a class="btn" href="${p.final}" download="${E(p.final_name)}">Download part ${p.i}</a></div>`:`<p class="muted" style="margin:0">Not made yet. Your agent makes it after you approve the preview.</p>`)+`</div>`).join("");
+ if(!S.final)return `<h2>Final video</h2><p class="lead">${S.progress?E(S.progress):"After you approve the preview, your agent makes the final video. It shows up here to watch and download."}</p>`;
+ return `<h2>Your video is ready</h2><p class="lead">Saved as <b>${o}${E(S.final_name)}</b> with a subtitle file (.srt).</p><div class="panel"><video controls src="${S.final}"></video><div class="row" style="margin-top:14px"><a class="btn" href="${S.final}" download="${E(S.final_name)}">Download video</a><span class="muted">Want a change? Go to Preview and tell your agent.</span></div></div>`}
+function draw(force){const ae=document.activeElement;if(!force&&ae&&(ae.classList.contains("tx")||(ae.id=="fbt"&&ae.value)))return nav();
  nav();const v={video:vVideo,transcript:vTranscript,style:vStyle,preview:vPreview,final:vFinal}[cur]();
- if(cur=="style"&&$("#view iframe"))return;const sy=scrollY;$("#view").innerHTML=v;scrollTo(0,sy);bindTranscript();bindPreview()}
+ if(cur=="style"&&$("#view iframe")){const t=document.createElement("div");t.innerHTML=v;$("#view .lead").innerHTML=t.querySelector(".lead").innerHTML;return}
+ const sy=scrollY;$("#view").innerHTML=v;scrollTo(0,sy);bindTranscript();bindPreview();dirtyBar()}
 let lastKey="";
-async function load(force){try{S=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="the studio server stopped";return}
- if(!cur)cur=pickStep();$("#say").textContent=S.status||"ready when you are";$("#dot").classList.toggle("idle",!S.status||S.status_age>900);
+async function load(force){try{S=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="The studio stopped. Ask your agent to start it again.";$("#dot").classList.add("idle");return}
+ if(!cur)cur=pickStep();const live=S.status&&S.status_age<=900;
+ $("#say").innerHTML=S.status?`<b>Your agent:</b> ${E(S.status)}`:"Your agent is waiting for you.";$("#dot").classList.toggle("idle",!live);
  const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts]);
- if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&(Object.keys(edits).length||Object.keys(keep).length)&&!force){nav();return}draw(force)}else nav()}
+ if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&changes()&&!force){nav();return}draw(force)}else ph()}
 load(true);setInterval(()=>load(false),3000);
 </script></body></html>"""
 

@@ -22,6 +22,7 @@ The project's own code is licensed under Apache-2.0 (see `LICENSE`). The followi
 | simple-icons (brand icon paths, exported to JSON) | `assets/icons/simple-icons.json` | CC0 1.0 (`assets/icons/SIMPLE-ICONS-LICENSE.md`). Brand marks remain trademarks of their owners. |
 | Sound effects (pop, whoosh, riser, impact, sparkle, click) | `assets/sfx/` | Pixabay Content License (`assets/sfx/CREDITS.md`), sourced via the HyperFrames media skill. Free for commercial use; do not redistribute them as a standalone sound pack. |
 | "shaders" library (mesh-gradient backgrounds) | `assets/shaders/shaders.iife.js` | MIT (`assets/shaders/shaders.THIRD-PARTY-LICENSES.txt`) |
+| "frontend-design" agent skill by Anthropic (anthropics/skills), design guidance used for the Studio and style picker pages | `.claude/skills/frontend-design/` | Apache-2.0 (`.claude/skills/frontend-design/LICENSE.txt`) |
 
 | RNNoise speech model "somnolent-hogwash" (GregorR/rnnoise-models, speech over recording noise), used by FFmpeg `arnndn` for the studio voice | `assets/models/sh.rnnn` | No license needed: the author states the trained models are not creative work and not subject to copyright (repository README). |
 
