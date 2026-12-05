@@ -1,0 +1,238 @@
+{
+ "Limelight": [
+  {
+   "file": "Limelight-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Oswald": [
+  {
+   "file": "Oswald-wght.ttf",
+   "weight": "200 700"
+  }
+ ],
+ "Josefin Sans": [
+  {
+   "file": "JosefinSans-wght.ttf",
+   "weight": "100 700"
+  }
+ ],
+ "Poiret One": [
+  {
+   "file": "PoiretOne-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "VT323": [
+  {
+   "file": "VT323-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "IBM Plex Mono": [
+  {
+   "file": "IBMPlexMono-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "IBMPlexMono-Regular.ttf",
+   "weight": "400"
+  },
+  {
+   "file": "IBMPlexMono-SemiBold.ttf",
+   "weight": "600"
+  }
+ ],
+ "IBM Plex Sans": [
+  {
+   "file": "IBMPlexSans-wdth-wght.ttf",
+   "weight": "100 700"
+  }
+ ],
+ "Jost": [
+  {
+   "file": "Jost-wght.ttf",
+   "weight": "100 900"
+  }
+ ],
+ "Inter Tight": [
+  {
+   "file": "InterTight-wght.ttf",
+   "weight": "100 900"
+  }
+ ],
+ "Barlow": [
+  {
+   "file": "Barlow-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "Barlow-Regular.ttf",
+   "weight": "400"
+  },
+  {
+   "file": "Barlow-SemiBold.ttf",
+   "weight": "600"
+  }
+ ],
+ "Barlow Condensed": [
+  {
+   "file": "BarlowCondensed-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "BarlowCondensed-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Dela Gothic One": [
+  {
+   "file": "DelaGothicOne-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "IM Fell English": [
+  {
+   "file": "IMFeENit28P.ttf",
+   "weight": "400"
+  }
+ ],
+ "Old Standard TT": [
+  {
+   "file": "OldStandard-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "OldStandard-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Cormorant Garamond": [
+  {
+   "file": "CormorantGaramond-wght.ttf",
+   "weight": "300 700"
+  }
+ ],
+ "Cinzel": [
+  {
+   "file": "Cinzel-wght.ttf",
+   "weight": "400 900"
+  }
+ ],
+ "Uncial Antiqua": [
+  {
+   "file": "UncialAntiqua-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Newsreader": [
+  {
+   "file": "Newsreader-opsz-wght.ttf",
+   "weight": "200 800"
+  }
+ ],
+ "Kalam": [
+  {
+   "file": "Kalam-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "Kalam-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Patrick Hand": [
+  {
+   "file": "PatrickHand-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Architects Daughter": [
+  {
+   "file": "ArchitectsDaughter-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Rajdhani": [
+  {
+   "file": "Rajdhani-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "Rajdhani-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Share Tech Mono": [
+  {
+   "file": "ShareTechMono-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Fraunces": [
+  {
+   "file": "Fraunces-SOFT-WONK-opsz-wght.ttf",
+   "weight": "100 900"
+  }
+ ],
+ "Bricolage Grotesque": [
+  {
+   "file": "BricolageGrotesque-opsz-wdth-wght.ttf",
+   "weight": "200 800"
+  }
+ ],
+ "Archivo": [
+  {
+   "file": "Archivo-wdth-wght.ttf",
+   "weight": "100 900"
+  }
+ ],
+ "League Gothic": [
+  {
+   "file": "LeagueGothic-wdth.ttf",
+   "weight": "400"
+  }
+ ],
+ "Alfa Slab One": [
+  {
+   "file": "AlfaSlabOne-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Courier Prime": [
+  {
+   "file": "CourierPrime-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "CourierPrime-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Big Shoulders Display": [
+  {
+   "file": "BigShouldersDisplay-wght.ttf",
+   "weight": "100 900"
+  }
+ ],
+ "Space Mono": [
+  {
+   "file": "SpaceMono-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "SpaceMono-Regular.ttf",
+   "weight": "400"
+  }
+ ],
+ "Silkscreen": [
+  {
+   "file": "Silkscreen-Bold.ttf",
+   "weight": "700"
+  },
+  {
+   "file": "Silkscreen-Regular.ttf",
+   "weight": "400"
+  }
+ ]
+}

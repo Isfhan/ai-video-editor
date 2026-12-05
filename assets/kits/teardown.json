@@ -16,7 +16,7 @@
  "accent3": "#FF6B3D",
  "accent3_ink": "#0D0E10",
  "title_font": "Inter",
- "body_font": "Mono",
+ "body_font": "IBM Plex Mono",
  "title_weight": 600,
  "body_weight": 500,
  "tracking": "-0.01em",

@@ -15,7 +15,7 @@
  "accent3": "#3D75FF",
  "accent3_ink": "#FFFFFF",
  "title_font": "TiltNeon",
- "body_font": "Inter",
+ "body_font": "Barlow Condensed",
  "title_weight": 400,
  "body_weight": 700,
  "line": 3,

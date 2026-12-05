@@ -16,9 +16,9 @@ Kit file (all keys optional except name; colours are #hex):
   "accent": "#FF48B0", "accent2": "#0078BF", "accent3": "#FFE800",
   "accent_ink": "#111111", "accent3_ink": "#111111",   text on accent / accent3 fills (optional: black or white is picked)
   "dark": false,                              true = light text on dark panels
-  "title_font": "Bricolage", "body_font": "Jost",     families (built-in: Poppins Inter PlayfairI Marker Hand Mono Bangers
-  "fonts": [{"family": "Bricolage", "src": "risograph/demo/fonts/Bricolage.ttf", "weight": "200 800"}],
-                                              Shrikhand Pixel Anton TiltNeon; others from the look's demo/fonts, OFL)
+  "title_font": "Bricolage Grotesque", "body_font": "Jost",   built-in: Poppins Inter PlayfairI Marker Hand Mono Bangers
+                                              Shrikhand Pixel Anton TiltNeon, or any family in assets/fonts/kits/fonts.json
+                                              (the looks' own OFL fonts; their files and weights are added automatically)
   "title_weight": 800, "body_weight": 600, "upper": false, "tracking": "0.02em",
   "line": 0, "line_color": "#1b1b1b", "radius": 6,    outline width / colour, corner radius of boxes
   "shadow": "offset",                         none | soft | hard | offset (accent2 offset, misregistered print) | glow
@@ -68,13 +68,46 @@ def load(slug: str) -> dict:
     return k
 
 
+KIT_FONTS = ve.ROOT / "assets" / "fonts" / "kits"     # the looks' own OFL fonts (fonts.json: family -> files + weights)
+
+
+def font_registry() -> dict:
+    f = KIT_FONTS / "fonts.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _families(k: dict) -> set:
+    return {k.get("title_font"), k.get("body_font")} - {None}
+
+
 def _font_files(k: dict) -> list[tuple[dict, Path]]:
-    out = []
-    for fd in k.get("fonts", []):
+    """(face, file) for every font of the kit that is not built into hyper.py."""
+    out, reg = [], font_registry()
+    for fam in sorted(_families(k)):
+        for face in reg.get(fam, []):
+            src = (KIT_FONTS / face["file"]).resolve()
+            if src.suffix.lower() in FONT_EXT and src.is_file() and KIT_FONTS.resolve() in src.parents:
+                out.append(({"family": fam, "weight": face["weight"]}, src))
+    for fd in k.get("fonts", []):                      # extra font files from the look's demo folder, if present
         src = (LEMO_STYLES / fd.get("src", "")).resolve()
         if src.suffix.lower() in FONT_EXT and src.is_file() and LEMO_STYLES.resolve() in src.parents:
             out.append((fd, src))
     return out
+
+
+def _weight(family: str | None, w) -> int:
+    """The nearest weight the font really has (no faked bold)."""
+    faces = font_registry().get(family or "")
+    if not faces:
+        return int(w)
+    best, w = None, int(w)
+    for face in faces:
+        lo, _, hi = str(face["weight"]).partition(" ")
+        lo, hi = int(lo), int(hi or lo)
+        cand = min(max(w, lo), hi)
+        if best is None or abs(cand - w) < abs(best - w):
+            best = cand
+    return best
 
 
 def copy_fonts(k: dict, hf: Path):
@@ -165,7 +198,8 @@ def css(k: dict) -> str:
     line, lc, r = int(k.get("line", 0)), k.get("line_color", ink), int(k.get("radius", 10))
     bd = f"{line}px solid {lc}" if line else "none"
     tf, bf = _fam(k, "title"), _fam(k, "body")
-    tw, bw = k.get("title_weight", 800), k.get("body_weight", 600)
+    tw = _weight(k.get("title_font"), k.get("title_weight", 800))
+    bw = _weight(k.get("body_font"), k.get("body_weight", 600))
     up = "uppercase" if k.get("upper") else "none"
     tr = k.get("tracking", "0")
     sh, sh_s = _shadow(k), _shadow(k, 6)
@@ -236,7 +270,7 @@ def css(k: dict) -> str:
 #prog {{ background: {a1} !important; height: 10px; }}
 .capin {{ {capbox} padding: 6px 28px; gap: 0 12px; }}
 .cw {{ color: {cink2} !important; text-shadow: {cshadow} !important; padding: 0 8px; border-radius: {max(4, crad // 2)}px; }}
-.cw.lat {{ font-family: {cfam}; font-weight: {tw if c.get("font") == "title" else max(600, int(bw))}; font-size: {csize}px; line-height: 1.35; text-transform: {cup}; }}
+.cw.lat {{ font-family: {cfam}; font-weight: {tw if c.get("font") == "title" else _weight(k.get("body_font"), max(600, int(bw)))}; font-size: {csize}px; line-height: 1.35; text-transform: {cup}; }}
 .cw.ur {{ font-size: 84px; line-height: 1.85; }}
 .cw.on {{ background: {chi}; color: {chik} !important; }}
 """ + (f"#spk-move video, .cutout video, .pipv video {{ filter: {spk}; }}\n" if spk else "") + _overlay_css(k.get("overlay"))
@@ -326,8 +360,8 @@ def check(slug: str) -> list[str]:
     if (k.get("overlay") or {}).get("kind", "none") not in OVERLAYS:
         p.append(f"overlay.kind: '{k['overlay'].get('kind')}' not allowed")
     for f in ("title_font", "body_font"):
-        if k.get(f) and k[f] not in FONT_NAMES and k[f] not in {d.get("family") for d in k.get("fonts", [])}:
-            p.append(f"{f}: '{k[f]}' is not a bundled font ({', '.join(sorted(FONT_NAMES))})")
+        if k.get(f) and k[f] not in FONT_NAMES | set(font_registry()) and k[f] not in {d.get("family") for d in k.get("fonts", [])}:
+            p.append(f"{f}: '{k[f]}' is not a bundled font ({', '.join(sorted(FONT_NAMES | set(font_registry())))})")
     for moment, evs in (k.get("vfx") or {}).items():
         if moment == "colors":
             continue

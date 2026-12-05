@@ -14,7 +14,7 @@
  "accent3": "#FFF6DC",
  "accent3_ink": "#090307",
  "title_font": "Anton",
- "body_font": "Inter",
+ "body_font": "Barlow Condensed",
  "title_weight": 400,
  "body_weight": 700,
  "upper": true,
