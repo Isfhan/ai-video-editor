@@ -93,8 +93,10 @@ def _part_index(project: str, name: str):
 
 
 def preview_video(project: str) -> Path | None:
-    p = WORK / project / "film" / "preview.mp4"
-    return p if p.exists() else None
+    """The newest playable preview: the animated film's preview, or the edit's draft (hyper <p> --draft
+    --out work/<p>/preview.mp4), so the whole edit can be watched inside the Studio."""
+    c = [p for p in (WORK / project / "film" / "preview.mp4", WORK / project / "preview.mp4") if p.exists()]
+    return max(c, key=lambda p: p.stat().st_mtime) if c else None
 
 
 def _port_open(port: int) -> bool:

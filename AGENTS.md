@@ -18,9 +18,9 @@ are the video editor. All tools are plain command-line programs, so any agent th
   `clean <project>` removes the work folder once the user is happy.
 - Always read and fix the transcript before designing the edit; you decide every effect from what is said.
 - Ask which edit style the user wants for every video (step 4) and show them the style board first.
-- Always build and look at snapshots (`--snap-only`) before rendering. Then **always open the browser preview
-  (`preview <name>`), give the user the link and wait for their OK before the final render** - every video, every
-  re-render. The overlap validator must be clean (no `OVERLAP` lines) and lint must show 0 errors.
+- Always build and look at snapshots (`--snap-only`) before rendering. Then **always give the user a playable
+  preview in the Studio (a draft render, step 6), point them to it and wait for their OK before the final render** -
+  every video, every part, every re-render. The overlap validator must be clean (no `OVERLAP` lines) and lint must show 0 errors.
 - Everything runs locally. Do not upload videos anywhere. Stock b-roll needs `PIXABAY_API_KEY` in `.env` -
   never print or commit it.
 - Do not install other third-party video plugins or agent skills without asking the user.
@@ -204,10 +204,13 @@ Style rules:
 `hyper <name> --snap-only` prints the planner report, runs the overlap validator and lint, and snapshots every
 layout. **Look at the snapshots and fix anything ugly** (cramped text, covered faces, bad b-roll). Add frames
 with `--snap 12.5,40` (edited-timeline seconds).
-**Browser preview:** `preview <name>` opens the live HyperFrames preview (free, local, at `127.0.0.1:3002`).
-Stop it with `preview <name> --stop`. The studio's step 4 shows the snapshots and links the live preview; tell the
-user with `studio <name> --say "Preview ready - tell me what to change or press Looks good"`, then wait for
-`feedback` (apply it, rebuild, say so) or `approve_render` before step 7.
+**Preview in the Studio:** once the snapshots look right, render a draft the user can play inside the Studio:
+`hyper <name> --draft --out work/<name>/preview.mp4` (for split videos: every part, `<name>-partN`; a few minutes
+each, run them in the background). The Studio's Preview step shows each part's snapshots and its draft video. Tell the
+user with `studio <name> --say "Preview ready - tell me what to change or click Make Final Videos"`, then wait for
+`feedback` (apply it, rebuild the snapshots and the draft, say so) or `approve_render` before step 7.
+Optional: `preview <name>` opens the HyperFrames live preview (`127.0.0.1:3002`, frame-by-frame scrubbing; stop it
+with `preview <name> --stop`). The Studio links it while it runs; it is not needed to watch the edit.
 
 ### 7. Render and verify
 `hyper <name>` writes `output/<name>/<name>_final.mp4` and `.srt` (GPU NVENC encoding when the NVIDIA driver is
