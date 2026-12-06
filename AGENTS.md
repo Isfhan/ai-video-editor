@@ -53,9 +53,10 @@ steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with c
   heavy commands on the project (hyper, transcribe, render, film-prep, film-render, matte, ...) exit with `STOPPED`.
 - **Projects menu** (top of the sidebar): the user can switch project, create one (**New Project**, makes `raw/<name>/`)
   or clear one. `project_opened` (`data.project`, `data.new`) = the Studio now shows that project: watch it instead
-  (`studio <data.project> --wait`) and start its workflow when its clips arrive. `project_cleared` = the user deleted the
-  project's working files (and the finished videos if `data.finished_videos_removed`): stop any job for it; its clips in
-  `raw/` are kept, so it starts again from step 0 when the user asks.
+  (`studio <data.project> --wait`) and start its workflow when its clips arrive. **Clear** asks the user what to keep
+  (finished videos, transcript + cuts, original clips; all kept by default) and always removes the edit (fx.json, style,
+  parts, snapshots, previews); removed videos and clips go to the Recycle Bin. `project_cleared` (`data.kept`) = stop
+  any job for it; it starts again from step 2 (transcript kept) or step 0 when the user asks. Never clear on your own.
 - Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
   too: everything the user says in chat counts the same.
 
