@@ -92,6 +92,8 @@ The Studio shows the same question in step 2 (event `split_chosen`, `data.parts`
 - No: `split <name> --parts 1` and continue with the full video.
 - A transcript or cut change in the Studio re-splits automatically (same number of parts); after a cut in chat run
   `split <name> --parts N` again.
+- A different number of parts moves every boundary: the old part folders (fx.json, snapshots, previews) are moved to
+  `work/<name>/old_parts/<time>-<N>parts/`, never deleted. Design the new parts again (an old fx.json can be a starting point).
 
 ### 4. Choose the mode and the style (ask the user, every video)
 Unless the user already said, **ask what to make and in which style before designing anything**, in the browser

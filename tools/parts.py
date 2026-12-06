@@ -18,12 +18,15 @@ import math
 import os
 import shutil
 import sys
+import threading
+import time
 from pathlib import Path
 
 import ve
 
 WORK, OUT = ve.WORK, ve.OUT
 SENTENCE_END = tuple(".?!۔؟।")
+_LOCK = threading.Lock()          # the Studio may send several split clicks at once: apply them one by one
 
 
 def max_part() -> float:
@@ -111,19 +114,39 @@ def _link(src: Path, dst: Path):
         shutil.copy2(src, dst)
 
 
+def _archive(project: str, d: Path, stamp: str):
+    """Move a part folder of an older split to work/<project>/old_parts/<stamp>/ (never delete an edit plan)."""
+    dest = WORK / project / "old_parts" / stamp / d.name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        d.replace(dest)
+    except OSError:
+        shutil.copytree(d, dest, dirs_exist_ok=True)
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def apply(project: str, n: int | None = None) -> dict:
     """Split (n >= 2) or keep the full length (n == 1). Safe to run again after the cut changes."""
+    with _LOCK:
+        return _apply(project, n)
+
+
+def _apply(project: str, n: int | None = None) -> dict:
     wd, edl, tr = _load(project)
     old = split_info(project) or {}
     if n is not None and int(n) <= 1:
         p = {"parts": 1, "kept": round(edl["kept_duration"], 2), "lengths": [round(edl["kept_duration"], 2)], "ranges": []}
     else:
         p = plan(project, n)
-    # part folders of an older split with more parts are only working files: remove them (outputs stay)
-    for i in range(p["parts"] + 1 if p["parts"] > 1 else 1, max(old.get("parts", 1), 1) + 1):
-        d = WORK / part_name(project, i)
-        if d.is_dir() and (d / "part.json").exists():
-            shutil.rmtree(d, ignore_errors=True)
+    # A new number of parts moves every boundary: the old part folders (their fx.json, snapshots, previews) are
+    # moved to work/<project>/old_parts/ so a click never loses an edit. Same number (a re-split after a cut):
+    # the folders stay and only their cut is updated below.
+    if p["parts"] != old.get("parts", 1):
+        stamp = time.strftime("%Y%m%d-%H%M%S") + f"-{old.get('parts', 1)}parts"
+        for i in range(1, max(old.get("parts", 1), p["parts"], 1) + 1):
+            d = WORK / part_name(project, i)
+            if d.is_dir() and (d / "part.json").exists():
+                _archive(project, d, stamp)
     ve.save_json(wd / "split.json", p)
     if p["parts"] <= 1:
         return p
