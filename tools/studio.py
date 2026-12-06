@@ -6,7 +6,9 @@
                                             transcript_edited, cut_edited, split_chosen, style_chosen, feedback,
                                             approve_render, clips_added (video files dropped on the page: run prepare),
                                             stop (the user clicked Stop: end running jobs, start nothing new),
-                                            resume (the user clicked Continue)
+                                            resume (the user clicked Continue),
+                                            project_opened (the page now shows data.project: follow it),
+                                            project_cleared (work files of the project deleted; raw/ kept)
     ve.py studio <project> --events        print the actions not read yet (no waiting)
     ve.py studio <project> --resume        clear a Stop (when the user says in chat to go on)
 
@@ -193,6 +195,66 @@ def state(project: str) -> dict:
             "feedback": feedback[-12:], "split": split, "parts": plist, "stopped": stopped(project)}
 
 
+# ------------------------------------------------------------------------------------------------- projects
+def projects(current: str) -> list:
+    """Projects in raw/ for the project menu (part folders are not projects)."""
+    out = []
+    for d in sorted((p for p in RAW.iterdir() if p.is_dir()), key=lambda p: p.name.lower()) if RAW.is_dir() else []:
+        wd = WORK / d.name
+        st = ("finished" if (ve.OUT / d.name).is_dir() and any((ve.OUT / d.name).glob("*.mp4")) else
+              "edited" if (wd / "fx.json").exists() or any(WORK.glob(d.name + "-part*/fx.json")) else
+              "transcribed" if (wd / "transcript.json").exists() else
+              "new" if not ve.project_clips(d.name) else "clips")
+        out.append({"name": d.name, "clips": len(ve.project_clips(d.name)), "state": st, "current": d.name == current})
+    return out
+
+
+def _part_dirs(project: str) -> list:
+    """work/<project>-partN folders that belong to this project."""
+    out = []
+    for d in WORK.glob(project + "-part*"):
+        try:
+            if d.is_dir() and json.loads((d / "part.json").read_text(encoding="utf-8")).get("parent") == project:
+                out.append(d)
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def new_project(current: str, name: str) -> dict:
+    name = re.sub(r"[^\w\-]+", "-", str(name).strip()).strip("-")[:60]
+    if not name:
+        raise ValueError("type a name for the project")
+    name = ve.safe_name(name)
+    if (RAW / name).exists():
+        raise ValueError(f"a project called {name} already exists")
+    (RAW / name).mkdir(parents=True)
+    return open_project(current, name, new=True)
+
+
+def open_project(current: str, name: str, new: bool = False) -> dict:
+    name = ve.safe_name(str(name))
+    if not (RAW / name).is_dir():
+        raise ValueError("no such project")
+    if name != current:
+        log_event(current, "project_opened", {"project": name, "new": new})   # the agent watching this project follows
+        log_event(name, "project_opened", {"project": name, "new": new})
+    return {"open": name}
+
+
+def clear_project(project: str, finished: bool = False) -> dict:
+    """Remove the project's working files (work/<p>, its parts) and, if asked, its finished videos. raw/ is never touched."""
+    import shutil
+    freed = 0
+    dirs = [WORK / project] + _part_dirs(project) + ([ve.OUT / project] if finished else [])
+    for d in dirs:
+        if d.is_dir():
+            freed += sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
+            shutil.rmtree(d, ignore_errors=True)
+    log_event(project, "project_cleared", {"finished_videos_removed": bool(finished)})
+    return {"freed_mb": round(freed / 1e6)}
+
+
 # ------------------------------------------------------------------------------------------------- actions
 MAX_CLIP = 50 * 1024 ** 3
 
@@ -318,6 +380,12 @@ def api_post(project: str, path: str, d: dict):
             raise ValueError("empty message")
         log_event(project, "feedback", {"text": text})
         return {"ok": True}
+    if path == "/api/project/new":
+        return new_project(project, d.get("name", ""))
+    if path == "/api/project/open":
+        return open_project(project, d.get("name", ""))
+    if path == "/api/project/clear":
+        return clear_project(project, bool(d.get("finished")))
     if path == "/api/stop":
         log_event(project, "stop", {})
         say(project, "Stopped. Your agent will not do anything more until you click Continue or ask for something.")
@@ -342,7 +410,21 @@ html,body{height:100%;overflow:hidden}
 .app.collapsed .side{visibility:hidden;border-right-color:transparent;transition:visibility 0s .28s}
 #sbt{margin-left:-6px}#sbt[aria-expanded=false]{color:var(--txt)}
 .side{grid-area:side;background:var(--side);border-right:1px solid var(--sep);display:flex;flex-direction:column;padding:12px 10px;overflow:hidden auto;min-width:0;white-space:nowrap}
-.appid{display:flex;gap:10px;align-items:center;padding:4px 8px 14px}
+.appid{display:flex;gap:10px;align-items:center;width:calc(100% - 4px);margin:0 2px 10px;padding:6px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.appid:hover,.appid[aria-expanded="true"]{background:var(--fill2)}
+.appid .pn{min-width:0;flex:1}.appid .pn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appid .chev{width:14px;height:14px;color:var(--txt3);flex:none}
+.side{position:relative}
+.menu{position:fixed;z-index:30;left:10px;top:56px;width:min(300px,calc(100vw - 20px));box-sizing:border-box;padding:5px;border-radius:10px;background:var(--win);box-shadow:0 12px 36px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.25);max-height:60vh;overflow:auto}
+.menu .mh{font-size:11px;font-weight:600;color:var(--txt3);padding:6px 9px 4px}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 9px;border:0;border-radius:6px;background:none;color:var(--txt);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--blue);color:#fff;outline:none}
+.menu button:hover small,.menu button:focus-visible small{color:rgba(255,255,255,.8)}
+.menu button .ck{width:14px;flex:none;color:var(--blue-txt)}.menu button:hover .ck{color:#fff}
+.menu button .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu small{font-size:11px;color:var(--txt3)}
+.menu hr{border:0;border-top:1px solid var(--sep);margin:5px 4px}
+.menu button.red{color:#e5484d}.menu button.red:hover{background:#e5484d;color:#fff}
 .icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(180deg,#48484a,#1c1c1e);display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .icon svg{width:18px;height:18px}
 .appid b{font-size:13.5px;display:block;line-height:1.2}.appid span{font-size:11.5px;color:var(--txt2)}
@@ -362,13 +444,17 @@ html,body{height:100%;overflow:hidden}
 .act span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act .spin{width:12px;height:12px}
 .act.stopped{color:var(--txt)}
-#stopb{gap:6px}#stopb svg{width:13px;height:13px}
-#stopdlg{width:min(300px,calc(100vw - 40px));border:0;border-radius:12px;padding:20px 18px 16px;background:var(--win);color:var(--txt);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.25)}
-#stopdlg::backdrop{background:rgba(0,0,0,.25)}
-#stopdlg .dico{width:44px;height:44px;margin:0 auto 10px;border-radius:11px;display:grid;place-items:center;background:var(--fill2);color:#e5484d}
-#stopdlg .dico svg{width:22px;height:22px}
-#stopdlg h2{font-size:14px;font-weight:600;margin:0 0 6px}#stopdlg p{font-size:12px;line-height:1.45;color:var(--txt2);margin:0 0 16px}
-#stopdlg .dbtn{display:flex;gap:8px}#stopdlg .dbtn .btn{flex:1;justify-content:center}
+#stopb[hidden]{display:none}#stopb{gap:6px}#stopb svg{width:13px;height:13px}
+dialog.alert{width:min(300px,calc(100vw - 40px));border:0;border-radius:12px;padding:20px 18px 16px;background:var(--win);color:var(--txt);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.25)}
+dialog.alert::backdrop{background:rgba(0,0,0,.25)}
+dialog.alert .dico{width:44px;height:44px;margin:0 auto 10px;border-radius:11px;display:grid;place-items:center;background:var(--fill2);color:#e5484d}
+dialog.alert .dico svg{width:22px;height:22px}
+dialog.alert h2{font-size:14px;font-weight:600;margin:0 0 6px}dialog.alert p{font-size:12px;line-height:1.45;color:var(--txt2);margin:0 0 16px}
+dialog.alert .dbtn{display:flex;gap:8px}dialog.alert .dbtn .btn{flex:1;justify-content:center}
+dialog.alert .dico.blue{color:var(--blue-txt)}
+dialog.alert input[type=text]{width:100%;box-sizing:border-box;margin:0 0 4px;font:inherit;font-size:13px;color:var(--txt)}
+dialog.alert .err{color:#e5484d;min-height:16px;margin:2px 0 10px;font-size:11.5px}
+dialog.alert .ckl{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;margin:0 0 16px;cursor:pointer}
 .btn.primary.danger{background:#e5484d;border-color:#e5484d}.btn.primary.danger:hover{background:#d93c41}
 .tbr{display:flex;align-items:center;gap:6px;flex:none}
 main{grid-area:main;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--win)}
@@ -450,7 +536,8 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 </style></head><body>
 <div class="app">
  <aside class="side" id="side">
-  <div class="appid"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div><b>Video Editor</b><span>with your AI agent</span></div></div>
+  <button class="appid" id="projb" type="button" aria-haspopup="menu" aria-expanded="false" title="Projects"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div class="pn"><b>__PROJECT__</b><span>Video Editor · Projects</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button>
+  <div class="menu" id="pmenu" role="menu" hidden></div>
   <div class="sh">Steps</div><div id="steps"></div>
   <div id="partsnav"></div>
   <div class="sfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Everything stays on this computer</div>
@@ -461,9 +548,17 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
  <main><div id="view"></div><div class="foot" id="foot"></div></main>
  <nav class="tabbar" id="tabs" aria-label="Steps"></nav>
 </div>
-<dialog id="stopdlg" aria-labelledby="stoph"><div class="dico"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg></div>
+<dialog class="alert" id="stopdlg" aria-labelledby="stoph"><div class="dico"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg></div>
  <h2 id="stoph">Stop your agent?</h2><p>Anything it is building or rendering for this video is stopped, and it starts nothing new until you click Continue. Finished videos and your edits are kept.</p>
  <div class="dbtn"><button class="btn" id="stopno" autofocus>Cancel</button><button class="btn primary danger" id="stopyes">Stop</button></div></dialog>
+<dialog class="alert" id="newdlg" aria-labelledby="newh"><form method="dialog" id="newf"><div class="dico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></div>
+ <h2 id="newh">New Project</h2><p>One project is one video. Give it a short name, then drop its clips on the window.</p>
+ <input id="newn" type="text" placeholder="e.g. python-tips" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Project name"><p class="err" id="newe"></p>
+ <div class="dbtn"><button class="btn" type="button" id="newno">Cancel</button><button class="btn primary" type="submit" id="newyes">Create</button></div></form></dialog>
+<dialog class="alert" id="clrdlg" aria-labelledby="clrh"><div class="dico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg></div>
+ <h2 id="clrh">Clear this project?</h2><p>Deletes the transcript, cuts, style, edits and previews of <b id="clrp"></b> so you can start again. Your original clips stay in raw/. This cannot be undone.</p>
+ <label class="ckl"><input type="checkbox" class="chk" id="clrf"> Also delete the finished videos</label>
+ <div class="dbtn"><button class="btn" id="clrno" autofocus>Cancel</button><button class="btn primary danger" id="clryes">Clear</button></div></dialog>
 <input type="file" id="pick" accept="video/*,.mkv,.mts" multiple hidden>
 <div class="dropov" id="dropov"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><b>Drop to add these clips</b><span>They are copied into raw/__PROJECT__/</span></div></div>
 <div class="up" id="up"><b id="upn"></b><div class="bar"><i id="upb"></i></div><small id="ups"></small></div>
@@ -503,7 +598,7 @@ function nav(){
  const sb=$("#stopb");sb.hidden=!S.clips.length;sb.classList.toggle("primary",S.stopped);$("#act").classList.toggle("stopped",S.stopped);
  sb.innerHTML=S.stopped?svg("play","")+"Continue":svg("stop","")+"Stop";sb.title=S.stopped?"Let your agent go on":"Stop your agent: nothing more is built or rendered until you continue";
  const run=async()=>{sb.disabled=true;try{await post(S.stopped?"/api/resume":"/api/stop");toast(S.stopped?"Your agent will continue.":"Stopped. Your agent will not do anything more until you click Continue.")}catch(e){toast("Could not reach the Studio: "+e.message)}sb.disabled=false;load(true)};
- const dl=$("#stopdlg");sb.onclick=()=>{if(S.stopped)return run();dl.showModal()};
+ const dl=$("dialog.alert");sb.onclick=()=>{if(S.stopped)return run();dl.showModal()};
  $("#stopno").onclick=()=>dl.close();$("#stopyes").onclick=()=>{dl.close();run()}}
 function go(k){cur=k;draw(true);$("#view").scrollTop=0;if(jump){const e=document.getElementById("part"+jump);if(e)e.scrollIntoView({block:"start"});jump=null}}
 function pickStep(){const n=need();if(n)return n[0];for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
@@ -606,6 +701,25 @@ async function addFiles(fs){const ok=fs.filter(f=>VEXT.test(f.name)),bad=fs.leng
  toast(err?`Could not add ${ok[done.length].name}: ${err}`:`Added ${done.length} clip${done.length>1?"s":""}${bad?` (${bad} other file${bad>1?"s":""} skipped)`:""}. Your agent prepares the video again.`);load(true)}
 // collapsible sidebar (remembered; Control-Command-S on a Mac, Ctrl+Alt+S elsewhere, like the View menu of a Mac app)
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform),KEY=MAC?"⌃⌘S":"Ctrl+Alt+S";
+/* ---- projects: switch, new, clear ---- */
+const pm=$("#pmenu"),pb=$("#projb");
+function closeMenu(){pm.hidden=true;pb.setAttribute("aria-expanded","false")}
+const PST={new:"no clips yet",clips:"clips added",transcribed:"in progress",edited:"in progress",finished:"finished"};
+pb.onclick=async e=>{e.stopPropagation();if(!pm.hidden)return closeMenu();let L=[];try{L=await (await fetch("/api/projects")).json()}catch(_){}
+ pm.innerHTML=`<div class="mh">Projects</div>`+L.map(p=>`<button role="menuitem" data-open="${E(p.name)}"><span class="ck">${p.current?svg("check",""):""}</span><span class="nm">${E(p.name)}</span><small>${PST[p.state]||""}</small></button>`).join("")+
+  `<hr><button role="menuitem" id="mnew"><span class="ck"></span><span class="nm">New Project…</span></button><button role="menuitem" class="red" id="mclr"><span class="ck"></span><span class="nm">Clear This Project…</span></button>`;
+ pm.hidden=false;pb.setAttribute("aria-expanded","true");(pm.querySelector("[data-open]:not(:has(svg))")||pm.querySelector("button")).focus();
+ pm.querySelectorAll("[data-open]").forEach(b=>b.onclick=async()=>{closeMenu();if(b.dataset.open==S.project)return;try{await post("/api/project/open",{name:b.dataset.open});location.reload()}catch(e){toast("Could not open it: "+e.message)}});
+ $("#mnew").onclick=()=>{closeMenu();$("#newn").value="";$("#newe").textContent="";$("#newdlg").showModal()};
+ $("#mclr").onclick=()=>{closeMenu();$("#clrp").textContent=S.project;$("#clrf").checked=false;$("#clrdlg").showModal()}};
+addEventListener("click",e=>{if(!pm.hidden&&!pm.contains(e.target))closeMenu()});
+pm.addEventListener("keydown",e=>{const b=[...pm.querySelectorAll("button")],i=b.indexOf(document.activeElement);
+ if(e.key=="Escape"){closeMenu();pb.focus()}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();b[(i+(e.key=="ArrowDown"?1:b.length-1))%b.length].focus()}});
+$("#newno").onclick=()=>$("#newdlg").close();
+$("#newf").onsubmit=async e=>{e.preventDefault();const n=$("#newn").value.trim();if(!n){$("#newe").textContent="Type a name first.";return}
+ $("#newyes").disabled=true;try{await post("/api/project/new",{name:n});location.reload()}catch(x){let m=x.message;try{m=JSON.parse(m).error}catch(_){}$("#newe").textContent=m;$("#newyes").disabled=false}};
+$("#clrno").onclick=()=>$("#clrdlg").close();
+$("#clryes").onclick=async()=>{const b=$("#clryes");b.disabled=true;try{const r=await post("/api/project/clear",{finished:$("#clrf").checked});$("#clrdlg").close();toast(`Cleared. ${r.freed_mb} MB freed; your clips are still here.`);cur=null;await load(true)}catch(x){toast("Could not clear: "+x.message)}b.disabled=false};
 function setSide(open,save){$(".app").classList.toggle("collapsed",!open);const b=$("#sbt");b.setAttribute("aria-expanded",open);
  b.title=(open?"Hide Sidebar":"Show Sidebar")+" ("+KEY+")";b.setAttribute("aria-label",open?"Hide sidebar":"Show sidebar");if(save)localStorage.setItem("ve-sidebar",open?"open":"closed")}
 $("#sbt").onclick=()=>setSide($(".app").classList.contains("collapsed"),true);

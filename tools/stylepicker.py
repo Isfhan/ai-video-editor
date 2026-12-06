@@ -227,7 +227,26 @@ $("#q").oninput=render;$("#cat").onchange=render;setMode(mode);
 </script></body></html>"""
 
 
+CUR = {"project": ""}      # the project the page shows; the Studio's project menu can switch it while running
+
+
+def switch_project(project: str):
+    """Show another project (Studio project menu): the page, the API and the look previews follow it."""
+    import threading
+    CUR["project"] = project
+    try:
+        pid, _, port = PIDFILE.read_text().split()
+        if int(pid) == os.getpid():
+            PIDFILE.write_text(f"{pid} {project} {port}")
+    except Exception:  # noqa: BLE001
+        pass
+    _LOOKS["error"] = None
+    threading.Thread(target=_build_looks, args=(project,), daemon=True).start()
+
+
 def make_handler(project: str):
+    CUR["project"] = project
+
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -298,9 +317,12 @@ def make_handler(project: str):
             if not self._local():
                 return self._send(403, b"forbidden", "text/plain")
             path = unquote(urlparse(self.path).path)
+            project = CUR["project"]
             import studio
             if path in ("/", "/studio"):
                 return self._send(200, studio.page(project).encode("utf-8"))
+            if path == "/api/projects":
+                return self._send(200, json.dumps(studio.projects(project), ensure_ascii=False).encode("utf-8"), "application/json")
             if path == "/api/state":
                 return self._send(200, json.dumps(studio.state(project), ensure_ascii=False).encode("utf-8"), "application/json")
             if path.startswith("/media/"):
@@ -342,6 +364,7 @@ def make_handler(project: str):
             self._send(404, b"not found", "text/plain")
 
         def do_POST(self):
+            project = CUR["project"]
             if urlparse(self.path).path == "/api/clip":  # a video file dropped on the Studio page
                 if not self._local() or (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/octet-stream":
                     return self._send(403, b"forbidden", "text/plain")
@@ -361,7 +384,10 @@ def make_handler(project: str):
                 try:
                     n = int(self.headers.get("Content-Length", "0"))
                     d = json.loads(self.rfile.read(min(n, 200000)) or b"{}")
-                    return self._send(200, json.dumps(studio.api_post(project, path, d)).encode(), "application/json")
+                    r = studio.api_post(project, path, d)
+                    if isinstance(r, dict) and r.get("open"):
+                        switch_project(r["open"])
+                    return self._send(200, json.dumps(r).encode(), "application/json")
                 except KeyError:
                     return self._send(404, b"not found", "text/plain")
                 except Exception as e:  # noqa: BLE001
