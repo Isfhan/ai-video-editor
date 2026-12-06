@@ -474,9 +474,14 @@ html,body{height:100%;overflow:hidden}
 .app.collapsed .side{visibility:hidden;border-right-color:transparent;transition:visibility 0s .28s}
 #sbt{margin-left:-6px}#sbt[aria-expanded=false]{color:var(--txt)}
 .side{grid-area:side;background:var(--side);border-right:1px solid var(--sep);display:flex;flex-direction:column;padding:12px 10px;overflow:hidden auto;min-width:0;white-space:nowrap}
-.appid{display:flex;gap:10px;align-items:center;width:calc(100% - 4px);margin:0 2px 10px;padding:6px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.projrow{display:flex;align-items:center;gap:2px;margin:0 0 10px}
+.pact{display:flex;gap:0;flex:none}
+.pbtn{width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--txt3);display:grid;place-items:center;cursor:pointer;padding:0}
+.pbtn svg{width:15px;height:15px}.pbtn:hover{background:var(--fill2);color:var(--txt)}.pbtn.red:hover{color:#e5484d}
+.pbtn:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.appid{display:flex;gap:10px;align-items:center;flex:1;min-width:0;margin:0;padding:6px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .appid:hover,.appid[aria-expanded="true"]{background:var(--fill2)}
-.appid .pn{min-width:0;flex:1}.appid .pn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appid .pn{min-width:0;flex:1}.appid .pn b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .appid .chev{width:14px;height:14px;color:var(--txt3);flex:none}
 #projm{display:none}
 .menu{position:fixed;z-index:30;left:10px;top:56px;width:min(300px,calc(100vw - 20px));box-sizing:border-box;padding:5px;border-radius:10px;background:var(--win);box-shadow:0 12px 36px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.25);max-height:60vh;overflow:auto}
@@ -607,7 +612,8 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 </style></head><body>
 <div class="app">
  <aside class="side" id="side">
-  <button class="appid" id="projb" type="button" aria-haspopup="menu" aria-expanded="false" title="Projects"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div class="pn"><b>__PROJECT__</b><span>Video Editor · Projects</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button>
+  <div class="projrow"><button class="appid" id="projb" type="button" aria-haspopup="menu" aria-expanded="false" title="Projects"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div class="pn"><b>__PROJECT__</b><span>Video Editor · Projects</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button>
+  <div class="pact"><button class="pbtn" id="pclr" type="button" title="Clear project: start again (keeps your clips)" aria-label="Clear project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button><button class="pbtn red" id="pdel" type="button" title="Delete project" aria-label="Delete project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg></button></div></div>
   <div class="sh">Steps</div><div id="steps"></div>
   <div id="partsnav"></div>
   <div class="sfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Everything stays on this computer</div>
@@ -785,7 +791,7 @@ async function openMenu(e,btn){e.stopPropagation();if(!pm.hidden)return closeMen
  pm.querySelectorAll("[data-open]").forEach(b=>b.onclick=async()=>{closeMenu();if(b.dataset.open==S.project)return;try{await post("/api/project/open",{name:b.dataset.open});location.reload()}catch(e){toast("Could not open it: "+e.message)}});
  $("#mnew").onclick=()=>{closeMenu();$("#newn").value="";$("#newe").textContent="";$("#newdlg").showModal()};
  $("#mclr").onclick=()=>{closeMenu();openClear(false)};$("#mdel").onclick=()=>{closeMenu();openClear(true)}}
-let delMode=false;
+let delMode=false;$("#pclr").onclick=()=>openClear(false);$("#pdel").onclick=()=>openClear(true);
 async function openClear(del){delMode=del;let I;try{I=await post("/api/project/clearinfo")}catch(e){return toast("Could not read the project: "+e.message)}
  const mb=m=>m>=1000?(m/1000).toFixed(1)+" GB":m+" MB",row=(id,on,t,d,gone)=>`<label data-gone="${E(gone)}"><input type="checkbox" class="chk" id="${id}" ${on?"checked":""}><span>Keep ${t}<small>${d}</small></span></label>`;
  $("#clrp").textContent=I.project;
