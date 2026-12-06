@@ -24,6 +24,9 @@ are the video editor. All tools are plain command-line programs, so any agent th
 - Everything runs locally. Do not upload videos anywhere. Stock b-roll needs `PIXABAY_API_KEY` in `.env` -
   never print or commit it.
 - Do not install other third-party video plugins or agent skills without asking the user.
+- **Changelog:** every change to the repository (code, docs, styles, config) gets a short line in `CHANGELOG.md`
+  under today's date (`### Added` / `### Changed` / `### Fixed` / `### Removed`, newest day first), in the same commit.
+  Plain words, what the user notices. Edits of a user's video (work/, output/) are not logged.
 
 ## How to run the tools
 From the repository root:
@@ -335,6 +338,7 @@ is the user's call.
 - `tools/studio.py` - the browser Studio (`studio`; served by the same local server as the picker)
 - `tools/look.py` - colour grades, DSLR light, background blur / swap, studio voice (`looks`, `voice`)
 - `tools/hf_template/` - HyperFrames project template (pins `hyperframes@0.9.69`)
+- `CHANGELOG.md` - what changed, newest first (keep it updated, see Rules)
 - `config.json` - shared defaults; `config.local.json` - personal overrides (git-ignored)
 - `assets/` - fonts (OFL), icons (simple-icons, CC0), sfx (Pixabay), shaders (MIT), user folders: logo/, music/,
   intro/, outro/

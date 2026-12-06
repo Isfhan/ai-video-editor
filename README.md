@@ -42,18 +42,21 @@ runs a health check. It is safe to run again. Details and troubleshooting: [SETU
 You only talk to your AI agent, and you follow along in the **Studio**, a page in your browser
 (`127.0.0.1:3003`). The agent runs every command for you.
 
-1. **Make a project.** Say: *"new project my-first-video"*. A folder `raw\my-first-video\` appears.
-2. **Add your clips.** Copy your video file(s) into that folder. Several clips are joined in name order.
-3. **Start.** Say: *"edit my-first-video"*. The Studio opens and shows what the agent is doing right now.
-   Its five steps:
+1. **Open the Studio.** Say: *"open the studio"*. With no project open it shows the **New Project** screen.
+2. **Make a project.** Type a name first (*my-first-video*) and press **Create**. Then drag your video clips
+   onto the window or press **Choose Files…**. Several clips are joined in name order. (In chat:
+   *"new project my-first-video"*, then copy the clips into `raw\my-first-video\`.)
+3. **Press Next.** Every step has a **Next** button at the bottom. On the Video step it joins your clips and
+   transcribes the speech by itself (a few minutes), then the agent fixes the transcript. You can still
+   **Add Clips** before that. The five steps:
 
    | step | what you do |
    |---|---|
-   | **1 Video** | watch your joined clips |
-   | **2 Words & cuts** | fix any wrong word (they become your subtitles); every line is ticked, untick a line to cut it; over 3 minutes? split it into parts for Reels/Shorts with one click |
-   | **3 Style & look** | choose **Edit my video** or **Animated film**, a style, then colour, light, background and voice, each previewed on your own video |
-   | **4 Preview & changes** | watch the snapshots and the live preview, write what should change, press **Looks good** |
-   | **5 Final video** | play and download it |
+   | **1 Video** | watch your joined clips, add more, press **Next** |
+   | **2 Words & Cuts** | fix any wrong word (they become your subtitles); every line is ticked, untick a line to cut it, then **Save Changes**. Over 3 minutes? Pick a number of parts for Reels/Shorts (or **Full length**) and press **Apply** |
+   | **3 Style** | choose **Edit my video** or **Animated film**, a style, then colour, light, background and voice, each previewed on your own video |
+   | **4 Preview** | watch the snapshots and the preview video, write what should change (**Send to Agent**), or press **Make Final Video** |
+   | **5 Export** | play and download it |
 
    ![Words & cuts: fix the words and choose what stays](docs/images/studio-cuts.jpg)
 
@@ -66,6 +69,16 @@ You only talk to your AI agent, and you follow along in the **Studio**, a page i
    Say *"clean my-first-video"* to delete the big working files.
 
 Not sure in step 3? Keep the first options: they always look good.
+
+**Also in the Studio:**
+- **Stop** (toolbar) pauses the agent after you confirm: any render or transcription for the project ends and
+  nothing new starts until you press **Continue** (or send a change request).
+- **Projects** (the Project pop-up at the top of the sidebar; the folder button on phones): switch to another
+  project, **New Project…**, **Clear This Project…** (start the edit again; you choose whether finished videos
+  and the transcript stay; your clips always stay) or **Delete This Project…** (the project and its clips).
+  Everything removed goes to the Recycle Bin, so a mistake can be undone.
+- Long videos split into parts keep earlier work: if you change the number of parts, the old part edits are
+  moved to `work\<project>\old_parts\`, never deleted.
 
 ### What it does to your footage and sound (Edit my video)
 - **Colour grade:** natural (default), warm, cool / tech, cinematic, bright & airy, moody, vivid.
@@ -103,6 +116,7 @@ good model.
 | `AGENTS.md` | **The editing playbook.** Every agent reads it (`CLAUDE.md` / `GEMINI.md` just import it). |
 | `SETUP.md`, `setup.ps1` | Installation for people and for agents. |
 | `SECURITY.md` | What stays on your PC and how the tool protects you. |
+| `CHANGELOG.md` | What changed, newest first. |
 | `tools/ve.py` | Main command-line tool: projects, transcribe, fix, cut, render, doctor. |
 | `tools/hyper.py` | Motion edit engine: layouts, themes, captions, overlays, overlap check, preview, render. |
 | `tools/mg.py` | Animated explainer templates (flow, timeline, bars, code editor, phone, ...). |
@@ -174,7 +188,7 @@ Copy these three files yourself when you move to a new computer; they are never 
 | `hyper <name> --snap-only` | Build the edit and take snapshots (no render) |
 | `preview <name>` | Live browser preview at `127.0.0.1:3002` |
 | `hyper <name>` | Final render to `output/<name>/` |
-| `studio <name>` | The Studio at `127.0.0.1:3003`: every step in the browser (agents: `--say`, `--wait`) |
+| `studio [<name>]` | The Studio at `127.0.0.1:3003`: every step in the browser; no name = the New Project screen (agents: `--say`, `--wait`, `--events`, `--resume`) |
 | `pick-style <name>` | Browser picker at `127.0.0.1:3003`: mode (edit / animated film), style (10 kits + 99 film looks), colour / light / background / voice |
 | `looks <name>` | Preview every colour grade, light and background on a frame of your video |
 | `voice <name>` | Before/after sample of the studio voice cleanup |
