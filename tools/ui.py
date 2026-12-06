@@ -72,7 +72,7 @@ select{padding-right:28px;appearance:none;cursor:pointer;
 .seg button{border:0;background:none;padding:4px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--txt)}
 .seg button:hover{background:var(--hover)}
 .seg button.on{background:var(--seg-on);box-shadow:var(--shadow-ctl)}
-.chk{appearance:none;width:16px;height:16px;margin:0;border-radius:4px;background:var(--ctl);box-shadow:var(--shadow-ctl);cursor:pointer;display:inline-grid;place-items:center;flex:none}
+.chk{appearance:none;width:16px;height:16px;min-height:0;padding:0;margin:0;border-radius:4px;background:var(--ctl);box-shadow:inset 0 0 0 1.5px rgba(128,128,128,.6);cursor:pointer;display:inline-grid;place-items:center;flex:none}
 .chk:checked{background:var(--blue);box-shadow:none}
 .chk:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.5px,-1px)}
 .muted{color:var(--txt2)}
