@@ -174,7 +174,7 @@ def parent_file(name: str, fname: str) -> Path | None:
     return f if f.exists() else None
 
 
-def final_path(name: str, kind: str = "final", ext: str = ".mp4") -> Path:
+def final_path(name: str, kind: str = "final", ext: str = ".mp4", create: bool = True) -> Path:
     """output path of a finished video: output/<p>/<p>_final.mp4, or for a part output/<parent>/<parent>_part2.mp4."""
     pi = part_info(name)
     if pi:
@@ -183,7 +183,8 @@ def final_path(name: str, kind: str = "final", ext: str = ".mp4") -> Path:
     else:
         d = OUT / name
         stem = f"{name}_{kind}"
-    d.mkdir(parents=True, exist_ok=True)
+    if create:
+        d.mkdir(parents=True, exist_ok=True)
     return d / f"{stem}{ext}"
 
 

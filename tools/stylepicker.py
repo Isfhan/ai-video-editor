@@ -233,15 +233,17 @@ CUR = {"project": ""}      # the project the page shows; the Studio's project me
 def switch_project(project: str):
     """Show another project (Studio project menu): the page, the API and the look previews follow it."""
     import threading
+    if CUR["project"]:
+        CUR["last"] = CUR["project"]      # "" = no project (it was deleted): the page shows the New Project screen
     CUR["project"] = project
     try:
-        pid, _, port = PIDFILE.read_text().split()
-        if int(pid) == os.getpid():
-            PIDFILE.write_text(f"{pid} {project} {port}")
+        pid, _, port = PIDFILE.read_text().split()      # pid = the launcher's (the venv python starts a child)
+        PIDFILE.write_text(f"{pid} {project or '-'} {port}")
     except Exception:  # noqa: BLE001
         pass
     _LOOKS["error"] = None
-    threading.Thread(target=_build_looks, args=(project,), daemon=True).start()
+    if project:
+        threading.Thread(target=_build_looks, args=(project,), daemon=True).start()
 
 
 def make_handler(project: str):
@@ -319,6 +321,10 @@ def make_handler(project: str):
             path = unquote(urlparse(self.path).path)
             project = CUR["project"]
             import studio
+            if not project and path in ("/", "/studio", "/style", "/index.html"):
+                return self._send(200, studio.home_page().encode("utf-8"))
+            if not project and path == "/api/state":
+                return self._send(200, b'{"home": true}', "application/json")
             if path in ("/", "/studio"):
                 return self._send(200, studio.page(project).encode("utf-8"))
             if path == "/api/projects":
@@ -365,6 +371,9 @@ def make_handler(project: str):
 
         def do_POST(self):
             project = CUR["project"]
+            if not project and urlparse(self.path).path not in ("/api/project/new", "/api/project/open"):
+                return self._send(409, json.dumps({"error": "no project is open"}).encode(), "application/json")
+            project = project or CUR.get("last", "")       # create/open from the New Project screen
             if urlparse(self.path).path == "/api/clip":  # a video file dropped on the Studio page
                 if not self._local() or (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/octet-stream":
                     return self._send(403, b"forbidden", "text/plain")
@@ -385,7 +394,7 @@ def make_handler(project: str):
                     n = int(self.headers.get("Content-Length", "0"))
                     d = json.loads(self.rfile.read(min(n, 200000)) or b"{}")
                     r = studio.api_post(project, path, d)
-                    if isinstance(r, dict) and r.get("open"):
+                    if isinstance(r, dict) and "open" in r:
                         switch_project(r["open"])
                     return self._send(200, json.dumps(r).encode(), "application/json")
                 except KeyError:
@@ -474,7 +483,8 @@ def _build_looks(project: str):
 def serve(project: str, port: int = PORT):
     import threading
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    threading.Thread(target=_build_looks, args=(project,), daemon=True).start()
+    if project:
+        threading.Thread(target=_build_looks, args=(project,), daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", port), make_handler(project)).serve_forever()
 
 
@@ -519,7 +529,7 @@ def start(project: str, port: int = PORT, open_browser: bool = True, path: str =
     p = subprocess.Popen([sys.executable, str(Path(__file__)), "serve", project, str(port)], cwd=str(ROOT),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
                          creationflags=flags, start_new_session=(os.name != "nt"))
-    PIDFILE.write_text(f"{p.pid} {project} {port}")
+    PIDFILE.write_text(f"{p.pid} {project or '-'} {port}")
     url = f"http://127.0.0.1:{port}{path}"
     time.sleep(0.8)
     if open_browser:

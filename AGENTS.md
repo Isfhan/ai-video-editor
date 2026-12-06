@@ -57,6 +57,10 @@ steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with c
   (finished videos, transcript + cuts, original clips; all kept by default) and always removes the edit (fx.json, style,
   parts, snapshots, previews); removed videos and clips go to the Recycle Bin. `project_cleared` (`data.kept`) = stop
   any job for it; it starts again from step 2 (transcript kept) or step 0 when the user asks. Never clear on your own.
+  Unticking the clips deletes the project: `project_deleted`, and the Studio shows the **New Project** screen (name
+  first, then clips); the next `project_opened` in the same event log names the project the user made or opened.
+- `studio` with no name opens the New Project screen; `studio --wait` (no name) returns once the user creates or
+  opens a project there, then follow it with `studio <name> --wait`.
 - Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
   too: everything the user says in chat counts the same.
 

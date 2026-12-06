@@ -98,7 +98,7 @@ def snapshot_frames(project: str) -> list:
 
 def final_video(project: str) -> Path | None:
     import parts
-    return _latest([parts.final_path(project), parts.final_path(project, "film")])
+    return _latest([parts.final_path(project, create=False), parts.final_path(project, "film", create=False)])
 
 
 def _part_index(project: str, name: str):
@@ -238,7 +238,7 @@ def open_project(current: str, name: str, new: bool = False) -> dict:
     name = ve.safe_name(str(name))
     if not (RAW / name).is_dir():
         raise ValueError("no such project")
-    if name != current:
+    if current and name != current:
         log_event(current, "project_opened", {"project": name, "new": new})   # the agent watching this project follows
         log_event(name, "project_opened", {"project": name, "new": new})
     return {"open": name}
@@ -302,12 +302,18 @@ def clear_project(project: str, keep_finished: bool = True, keep_transcript: boo
     if not keep_clips and (RAW / project).exists():
         freed += _size(RAW / project)
         _trash(RAW / project)
-    if keep_clips or keep_transcript:
-        log_event(project, "project_cleared", {"kept": [k for k, v in (("finished videos", keep_finished),
-                  ("transcript", keep_transcript), ("clips", keep_clips)) if v]})
-    elif wd.is_dir():
-        shutil.rmtree(wd, ignore_errors=True)
-    return {"freed_mb": round(freed / 1e6), "removed_project": not keep_clips}
+    if not keep_clips:
+        # the project is gone: only its event log stays, so an agent watching it learns that, and which project the
+        # user opens or creates next (project_opened); the page goes to the New Project screen
+        if wd.is_dir():
+            for p in list(wd.iterdir()):
+                if p.name not in ("studio_events.jsonl", "studio_events.pos"):
+                    shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+        log_event(project, "project_deleted", {"finished_videos_kept": keep_finished and any((ve.OUT / project).glob("*.mp4"))})
+        return {"freed_mb": round(freed / 1e6), "removed_project": True, "open": ""}
+    log_event(project, "project_cleared", {"kept": [k for k, v in (("finished videos", keep_finished),
+              ("transcript", keep_transcript), ("clips", keep_clips)) if v]})
+    return {"freed_mb": round(freed / 1e6), "removed_project": False}
 
 
 # ------------------------------------------------------------------------------------------------- actions
@@ -743,7 +749,8 @@ function draw(force){const ae=document.activeElement;if(!force&&ae&&(ae.classLis
  if(cur=="style"&&$("#view iframe")){const t=document.createElement("div");t.innerHTML=v.h;const g=t.querySelector(".group"),og=$("#view .group");if(g&&og)og.outerHTML=g.outerHTML;bindView();return}
  const sv=$("#view").scrollTop;$("#view").innerHTML=`<div class="inner">${v.h}</div>`;$("#view").scrollTop=sv;bindView()}
 let lastKey="";
-async function load(force){try{S=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="The Studio stopped. Ask your agent to start it again.";$("#spin").style.display="none";return}
+async function load(force){let N;try{N=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="The Studio stopped. Ask your agent to start it again.";$("#spin").style.display="none";return}
+ if(N.home||(S&&N.project!=S.project)){location.reload();return}S=N;
  if(!cur)cur=pickStep();
  const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts,S.clips,S.info]);
  if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&changes()&&!force){nav();return}draw(force)}else nav()}
@@ -796,8 +803,7 @@ $("#newf").onsubmit=async e=>{e.preventDefault();const n=$("#newn").value.trim()
 $("#clrno").onclick=()=>$("#clrdlg").close();
 $("#clryes").onclick=async()=>{const b=$("#clryes");b.disabled=true;try{const k=id=>{const c=$("#"+id);return c?c.checked:true};
  const r=await post("/api/project/clear",{keep_finished:k("kf"),keep_transcript:k("kt"),keep_clips:k("kc")});$("#clrdlg").close();
- if(r.removed_project){const L=await (await fetch("/api/projects")).json();const nx=L.find(p=>p.name!=S.project);
-  if(nx){await post("/api/project/open",{name:nx.name});location.reload();return}toast("Project deleted. Create a new one from the Projects menu.");cur=null;await load(true)}
+ if(r.removed_project){location.reload();return}
  else{toast(`Cleared. ${r.freed_mb} MB freed.`);cur=null;await load(true)}}catch(x){toast("Could not clear: "+x.message)}b.disabled=false};
 function setSide(open,save){$(".app").classList.toggle("collapsed",!open);const b=$("#sbt");b.setAttribute("aria-expanded",open);
  b.title=(open?"Hide Sidebar":"Show Sidebar")+" ("+KEY+")";b.setAttribute("aria-label",open?"Hide sidebar":"Show sidebar");if(save)localStorage.setItem("ve-sidebar",open?"open":"closed")}
@@ -806,6 +812,77 @@ addEventListener("keydown",e=>{if(e.code=="KeyS"&&e.ctrlKey&&(MAC?e.metaKey:e.al
 $(".app").style.transition="none";setSide(localStorage.getItem("ve-sidebar")!="closed",false);requestAnimationFrame(()=>requestAnimationFrame(()=>$(".app").style.transition=""));
 load(true);setInterval(()=>load(false),3000);
 </script></body></html>"""
+
+
+HOME = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>New Project - Video Editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">__UI__<style>
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--win);color:var(--txt)}
+.tb{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bar);border-bottom:1px solid var(--sep);flex:none}
+.tb .icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(180deg,#48484a,#1c1c1e);display:grid;place-items:center}
+.tb .icon svg{width:17px;height:17px}.tb b{font-size:13.5px;flex:1}
+main{flex:1;overflow:auto;display:flex;justify-content:center;padding:48px 20px}
+.card{width:min(460px,100%)}
+h1{font-size:24px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}.intro{color:var(--txt2);margin:0 0 22px;font-size:13.5px;line-height:1.5}
+.step{display:flex;gap:10px;align-items:center;font-size:12px;font-weight:600;color:var(--txt2);margin:0 0 7px}
+.num{width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+.num.off{background:var(--fill2);color:var(--txt3)}
+form{display:flex;gap:8px;margin:0 0 6px}form input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--txt);height:34px;box-sizing:border-box}
+form .btn{height:34px}
+.err{color:#e5484d;font-size:12px;min-height:17px;margin:0 0 14px}
+input.need{box-shadow:0 0 0 3px rgba(10,114,232,.45)}
+.drop{border:2px dashed var(--ctl-line);border-radius:12px;padding:30px 18px;text-align:center;color:var(--txt3);font-size:13px;transition:.15s}
+.drop svg{width:34px;height:34px;display:block;margin:0 auto 8px}
+.drop b{display:block;color:var(--txt2);margin-bottom:3px}
+.drop.held{border-color:var(--blue);color:var(--txt2)}.drop.held b{color:var(--txt)}
+body.dragging .drop{border-color:var(--blue);background:var(--fill2)}
+.gh{font-size:12px;font-weight:600;color:var(--txt2);margin:28px 0 7px}
+.list{border-radius:10px;background:var(--group);overflow:hidden}
+.list button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;color:var(--txt);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.list button+button{border-top:1px solid var(--sep)}.list button:hover{background:var(--fill2)}
+.list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list small{color:var(--txt3);font-size:11.5px}
+.list svg{width:12px;height:12px;color:var(--txt3)}
+</style></head><body>
+<header class="tb"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><b>Video Editor</b>__TOGGLE__</header>
+<main><div class="card">
+ <h1>New Project</h1><p class="intro">One project is one video. Name it first, then add the clips you filmed for it.</p>
+ <div class="step"><span class="num">1</span>Name your project</div>
+ <form id="f"><input id="n" type="text" placeholder="e.g. python-tips" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Project name" autofocus><button class="btn primary" id="go" type="submit">Create</button></form>
+ <p class="err" id="e"></p>
+ <div class="step"><span class="num off" id="n2">2</span>Add your clips</div>
+ <div class="drop" id="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg><b id="dt">Name the project first</b><span id="ds">Then drag your video clips here.</span></div>
+ <div id="old"></div>
+</div></main>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const VEXT=/\.(mp4|mov|mkv|avi|webm|m4v|mts|3gp|wmv)$/i;let held=[],dn=0;
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).error}catch(_){}throw new Error(m)}return JSON.parse(t)}
+function showHeld(){const d=$("#d");d.classList.toggle("held",held.length>0);
+ $("#dt").textContent=held.length?`${held.length} clip${held.length>1?"s":""} ready`:"Name the project first";
+ $("#ds").textContent=held.length?"They are added when you click Create.":"Then drag your video clips here."}
+addEventListener("dragenter",e=>{e.preventDefault();dn++;document.body.classList.add("dragging")});
+addEventListener("dragleave",()=>{if(--dn<=0){dn=0;document.body.classList.remove("dragging")}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dn=0;document.body.classList.remove("dragging");
+ const fs=[...e.dataTransfer.files].filter(f=>VEXT.test(f.name));if(!fs.length){$("#e").textContent="Those are not video files.";return}
+ held=held.concat(fs);showHeld();const n=$("#n");if(!n.value.trim()){n.classList.add("need");n.focus();$("#e").textContent="Give the project a name to add these clips."}});
+$("#n").oninput=()=>{$("#n").classList.remove("need");$("#e").textContent=""};
+function send(f){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST","/api/clip?name="+encodeURIComponent(f.name));x.setRequestHeader("Content-Type","application/octet-stream");
+ x.onload=()=>x.status==200?ok():no(new Error((x.responseText||"").slice(0,200)));x.onerror=()=>no(new Error("the copy stopped"));x.send(f)})}
+$("#f").onsubmit=async e=>{e.preventDefault();const n=$("#n").value.trim();if(!n){$("#n").classList.add("need");$("#e").textContent="Type a name first.";$("#n").focus();return}
+ const b=$("#go");b.disabled=true;$("#n").disabled=true;
+ try{await post("/api/project/new",{name:n});$("#n2").classList.remove("off");
+  for(let i=0;i<held.length;i++){$("#dt").textContent=`Adding clip ${i+1} of ${held.length} …`;$("#ds").textContent=held[i].name;await send(held[i])}
+  location.reload()}catch(x){$("#e").textContent=x.message;b.disabled=false;$("#n").disabled=false}};
+fetch("/api/projects").then(r=>r.json()).then(L=>{if(!L.length)return;const P={new:"no clips yet",clips:"clips added",transcribed:"in progress",edited:"in progress",finished:"finished"};
+ $("#old").innerHTML=`<div class="gh">Or open a project</div><div class="list">`+L.map(p=>`<button data-p="${E(p.name)}"><span>${E(p.name)}</span><small>${P[p.state]||""}</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")+`</div>`;
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{try{await post("/api/project/open",{name:b.dataset.p});location.reload()}catch(x){$("#e").textContent=x.message}})}).catch(()=>{});
+</script></body></html>"""
+
+
+def home_page() -> str:
+    """The New Project screen: shown when no project is open (after one is deleted)."""
+    import ui
+    return HOME.replace("__UI__", ui.UI_HEAD).replace("__TOGGLE__", ui.UI_TOGGLE)
 
 
 def page(project: str) -> str:
@@ -817,6 +894,26 @@ def page(project: str) -> str:
 # ------------------------------------------------------------------------------------------------- CLI
 def cmd_studio(args):
     import stylepicker
+    if not args.project:                         # no project yet: the Studio opens on the New Project screen
+        if args.wait:                            # wait until the user creates or opens a project on that screen
+            pid_f, end = WORK / "_picker.pid", time.time() + args.timeout
+            while time.time() < end:
+                try:
+                    cur = pid_f.read_text().split()[1]
+                except Exception:  # noqa: BLE001
+                    cur = "-"
+                if cur != "-":
+                    print(json.dumps({"type": "project_opened", "data": {"project": cur}}))
+                    return
+                time.sleep(1.5)
+            print("no project yet")
+            return
+        if args.say is not None or args.events or args.resume:
+            sys.exit("ERROR: give the project name")
+        url = stylepicker.start("", args.port, not args.no_open, path="/")
+        print(f"studio: {url}  (New Project screen: the user names the project and drops the clips. Run  studio --wait  "
+              f"to learn the project name, then follow it with  studio <name> --wait)")
+        return
     project = ve.safe_name(args.project)
     if args.say is not None:
         say(project, args.say)
@@ -851,7 +948,7 @@ def cmd_studio(args):
 
 def add_parsers(sub):
     p = sub.add_parser("studio", help="open the browser studio: every step of the edit, editable by the user")
-    p.add_argument("project")
+    p.add_argument("project", nargs="?", help="project name (none: open the New Project screen)")
     p.add_argument("--say", help="status text shown to the user on top of the studio page")
     p.add_argument("--wait", action="store_true", help="wait for the user's next action on the page and print it")
     p.add_argument("--events", action="store_true", help="print the user's actions not read yet")
