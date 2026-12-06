@@ -133,6 +133,10 @@ def state(project: str) -> dict:
             sug = parts.plan(project) if edl["kept_duration"] > parts.max_part() else {"parts": 1, "lengths": [edl["kept_duration"]]}
             split = {"max": parts.max_part(), "suggested": sug["parts"], "suggested_lengths": sug["lengths"],
                      "chosen": sp["parts"] if sp else None, "lengths": sp["lengths"] if sp else []}
+            if edl["kept_duration"] > parts.max_part():   # exact lengths of every choice, shown before Apply
+                top = min(8, max(sug["parts"] + 2, 4))
+                split["options"] = {"1": [round(edl["kept_duration"], 2)],
+                                    **{str(n): parts.plan(project, n)["lengths"] for n in range(2, top + 1)}}
         except Exception:  # noqa: BLE001
             pass
     plist = []
@@ -352,7 +356,8 @@ video,img.full{width:100%;display:block;background:#000;max-height:62vh;object-f
 .drop-zone svg{width:40px;height:40px;color:var(--txt3)}.drop-zone b{display:block;color:var(--txt);font-size:16px;margin:10px 0 4px}
 .drop-zone .btn{margin-top:14px}
 .split .seg{margin:4px 0}.split .gr>div{min-width:0;flex:1}
-.split p{margin:0;color:var(--txt2)}
+.split p{margin:0;color:var(--txt2)}.split p b{color:var(--txt)}
+.split .sbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 .viewer{position:sticky;top:0}
 .viewer .group video{max-height:46vh}
@@ -427,7 +432,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $=s=>document.querySelector(s);let S=null,cur=null,edits={},keep={},jump=null;
+const $=s=>document.querySelector(s);let S=null,cur=null,edits={},keep={},jump=null,splitPick=null;
 const I={video:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M10.2 9.4v5.2l4.4-2.6z"/>',
  transcript:'<path d="M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9.3h8M8 12.3h5"/>',
  style:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.5-.7 1.5-1.5 0-1.2-1-1.5-1-2.5 0-.8.7-1.4 1.5-1.4h1.6a4.9 4.9 0 0 0 4.9-4.9c0-3.8-3.8-6.7-8.5-6.7z"/><circle cx="7.6" cy="11.6" r="1.1"/><circle cx="10" cy="7.6" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/>',
@@ -467,11 +472,18 @@ function vVideo(){const i=S.info,n=S.clips.length;
  if(i)h+=`<div class="gh">Details</div><div class="group"><div class="gr"><span class="k">Length</span><span class="v">${fmt(i.duration)}</span></div>${S.kept!=null?`<div class="gr"><span class="k">After cuts</span><span class="v">${fmt(S.kept)}</span></div>`:""}<div class="gr"><span class="k">Size</span><span class="v">${i.width} × ${i.height}</span></div>${S.parts.length?`<div class="gr"><span class="k">Parts</span><span class="v">${S.parts.length}</span></div>`:""}<div class="gr"><span class="k">Folder</span><span class="v">raw/${E(S.project)}/</span></div></div>`;
  h+=`<div class="gh">Clips</div><div class="group">${S.clips.map(c=>`<div class="gr"><span class="ci">${svg("film","")}${E(c)}</span></div>`).join("")}<div class="gr"><span class="muted">Or drag files onto this window</span><button class="btn" id="add">${svg("plus","")}Add Clips…</button></div></div>`;
  return {h}}
-function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,top=Math.min(8,Math.max(p.suggested+2,4)),sel=ch||0;
+function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,top=Math.min(8,Math.max(p.suggested+2,4));
+ if(splitPick==ch)splitPick=null;const sel=splitPick||ch||0;
  let seg=`<button data-n="1" class="${sel==1?"on":""}">Full length</button>`;for(let n=2;n<=top;n++)seg+=`<button data-n="${n}" class="${sel==n?"on":""}">${n} parts</button>`;
- const L=ch>1&&p.lengths?p.lengths:p.suggested_lengths;
- const msg=ch==1?`One ${fmt(S.kept)} video, good for YouTube.`:ch>1?`${ch} parts: ${L.map(fmt).join(", ")}. Each ends on a full sentence and opens with “Part 1/${ch}”.`:`Reels, Shorts and TikTok take up to ${fmt(p.max)}. Suggested: <b>${p.suggested} parts</b> (${p.suggested_lengths.map(fmt).join(", ")}).`;
- return `<div class="gh">Length<span class="muted">${fmt(S.kept)} after cuts</span></div><div class="group split"><div class="gr"><div><div class="seg" role="group" aria-label="Split into parts">${seg}</div><p style="margin-top:8px">${msg}</p></div></div></div>`}
+ const O=p.options||{},L=(n)=>O[n]||(n==ch?p.lengths:n==p.suggested?p.suggested_lengths:null);
+ const parts=(n)=>`${n} parts${L(n)?": "+L(n).map(fmt).join(", "):""}`;
+ let msg;
+ if(splitPick){const made=S.parts.some(x=>x.snaps.length||x.preview_video||x.final);
+  msg=(splitPick==1?`One ${fmt(S.kept)} video, good for YouTube.`:`${parts(splitPick)}. Each ends on a full sentence.`)+
+   (ch?` Now: ${ch==1?"full length":ch+" parts"}.`:"")+(made?` <b>The current part edits will be put aside and made again.</b>`:"");}
+ else msg=ch==1?`One ${fmt(S.kept)} video, good for YouTube.`:ch>1?`${parts(ch)}. Each ends on a full sentence and opens with “Part 1/${ch}”.`:`Reels, Shorts and TikTok take up to ${fmt(p.max)}. Suggested: <b>${p.suggested} parts</b> (${p.suggested_lengths.map(fmt).join(", ")}). Pick one and click Apply.`;
+ const btns=splitPick?`<div class="sbtn"><button class="btn" id="spc">Cancel</button><button class="btn primary" id="spa">Apply</button></div>`:"";
+ return `<div class="gh">Length<span class="muted">${fmt(S.kept)} after cuts</span></div><div class="group split"><div class="gr"><div><div class="seg" role="group" aria-label="Split into parts">${seg}</div><p style="margin-top:8px">${msg}</p>${btns}</div></div></div>`}
 function vTranscript(){if(!S.lines.length)return {h:`<h1>Words & Cuts</h1><p class="intro">Your agent is writing down everything you say. This takes a few minutes.</p><div class="group"><div class="gr"><span class="state"><i class="spin"></i>Listening to your video …</span></div></div>`};
  const rows=S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">Part ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><div class="c"><input type="checkbox" class="chk" aria-label="Keep this line" title="Keep in the video" ${(keep[l.i]??l.keep)?"checked":""}></div><button class="tm tc" title="Play from here">${fmt(l.s)}</button><div class="tx ${edits[l.i]!=null?"chg":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("");
  return {h:`<h1>Words & Cuts</h1><p class="intro">Click any line to fix its words; they become your subtitles. Untick a line to cut it from the video. Click a time to play that moment.</p>${splitBox()}
@@ -487,11 +499,15 @@ function bindFoot(){const sv=$("#save"),u=$("#undo"),ap=$("#ap");
   if(Object.keys(kk).length){const r=await post("/api/cut",{keep:kk});m.push("the video is now "+fmt(r.kept_seconds))}
   edits={};keep={};toast(m.length?"Saved: "+m.join(", ")+".":"Nothing to save.");await load(true)}catch(e){toast("Could not save: "+e.message)}};
  if(ap)ap.onclick=async()=>{ap.disabled=true;await post("/api/approve");toast("Approved. Your agent is making the final video"+(S.parts.length>1?"s.":"."));load(true)}}
+function redrawSplit(){const g=$(".split");if(!g)return;const w=document.createElement("div");w.innerHTML=splitBox();g.previousElementSibling.remove();g.replaceWith(...w.children);bindView()}
 function bindView(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.dataset.i,l=S.lines.find(x=>x.i==i);
  r.querySelector(".tm").onclick=()=>{const v=$("#sv");v.currentTime=l.s;v.play()};
  const tx=r.querySelector(".tx");tx.oninput=()=>{edits[i]=tx.innerText.trim();tx.classList.add("chg");refreshFoot()};
  r.querySelector(".chk").onchange=e=>{keep[i]=e.target.checked;r.classList.toggle("cut",!e.target.checked);refreshFoot()}});
- document.querySelectorAll(".split .seg button").forEach(b=>b.onclick=async()=>{try{const r=await post("/api/split",{parts:+b.dataset.n});toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(", ")}.`:"Keeping the full length.");await load(true)}catch(e){toast("Could not split: "+e.message)}});
+ document.querySelectorAll(".split .seg button").forEach(b=>b.onclick=()=>{splitPick=+b.dataset.n;redrawSplit()});
+ const sc=$("#spc");if(sc)sc.onclick=()=>{splitPick=null;redrawSplit()};
+ const sa=$("#spa");if(sa)sa.onclick=async()=>{sa.disabled=true;sc.disabled=true;sa.innerHTML=`<i class="spin"></i>Applying`;
+  try{const r=await post("/api/split",{parts:splitPick});splitPick=null;toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(", ")}.`:"Keeping the full length.");await load(true)}catch(e){sa.disabled=false;sc.disabled=false;sa.textContent="Apply";toast("Could not split: "+e.message)}};
  const a=$("#add");if(a)a.onclick=()=>$("#pick").click();
  const fb=$("#fbs");if(fb)fb.onclick=async()=>{let t=$("#fbt").value.trim();if(!t){$("#fbt").focus();return}const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;
   await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent. Your agent is working on it.");load(true)};bindFoot()}
