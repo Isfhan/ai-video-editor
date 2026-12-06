@@ -5,6 +5,7 @@
     ve.py studio <project> --wait          wait for the user's next action and print it as JSON lines:
                                             transcript_edited, cut_edited, split_chosen, style_chosen, feedback,
                                             approve_render, clips_added (video files dropped on the page: run prepare),
+                                            start_edit (the user clicked Next on the Video step: prepare + transcribe),
                                             stop (the user clicked Stop: end running jobs, start nothing new),
                                             resume (the user clicked Continue),
                                             project_opened (the page now shows data.project: follow it),
@@ -68,6 +69,11 @@ def stopped(project: str) -> bool:
             if t in ("stop", "resume", "feedback", "approve_render", "split_chosen", "clips_added"):
                 last = t
     return last == "stop"
+
+
+def _has_event(project: str, kind: str) -> bool:
+    f = _events_file(project)
+    return f.exists() and f'"type": "{kind}"' in f.read_text(encoding="utf-8")
 
 
 def say(project: str, text: str):
@@ -194,7 +200,8 @@ def state(project: str) -> dict:
             "final": f"/media/final.mp4?{int(fin.stat().st_mtime)}" if fin else "", "final_name": fin.name if fin else "",
             "live_preview": "http://127.0.0.1:3002/" if _port_open(3002) else "",
             "progress": prog.read_text(encoding="utf-8").strip()[-200:] if prog.exists() else "",
-            "feedback": feedback[-12:], "split": split, "parts": plist, "stopped": stopped(project)}
+            "feedback": feedback[-12:], "split": split, "parts": plist, "stopped": stopped(project),
+            "started": bool(tr or _has_event(project, "start_edit"))}
 
 
 # ------------------------------------------------------------------------------------------------- projects
@@ -450,6 +457,12 @@ def api_post(project: str, path: str, d: dict):
                              bool(d.get("keep_clips", True)))
     if path == "/api/project/clearinfo":
         return clear_info(project)
+    if path == "/api/start":            # the user clicked Next on the Video step: join the clips and transcribe
+        if not ve.project_clips(project):
+            raise ValueError("add a video clip first")
+        log_event(project, "start_edit", {"clips": len(ve.project_clips(project))})
+        say(project, "Starting: your agent joins your clips and writes down what you say (a few minutes).")
+        return {"ok": True}
     if path == "/api/stop":
         log_event(project, "stop", {})
         say(project, "Stopped. Your agent will not do anything more until you click Continue or ask for something.")
@@ -582,7 +595,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 .hist .gr{font-size:13.5px}.hist small{color:var(--txt3);white-space:nowrap}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;min-height:56px;border-top:1px solid var(--sep);background:var(--bar)}
 .foot .fl{color:var(--txt2);font-size:13px;min-width:0}.foot .fl b{color:var(--txt)}.foot .fr{display:flex;gap:8px;flex:none}
-.foot:empty{display:none}
+.foot:empty{display:none}.foot .btn svg{width:14px;height:14px}.foot .btn.primary svg{margin:0 -3px 0 2px}
 .tabbar{display:none}
 .dropov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:var(--scrim);padding:24px}
 .dropov.on{display:flex}
@@ -649,7 +662,7 @@ const I={video:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M1
  preview:'<circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.9v6.2l5-3.1z"/>',
  final:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',film:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>',
- plus:'<path d="M12 5v14M5 12h14"/>'};
+ plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M9.5 6l6 6-6 6"/>'};
 const svg=(k,c="i")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 const STEPS=[["video","Video"],["transcript","Words & Cuts"],["style","Style"],["preview","Preview"],["final","Export"]];
 const SHORT={video:"Video",transcript:"Words",style:"Style",preview:"Preview",final:"Export"};
@@ -657,7 +670,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";cl
 async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json()}
 function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
 const busy=()=>!!(S&&!S.stopped&&S.status&&S.status_age!=null&&S.status_age<=900);
-function need(){if(S.stopped)return null;if(!S.clips.length)return ["video","Add Clips"];const p=S.split;
+function need(){if(S.stopped)return null;if(!S.clips.length)return ["video","Add Clips"];if(!S.started)return ["video","Next Step"];const p=S.split;
  if(S.steps.transcript=="done"&&p&&S.kept!=null&&S.kept>p.max&&!p.chosen)return ["transcript","Choose Length"];
  if(S.steps.transcript=="done"&&S.steps.style!="done")return ["style","Pick a Style"];
  if(S.steps.preview=="ready")return ["preview","Review Preview"];return null}
@@ -686,7 +699,8 @@ function vVideo(){const i=S.info,n=S.clips.length;
  h+=i?`<div class="group"><video controls src="/media/source.mp4" preload="metadata"></video></div>`:`<div class="group"><div class="gr"><span class="state">${busy()?'<i class="spin"></i>Your agent is joining your clips into one video.':"Not joined yet. Your agent joins the clips into one video when it prepares the edit."}</span></div></div>`;
  if(i)h+=`<div class="gh">Details</div><div class="group"><div class="gr"><span class="k">Length</span><span class="v">${fmt(i.duration)}</span></div>${S.kept!=null?`<div class="gr"><span class="k">After cuts</span><span class="v">${fmt(S.kept)}</span></div>`:""}<div class="gr"><span class="k">Size</span><span class="v">${i.width} × ${i.height}</span></div>${S.parts.length?`<div class="gr"><span class="k">Parts</span><span class="v">${S.parts.length}</span></div>`:""}<div class="gr"><span class="k">Folder</span><span class="v">raw/${E(S.project)}/</span></div></div>`;
  h+=`<div class="gh">Clips</div><div class="group">${S.clips.map(c=>`<div class="gr"><span class="ci">${svg("film","")}${E(c)}</span></div>`).join("")}<div class="gr"><span class="muted">Or drag files onto this window</span><button class="btn" id="add">${svg("plus","")}Add Clips…</button></div></div>`;
- return {h}}
+ const nx=`<button class="btn primary" id="${S.started?"vnext":"vstart"}">Next: Words & Cuts${svg("chev","")}</button>`;
+ return {h,f:`<div class="fl">${S.started?(S.lines.length?"Your words are ready.":"Your agent is working on your words."):`<b>${n} clip${n>1?"s":""}</b> ready. Add more, or go on.`}</div><div class="fr"><button class="btn" id="fadd">${svg("plus","")}Add Clips…</button>${nx}</div>`}}
 function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return "";const ch=p.chosen,top=Math.min(8,Math.max(p.suggested+2,4));
  if(splitPick==ch)splitPick=null;const sel=splitPick||ch||0;
  let seg=`<button data-n="1" class="${sel==1?"on":""}">Full length</button>`;for(let n=2;n<=top;n++)seg+=`<button data-n="${n}" class="${sel==n?"on":""}">${n} parts</button>`;
@@ -699,7 +713,8 @@ function splitBox(){const p=S.split;if(!p||S.kept==null||S.kept<=p.max)return ""
  else msg=ch==1?`One ${fmt(S.kept)} video, good for YouTube.`:ch>1?`${parts(ch)}. Each ends on a full sentence and opens with “Part 1/${ch}”.`:`Reels, Shorts and TikTok take up to ${fmt(p.max)}. Suggested: <b>${p.suggested} parts</b> (${p.suggested_lengths.map(fmt).join(", ")}). Pick one and click Apply.`;
  const btns=splitPick?`<div class="sbtn"><button class="btn" id="spc">Cancel</button><button class="btn primary" id="spa">Apply</button></div>`:"";
  return `<div class="gh">Length<span class="muted">${fmt(S.kept)} after cuts</span></div><div class="group split"><div class="gr"><div><div class="seg" role="group" aria-label="Split into parts">${seg}</div><p style="margin-top:8px">${msg}</p>${btns}</div></div></div>`}
-function vTranscript(){if(!S.lines.length)return {h:`<h1>Words & Cuts</h1><p class="intro">Your agent is writing down everything you say. This takes a few minutes.</p><div class="group"><div class="gr"><span class="state"><i class="spin"></i>Listening to your video …</span></div></div>`};
+function vTranscript(){if(!S.lines.length)return S.started||!S.clips.length?{h:`<h1>Words & Cuts</h1><p class="intro">${S.clips.length?"Your agent is writing down everything you say. This takes a few minutes.":"Add your video first."}</p>${S.clips.length?`<div class="group"><div class="gr"><span class="state">${S.stopped?"Stopped":'<i class="spin"></i>Listening to your video …'}</span></div></div>`:""}`}
+  :{h:`<h1>Words & Cuts</h1><p class="intro">Your clips are ready. Start, and your agent joins them and writes down everything you say.</p>`,f:`<div class="fl"></div><div class="fr"><button class="btn primary" id="vstart">Start${svg("chev","")}</button></div>`};
  const rows=S.lines.map((l,k)=>(l.part&&(k==0||S.lines[k-1].part!=l.part)?`<div class="pdiv">Part ${l.part}</div>`:"")+`<div class="tr ${(keep[l.i]??l.keep)?"":"cut"}" data-i="${l.i}"><div class="c"><input type="checkbox" class="chk" aria-label="Keep this line" title="Keep in the video" ${(keep[l.i]??l.keep)?"checked":""}></div><button class="tm tc" title="Play from here">${fmt(l.s)}</button><div class="tx ${edits[l.i]!=null?"chg":""}" contenteditable="true" spellcheck="false" dir="${S.rtl?"rtl":"auto"}">${E(edits[l.i]??l.text)}</div></div>`).join("");
  return {h:`<h1>Words & Cuts</h1><p class="intro">Click any line to fix its words; they become your subtitles. Untick a line to cut it from the video. Click a time to play that moment.</p>${splitBox()}
  <div class="gh">Transcript</div><div class="ed"><div class="tbl"><div class="th"><div>Keep</div><div>Time</div><div>Words</div></div>${rows}</div>
@@ -724,6 +739,9 @@ function bindView(){document.querySelectorAll(".tr").forEach(r=>{const i=+r.data
  const sa=$("#spa");if(sa)sa.onclick=async()=>{sa.disabled=true;sc.disabled=true;sa.innerHTML=`<i class="spin"></i>Applying`;
   try{const r=await post("/api/split",{parts:splitPick});splitPick=null;toast(r.parts>1?`Split into ${r.parts} parts: ${r.lengths.map(fmt).join(", ")}.`:"Keeping the full length.");await load(true)}catch(e){sa.disabled=false;sc.disabled=false;sa.textContent="Apply";toast("Could not split: "+e.message)}};
  const a=$("#add");if(a)a.onclick=()=>$("#pick").click();
+ const fa=$("#fadd");if(fa)fa.onclick=()=>$("#pick").click();
+ const vn=$("#vnext");if(vn)vn.onclick=()=>go("transcript");
+ const vs=$("#vstart");if(vs)vs.onclick=async()=>{vs.disabled=true;try{await post("/api/start");cur="transcript";await load(true);$("#view").scrollTop=0}catch(e){vs.disabled=false;toast("Could not start: "+e.message)}};
  const fb=$("#fbs");if(fb)fb.onclick=async()=>{let t=$("#fbt").value.trim();if(!t){$("#fbt").focus();return}const fp=$("#fbp");if(fp&&fp.value)t=`[Part ${fp.value}] `+t;
   await post("/api/feedback",{text:t});$("#fbt").value="";toast("Sent. Your agent is working on it.");load(true)};bindFoot()}
 function vStyle(){const c=S.choice;let h=`<h1>Style</h1><p class="intro">${c?"This is what your agent uses. Pick again below to change it.":"Choose what to make, then a style. For an edit you also choose colour, light, background and voice; every option shows a preview made from your own video."}</p>`;
@@ -758,7 +776,7 @@ let lastKey="";
 async function load(force){let N;try{N=await (await fetch("/api/state")).json()}catch(e){$("#say").textContent="The Studio stopped. Ask your agent to start it again.";$("#spin").style.display="none";return}
  if(N.home||(S&&N.project!=S.project)){location.reload();return}S=N;
  if(!cur)cur=pickStep();
- const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts,S.clips,S.info]);
+ const key=JSON.stringify([S.steps,S.lines.length,S.sheet,S.final,S.preview_video,S.live_preview,S.feedback.length,S.choice,S.kept,S.split,S.parts,S.clips,S.info,S.started,S.stopped]);
  if(force||key!=lastKey){lastKey=key;if(cur=="transcript"&&changes()&&!force){nav();return}draw(force)}else nav()}
 // drag and drop video files onto the window
 const VEXT=/\.(mp4|mov|mkv|avi|webm|m4v|mts|3gp|wmv)$/i;let dragN=0;
