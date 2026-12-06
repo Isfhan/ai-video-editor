@@ -46,6 +46,9 @@ You only talk to your AI agent, and you follow along in the **Studio**, a page i
 2. **Make a project.** Type a name first (*my-first-video*) and press **Create**. Then drag your video clips
    onto the window or press **Choose Files…**. Several clips are joined in name order. (In chat:
    *"new project my-first-video"*, then copy the clips into `raw\my-first-video\`.)
+
+   ![New Project: name it first, then drag in your clips](docs/images/studio-new-project.jpg)
+
 3. **Press Next.** Every step has a **Next** button at the bottom. On the Video step it joins your clips and
    transcribes the speech by itself (a few minutes), then the agent fixes the transcript. You can still
    **Add Clips** before that. The five steps:
