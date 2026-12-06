@@ -51,7 +51,7 @@ steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with c
   start nothing new and keep only the `--wait` watcher. Go on after `resume` (Continue), a `feedback` or an `approve_render`.
   If the user tells you in chat to go on, run `studio <name> --resume` first so the page shows it. While stopped,
   heavy commands on the project (hyper, transcribe, render, film-prep, film-render, matte, ...) exit with `STOPPED`.
-- **Projects menu** (top of the sidebar): the user can switch project, create one (**New Project**, makes `raw/<name>/`)
+- **Projects menu** (top of the sidebar; the folder button in the toolbar on phones): the user can switch project, create one (**New Project**, makes `raw/<name>/`)
   or clear one. `project_opened` (`data.project`, `data.new`) = the Studio now shows that project: watch it instead
   (`studio <data.project> --wait`) and start its workflow when its clips arrive. **Clear** asks the user what to keep
   (finished videos, transcript + cuts, original clips; all kept by default) and always removes the edit (fx.json, style,

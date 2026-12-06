@@ -472,7 +472,7 @@ html,body{height:100%;overflow:hidden}
 .appid:hover,.appid[aria-expanded="true"]{background:var(--fill2)}
 .appid .pn{min-width:0;flex:1}.appid .pn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appid .chev{width:14px;height:14px;color:var(--txt3);flex:none}
-.side{position:relative}
+#projm{display:none}
 .menu{position:fixed;z-index:30;left:10px;top:56px;width:min(300px,calc(100vw - 20px));box-sizing:border-box;padding:5px;border-radius:10px;background:var(--win);box-shadow:0 12px 36px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.25);max-height:60vh;overflow:auto}
 .menu .mh{font-size:11px;font-weight:600;color:var(--txt3);padding:6px 9px 4px}
 .menu button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 9px;border:0;border-radius:6px;background:none;color:var(--txt);font:inherit;font-size:13px;text-align:left;cursor:pointer}
@@ -585,7 +585,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 @media (max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}.ed{grid-template-columns:minmax(0,1fr) 250px}.inner{padding:22px 22px 40px}}
 @media (max-width:820px){
  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tb" "main" "tabs"}
- .side{display:none}#sbt{display:none}
+ .side{display:none}#sbt{display:none}#projm{display:grid}.menu{top:50px;left:8px}
  .tb{flex-wrap:wrap;padding:8px 10px 8px 14px;gap:8px}.act{order:3;flex:1 1 100%;max-width:none;justify-content:flex-start}
  .ttl{flex:1}.ttl span{max-width:none}
  .tabbar{grid-area:tabs;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bar);border-top:1px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -602,17 +602,17 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
 <div class="app">
  <aside class="side" id="side">
   <button class="appid" id="projb" type="button" aria-haspopup="menu" aria-expanded="false" title="Projects"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg></div><div class="pn"><b>__PROJECT__</b><span>Video Editor · Projects</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></button>
-  <div class="menu" id="pmenu" role="menu" hidden></div>
   <div class="sh">Steps</div><div id="steps"></div>
   <div id="partsnav"></div>
   <div class="sfoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Everything stays on this computer</div>
  </aside>
- <header class="tb"><button class="tbtn" id="sbt" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M5.5 8.5h2M5.5 11h2M5.5 13.5h2" stroke-linecap="round"/></svg></button><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
+ <header class="tb"><button class="tbtn" id="sbt" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M5.5 8.5h2M5.5 11h2M5.5 13.5h2" stroke-linecap="round"/></svg></button><button class="tbtn" id="projm" type="button" aria-haspopup="menu" aria-expanded="false" title="Projects" aria-label="Projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></button><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
   <div class="act" id="act"><i class="spin" id="spin"></i><span id="say">Connecting ...</span></div>
   <div class="tbr"><span id="turn"></span><button class="btn" id="stopb" type="button" hidden></button>__TOGGLE__</div></header>
  <main><div id="view"></div><div class="foot" id="foot"></div></main>
  <nav class="tabbar" id="tabs" aria-label="Steps"></nav>
 </div>
+<div class="menu" id="pmenu" role="menu" hidden></div>
 <dialog class="alert" id="stopdlg" aria-labelledby="stoph"><div class="dico"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg></div>
  <h2 id="stoph">Stop your agent?</h2><p>Anything it is building or rendering for this video is stopped, and it starts nothing new until you click Continue. Finished videos and your edits are kept.</p>
  <div class="dbtn"><button class="btn" id="stopno" autofocus>Cancel</button><button class="btn primary danger" id="stopyes">Stop</button></div></dialog>
@@ -768,15 +768,16 @@ async function addFiles(fs){const ok=fs.filter(f=>VEXT.test(f.name)),bad=fs.leng
 const MAC=/Mac|iPhone|iPad/.test(navigator.platform),KEY=MAC?"⌃⌘S":"Ctrl+Alt+S";
 /* ---- projects: switch, new, clear ---- */
 const pm=$("#pmenu"),pb=$("#projb");
-function closeMenu(){pm.hidden=true;pb.setAttribute("aria-expanded","false")}
+function closeMenu(){pm.hidden=true;pb.setAttribute("aria-expanded","false");$("#projm").setAttribute("aria-expanded","false")}
 const PST={new:"no clips yet",clips:"clips added",transcribed:"in progress",edited:"in progress",finished:"finished"};
-pb.onclick=async e=>{e.stopPropagation();if(!pm.hidden)return closeMenu();let L=[];try{L=await (await fetch("/api/projects")).json()}catch(_){}
+pb.onclick=e=>openMenu(e,pb);$("#projm").onclick=e=>openMenu(e,$("#projm"));
+async function openMenu(e,btn){e.stopPropagation();if(!pm.hidden)return closeMenu();let L=[];try{L=await (await fetch("/api/projects")).json()}catch(_){}
  pm.innerHTML=`<div class="mh">Projects</div>`+L.map(p=>`<button role="menuitem" data-open="${E(p.name)}"><span class="ck">${p.current?svg("check",""):""}</span><span class="nm">${E(p.name)}</span><small>${PST[p.state]||""}</small></button>`).join("")+
   `<hr><button role="menuitem" id="mnew"><span class="ck"></span><span class="nm">New Project…</span></button><button role="menuitem" class="red" id="mclr"><span class="ck"></span><span class="nm">Clear This Project…</span></button>`;
- pm.hidden=false;pb.setAttribute("aria-expanded","true");(pm.querySelector("[data-open]:not(:has(svg))")||pm.querySelector("button")).focus();
+ pm.hidden=false;btn.setAttribute("aria-expanded","true");(pm.querySelector("[data-open]:not(:has(svg))")||pm.querySelector("button")).focus();
  pm.querySelectorAll("[data-open]").forEach(b=>b.onclick=async()=>{closeMenu();if(b.dataset.open==S.project)return;try{await post("/api/project/open",{name:b.dataset.open});location.reload()}catch(e){toast("Could not open it: "+e.message)}});
  $("#mnew").onclick=()=>{closeMenu();$("#newn").value="";$("#newe").textContent="";$("#newdlg").showModal()};
- $("#mclr").onclick=()=>{closeMenu();openClear()}};
+ $("#mclr").onclick=()=>{closeMenu();openClear()}}
 async function openClear(){let I;try{I=await post("/api/project/clearinfo")}catch(e){return toast("Could not read the project: "+e.message)}
  const mb=m=>m>=1000?(m/1000).toFixed(1)+" GB":m+" MB",row=(id,on,t,d,gone)=>`<label data-gone="${E(gone)}"><input type="checkbox" class="chk" id="${id}" ${on?"checked":""}><span>Keep ${t}<small>${d}</small></span></label>`;
  $("#clrp").textContent=I.project;
@@ -788,7 +789,7 @@ async function openClear(){let I;try{I=await post("/api/project/clearinfo")}catc
  $("#clrk").querySelectorAll("input").forEach(c=>c.onchange=upd);upd();$("#clrdlg").showModal()}
 addEventListener("click",e=>{if(!pm.hidden&&!pm.contains(e.target))closeMenu()});
 pm.addEventListener("keydown",e=>{const b=[...pm.querySelectorAll("button")],i=b.indexOf(document.activeElement);
- if(e.key=="Escape"){closeMenu();pb.focus()}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();b[(i+(e.key=="ArrowDown"?1:b.length-1))%b.length].focus()}});
+ if(e.key=="Escape"){const o=$("#projm").getAttribute("aria-expanded")=="true"?$("#projm"):pb;closeMenu();o.focus()}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();b[(i+(e.key=="ArrowDown"?1:b.length-1))%b.length].focus()}});
 $("#newno").onclick=()=>$("#newdlg").close();
 $("#newf").onsubmit=async e=>{e.preventDefault();const n=$("#newn").value.trim();if(!n){$("#newe").textContent="Type a name first.";return}
  $("#newyes").disabled=true;try{await post("/api/project/new",{name:n});location.reload()}catch(x){let m=x.message;try{m=JSON.parse(m).error}catch(_){}$("#newe").textContent=m;$("#newyes").disabled=false}};
