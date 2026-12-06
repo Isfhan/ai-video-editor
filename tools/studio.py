@@ -721,7 +721,15 @@ function vTranscript(){if(!S.lines.length)return S.started||!S.clips.length?{h:`
  <div class="viewer"><div class="group"><video id="sv" controls src="/media/source.mp4" preload="metadata"></video><div class="gr"><span class="k">After cuts</span><span class="big" id="kept">${S.kept!=null?fmt(S.kept):"–"}</span></div></div></div></div>`,f:saveFoot()}}
 function changes(){let n=Object.keys(edits).length;for(const[k,v]of Object.entries(keep)){const l=S.lines.find(x=>x.i==k);if(l&&l.keep!=v)n++}return n}
 function saveFoot(){const n=changes();return `<div class="fl">${n?`<b>${n} unsaved change${n==1?"":"s"}</b>`:"All changes saved"}</div><div class="fr"><button class="btn" id="undo" ${n?"":"disabled"}>Revert</button><button class="btn primary" id="save" ${n?"":"disabled"}>Save Changes</button></div>`}
-function refreshFoot(){if(cur!="transcript")return;$("#foot").innerHTML=saveFoot();bindFoot()}
+function refreshFoot(){if(cur!="transcript")return;$("#foot").innerHTML=saveFoot();addNext();bindFoot()}
+/* a Next button on every step's bar (the Video step brings its own, which also starts the edit) */
+const NX={transcript:"style",style:"preview",preview:"final"};
+function addNext(){const to=NX[cur];if(!to)return;const ft=$("#foot");
+ if(!ft.querySelector(".fr"))ft.innerHTML=`<div class="fl"></div><div class="fr"></div>`;
+ const pri=[...ft.querySelectorAll(".btn.primary")].some(b=>!b.disabled),b=document.createElement("button");
+ b.className="btn"+(pri?"":" primary");b.id="gonext";b.innerHTML=`Next: ${STEPS.find(s=>s[0]==to)[1]}${svg("chev","")}`;
+ b.onclick=()=>{if(cur=="transcript"&&changes())return toast("Save or revert your changes first.");go(to)};
+ ft.querySelector(".fr").appendChild(b)}
 function bindFoot(){const sv=$("#save"),u=$("#undo"),ap=$("#ap");
  if(u)u.onclick=()=>{edits={};keep={};draw(true)};
  if(sv)sv.onclick=async()=>{try{let m=[];if(Object.keys(edits).length){const r=await post("/api/transcript",{edits});m.push(r.changed+" line"+(r.changed==1?"":"s")+" fixed")}
@@ -756,7 +764,7 @@ function vPreview(){const pl=S.parts.length>1?"s":"";let h=`<h1>Preview</h1><p c
  if(S.snaps.length)h+=`<div class="gh">Snapshots</div><div class="group">${strip(S.snaps)}</div>`;else if(S.sheet)h+=`<div class="gh">Snapshots</div><div class="group"><img class="full" src="${S.sheet}" alt="Snapshots of the edit"></div>`;
  for(const p of S.parts){const ok=p.snaps.length||p.preview_video;h+=`<div class="gh" id="part${p.i}">Part ${p.i}<span class="muted">${fmt(p.kept)}</span></div><div class="group">`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
   (p.snaps.length?strip(p.snaps):(ok?"":`<div class="gr"><span class="state">${S.stopped?"Stopped":busy()?'<i class="spin"></i>Waiting for your agent to build this part':"Not built yet"}</span></div>`))+`</div>`}
- if(!S.parts.length&&!hasPrev())h+=`<div class="group"><div class="gr"><span class="state"><i class="spin"></i>Your agent is designing the edit. Snapshots show up here.</span></div></div>`;
+ if(!S.parts.length&&!hasPrev())h+=`<div class="group"><div class="gr"><span class="state">${S.stopped?"Stopped.":!S.clips.length?"Add your video first.":S.steps.style!="done"?"Pick a style first; then your agent designs the edit.":'<i class="spin"></i>Your agent is designing the edit. Snapshots show up here.'}</span></div></div>`;
  h+=`<div class="gh">Ask for changes</div><div class="group"><div class="pad"><textarea id="fbt" placeholder="For example: bigger subtitles, remove the graphic at 0:20, warmer colours"></textarea></div><div class="gr" style="border-top:0;padding-top:0">${S.parts.length?`<select id="fbp" aria-label="Which part"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:"<span></span>"}<button class="btn" id="fbs">Send to Agent</button></div></div>`;
  if(S.feedback.length)h+=`<div class="gh">History</div><div class="group hist">${S.feedback.slice().reverse().map(f=>`<div class="gr"><span>${f.type=="approve_render"?"<b>Approved for the final video"+pl+"</b>":E(f.data.text)}</span><small>${E(f.t)}</small></div>`).join("")}</div>`;
  const appr=S.feedback.length&&S.feedback[S.feedback.length-1].type=="approve_render";
@@ -769,7 +777,7 @@ function vFinal(){const o=`output/${E(S.project)}/`;
  return {h:`<h1>Your video is ready</h1><p class="intro">Saved in <b>${o}</b> with a subtitle file (.srt). Want a change? Ask in Preview.</p><div class="group"><video controls src="${S.final}"></video><div class="gr"><span class="v" style="text-align:left">${E(S.final_name)}</span><a class="btn primary" href="${S.final}" download="${E(S.final_name)}">Download</a></div></div>`}}
 function draw(force){const ae=document.activeElement;if(!force&&ae&&(ae.classList.contains("tx")||(ae.id=="fbt"&&ae.value)))return nav();
  nav();const v={video:vVideo,transcript:vTranscript,style:vStyle,preview:vPreview,final:vFinal}[cur]();
- $("#foot").innerHTML=v.f||"";
+ $("#foot").innerHTML=v.f||"";addNext();
  if(cur=="style"&&$("#view iframe")){const t=document.createElement("div");t.innerHTML=v.h;const g=t.querySelector(".group"),og=$("#view .group");if(g&&og)og.outerHTML=g.outerHTML;bindView();return}
  const sv=$("#view").scrollTop;$("#view").innerHTML=`<div class="inner">${v.h}</div>`;$("#view").scrollTop=sv;bindView()}
 let lastKey="";
