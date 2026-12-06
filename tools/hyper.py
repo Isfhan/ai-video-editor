@@ -1409,7 +1409,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 .icobox { width: 340px; height: 340px; border-radius: 96px; display: flex; align-items: center; justify-content: center;
           margin: 0 auto 40px; box-shadow: 0 24px 70px #000a, 0 0 0 12px ACCENT; }
 .cmp { display: flex; gap: 30px; width: 100%; }
-.cmpcol { flex: 1; background: #ffffff14; border-radius: 40px; padding: 44px 24px; border: 4px solid #ffffff22; }
+.cmpcol { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; background: #ffffff14; border-radius: 40px; padding: 44px 24px; border: 4px solid #ffffff22; }
 .cmph { font: 900 80px Poppins; margin-bottom: 30px; text-align: center; }
 .cmpi { font: 800 60px Poppins; color: #fff; margin: 22px 0; text-align: center; line-height: 1.15; }
 .quote { font: 900 84px Poppins; color: #fff; line-height: 1.18; text-align: center; }
@@ -1589,7 +1589,10 @@ def build_panel(B: Builder, L: dict, total: float) -> None:
                 d = pn.get(side, {})
                 cl = B.uid("cc")
                 its = "".join(f'<div class="cmpi">{esc(x)}</div>' for x in d.get("items", []))
-                cols.append(f'<div class="cmpcol" id="{cl}"><div class="cmph" style="color:{col}">{esc(d.get("title", ""))}</div>{its}</div>')
+                # a long word in a wide kit font (Limelight, Anton caps + tracking) must fit its half of the panel
+                lw = max((len(x) for x in str(d.get("title", "")).split()), default=1)
+                fs = min(80, int(390 / max(1, lw) / 0.85))
+                cols.append(f'<div class="cmpcol" id="{cl}"><div class="cmph" style="color:{col};font-size:{fs}px !important">{esc(d.get("title", ""))}</div>{its}</div>')
                 B.tw(f'tl.fromTo("#{cl}",{{y:120,opacity:0}},{{y:0,opacity:1,duration:0.45,ease:"back.out(1.6)"}},{s + (0.2 if side == "left" else 0.6):.3f});')
             ctl = B.uid("ctt")
             title = f'<div class="ptitle ctr" id="{ctl}" style="text-align:center">{esc(pn["title"])}</div>' if pn.get("title") else ""
