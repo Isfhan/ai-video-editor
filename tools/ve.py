@@ -1434,7 +1434,27 @@ def main():
     if not getattr(args, "fn", None):
         print(START_HERE)
         return
+    _check_stop(args)
     args.fn(args)
+
+
+HEAVY = {"transcribe", "render", "clips", "hyper", "film-prep", "film-render", "matte", "styles", "looks", "voice"}
+
+
+def _check_stop(args):
+    """The user clicked Stop in the Studio: heavy work on that project (or one of its parts) does not start."""
+    v = getattr(args, "video", None) or getattr(args, "project", None)
+    if args.cmd not in HEAVY or not v:
+        return
+    name = Path(str(v)).name if (RAW / str(v)).is_dir() or (WORK / str(v)).is_dir() else None
+    if not name:
+        return
+    import parts, studio  # noqa: E401
+    pi = parts.part_info(name)
+    project = pi["parent"] if pi else name
+    if studio.stopped(project):
+        sys.exit(f"STOPPED: the user clicked Stop in the Studio for '{project}'. Do not start work on it. Wait for "
+                 f"Continue (event resume) or a request; if the user says in chat to go on, run  studio {project} --resume")
 
 
 if __name__ == "__main__":

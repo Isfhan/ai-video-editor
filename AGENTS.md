@@ -49,7 +49,8 @@ steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with c
   `clips_added` (`data.file` = a new clip in `raw/<name>/`: run `prepare <name>` again and redo the steps after it).
 - **Stop:** the toolbar's Stop button logs `stop`: end any running job for the project (render, draft, transcription),
   start nothing new and keep only the `--wait` watcher. Go on after `resume` (Continue), a `feedback` or an `approve_render`.
-  If the user tells you in chat to go on, run `studio <name> --resume` first so the page shows it.
+  If the user tells you in chat to go on, run `studio <name> --resume` first so the page shows it. While stopped,
+  heavy commands on the project (hyper, transcribe, render, film-prep, film-render, matte, ...) exit with `STOPPED`.
 - Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
   too: everything the user says in chat counts the same.
 

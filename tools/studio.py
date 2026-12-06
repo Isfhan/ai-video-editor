@@ -363,6 +363,13 @@ html,body{height:100%;overflow:hidden}
 .act .spin{width:12px;height:12px}
 .act.stopped{color:var(--txt)}
 #stopb{gap:6px}#stopb svg{width:13px;height:13px}
+#stopdlg{width:min(300px,calc(100vw - 40px));border:0;border-radius:12px;padding:20px 18px 16px;background:var(--win);color:var(--txt);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.25)}
+#stopdlg::backdrop{background:rgba(0,0,0,.25)}
+#stopdlg .dico{width:44px;height:44px;margin:0 auto 10px;border-radius:11px;display:grid;place-items:center;background:var(--fill2);color:#e5484d}
+#stopdlg .dico svg{width:22px;height:22px}
+#stopdlg h2{font-size:14px;font-weight:600;margin:0 0 6px}#stopdlg p{font-size:12px;line-height:1.45;color:var(--txt2);margin:0 0 16px}
+#stopdlg .dbtn{display:flex;gap:8px}#stopdlg .dbtn .btn{flex:1;justify-content:center}
+.btn.primary.danger{background:#e5484d;border-color:#e5484d}.btn.primary.danger:hover{background:#d93c41}
 .tbr{display:flex;align-items:center;gap:6px;flex:none}
 main{grid-area:main;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--win)}
 #view{flex:1;overflow-y:auto;overflow-x:hidden}
@@ -454,6 +461,9 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
  <main><div id="view"></div><div class="foot" id="foot"></div></main>
  <nav class="tabbar" id="tabs" aria-label="Steps"></nav>
 </div>
+<dialog id="stopdlg" aria-labelledby="stoph"><div class="dico"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg></div>
+ <h2 id="stoph">Stop your agent?</h2><p>Anything it is building or rendering for this video is stopped, and it starts nothing new until you click Continue. Finished videos and your edits are kept.</p>
+ <div class="dbtn"><button class="btn" id="stopno" autofocus>Cancel</button><button class="btn primary danger" id="stopyes">Stop</button></div></dialog>
 <input type="file" id="pick" accept="video/*,.mkv,.mts" multiple hidden>
 <div class="dropov" id="dropov"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><b>Drop to add these clips</b><span>They are copied into raw/__PROJECT__/</span></div></div>
 <div class="up" id="up"><b id="upn"></b><div class="bar"><i id="upb"></i></div><small id="ups"></small></div>
@@ -492,7 +502,9 @@ function nav(){
  $("#say").textContent=S.status?S.status:"Your agent is waiting for you.";$("#act").title=S.status||"";$("#spin").style.display=busy()?"":"none";
  const sb=$("#stopb");sb.hidden=!S.clips.length;sb.classList.toggle("primary",S.stopped);$("#act").classList.toggle("stopped",S.stopped);
  sb.innerHTML=S.stopped?svg("play","")+"Continue":svg("stop","")+"Stop";sb.title=S.stopped?"Let your agent go on":"Stop your agent: nothing more is built or rendered until you continue";
- sb.onclick=async()=>{sb.disabled=true;try{await post(S.stopped?"/api/resume":"/api/stop");toast(S.stopped?"Your agent will continue.":"Stopped. Your agent will not do anything more until you click Continue.")}catch(e){toast("Could not reach the Studio: "+e.message)}sb.disabled=false;load(true)}}
+ const run=async()=>{sb.disabled=true;try{await post(S.stopped?"/api/resume":"/api/stop");toast(S.stopped?"Your agent will continue.":"Stopped. Your agent will not do anything more until you click Continue.")}catch(e){toast("Could not reach the Studio: "+e.message)}sb.disabled=false;load(true)};
+ const dl=$("#stopdlg");sb.onclick=()=>{if(S.stopped)return run();dl.showModal()};
+ $("#stopno").onclick=()=>dl.close();$("#stopyes").onclick=()=>{dl.close();run()}}
 function go(k){cur=k;draw(true);$("#view").scrollTop=0;if(jump){const e=document.getElementById("part"+jump);if(e)e.scrollIntoView({block:"start"});jump=null}}
 function pickStep(){const n=need();if(n)return n[0];for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
 function vVideo(){const i=S.info,n=S.clips.length;
