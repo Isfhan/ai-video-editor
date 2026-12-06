@@ -61,12 +61,12 @@ You only talk to your AI agent, and you follow along in the **Studio**, a page i
    | **4 Preview** | watch the snapshots and the preview video, write what should change (**Send to Agent**), or press **Make Final Video** |
    | **5 Export** | play and download it |
 
-   ![Words & cuts: fix the words and choose what stays](docs/images/studio-cuts.jpg)
+   ![Words & Cuts: fix the words, untick a line to cut it](docs/images/studio-cuts.jpg)
 
 4. **Change anything** in plain words, in the Studio or in chat (*"bigger subtitles"*, *"no graphic at 0:20"*,
    *"warmer colours"*). Nothing is rendered before you approve.
 
-   ![Preview & changes: snapshots, change requests and the approve button](docs/images/studio-preview.jpg)
+   ![Preview: snapshots, change requests and Make Final Video](docs/images/studio-preview.jpg)
 
 5. **Get your video** in `output\my-first-video\` (+ an `.srt` subtitle file).
    Say *"clean my-first-video"* to delete the big working files.

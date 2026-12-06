@@ -24,6 +24,7 @@ Sections per day: **Added**, **Changed**, **Fixed**, **Removed**.
 - README: the "Edit your first video" walkthrough follows the current Studio (New Project screen, Next buttons,
   Stop, Projects menu).
 - README: a screenshot of the New Project screen (`docs/images/studio-new-project.jpg`).
+- README: new Words & Cuts and Preview screenshots in the current Studio design.
 
 ### Fixed
 - Transcript checkboxes are proper squares, centred on each line and visible when unticked.
