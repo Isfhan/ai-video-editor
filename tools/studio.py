@@ -689,7 +689,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
  </aside>
  <header class="tb"><button class="tbtn" id="sbt" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M5.5 8.5h2M5.5 11h2M5.5 13.5h2" stroke-linecap="round"/></svg></button><button class="tbtn" id="projm" type="button" aria-haspopup="menu" aria-expanded="false" title="Projects" aria-label="Projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></button><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
   <div class="act" id="act"><i class="spin" id="spin"></i><span id="say">Connecting ...</span></div>
-  <div class="tbr"><span id="turn"></span><button class="btn" id="stopb" type="button" hidden></button>__TOGGLE__</div></header>
+  <div class="tbr"><button class="btn" id="stopb" type="button" hidden></button>__TOGGLE__</div></header>
  <main><div id="view"></div><div class="foot" id="foot"></div></main>
  <nav class="tabbar" id="tabs" aria-label="Steps"></nav>
 </div>
@@ -739,7 +739,6 @@ function nav(){
  document.querySelectorAll("[data-k]").forEach(e=>{e.onclick=()=>go(e.dataset.k);e.onkeydown=v=>{if(v.key=="Enter"||v.key==" "){v.preventDefault();go(e.dataset.k)}}});
  document.querySelectorAll("[data-part]").forEach(e=>e.onclick=()=>{jump=e.dataset.part;go(S.steps.final=="done"?"final":"preview")});
  $("#ttl").textContent=STEPS.find(s=>s[0]==cur)[1];
- const n=need();$("#turn").innerHTML=n&&cur!=n[0]?`<button class="btn primary" id="tb">${E(n[1])}</button>`:"";const b=$("#tb");if(b)b.onclick=()=>go(n[0]);
  $("#say").textContent=S.status?S.status:"Your agent is waiting for you.";$("#act").title=S.status||"";$("#spin").style.display=busy()?"":"none";
  const sb=$("#stopb");sb.hidden=!S.clips.length;sb.classList.toggle("primary",S.stopped);$("#act").classList.toggle("stopped",S.stopped);
  sb.innerHTML=S.stopped?svg("play","")+"Continue":svg("stop","")+"Stop";sb.title=S.stopped?"Let your agent go on":"Stop your agent: nothing more is built or rendered until you continue";
