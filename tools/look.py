@@ -13,7 +13,8 @@ fx.json (or the picker's choice in style_choice.json, used when fx.json has none
       grade      natural (default) | warm | cool | cinematic | bright | moody | vivid | none
       light      true (default): DSLR look - soft lens falloff, lifted face tones, smooth skin | "strong" | false
       background none (default) | blur (DSLR bokeh) | dim | studio | color:#hex | image:<path>
-                 (needs a cutout of the whole video: about 10-15 s per second of video on a CPU, cached)
+                 (needs a person matte of the whole video: about 1.5 s per second of video on an NVIDIA GPU
+                 with tools/matte.py, 7-15 s on a CPU; cached)
     "voice": "studio" (default) | "clean" (lighter) | "off"
 """
 from __future__ import annotations
@@ -156,9 +157,38 @@ def _img_size(p: Path):
     return int(w), int(h)
 
 
+def composite_mask(src: Path, mask: Path, kind: str, out: Path):
+    """Person over a new background, using a grey mask video (matte.py, 320x320) upscaled here with Lanczos."""
+    w, h = _img_size(src)
+    extra, bgf = _bg_source(kind, w, h)
+    mi = 2 if extra else 1
+    fc = (f"{bgf};[{mi}:v]scale={w}:{h}:flags=lanczos,format=gray[m];[{mi + 1}:v]format=yuva420p[p];"
+          f"[p][m]alphamerge[fg];[bg][fg]overlay=0:0:shortest=1,format=yuv420p[v]")
+    enc = (["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", "16", "-b:v", "0"] if ve.nvenc_works()
+           else ["-c:v", "libx264", "-preset", "medium", "-crf", "17"])
+    cmd = [ve.FFMPEG, "-y", "-v", "error", "-i", str(src), *extra, "-i", str(mask), "-i", str(src),
+           "-filter_complex", fc, "-map", "[v]", "-map", "0:a?", "-c:a", "copy", *enc, str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("ERROR: background composite failed:\n" + r.stderr[-1500:])
+
+
 def apply_background(base: Path, kind: str, wd: Path) -> Path:
-    """Replace/blur the background of the whole (cut) base video. The person cutout is cached per base video."""
+    """Replace/blur the background of the whole (cut) base video. The person matte is cached per base video:
+    on the GPU with matte.py when possible (minutes), otherwise HyperFrames remove-background on the CPU."""
     if not kind or kind == "none":
+        return base
+    import matte
+    if matte.available():
+        mask, stamp = wd / "base_person_mask.mkv", wd / "base_person_mask.stamp"
+        key = f"{base.stat().st_size}:{base.stat().st_mtime_ns}"
+        if not (mask.exists() and stamp.exists() and stamp.read_text() == key):
+            print(f"finding the person in every frame for the '{kind}' background (cached) ...", flush=True)
+            matte.mask_video(base, mask)
+            stamp.write_text(key)
+        out = wd / "base_bg.mp4"
+        composite_mask(base, mask, kind, out)
+        shutil.move(str(out), str(base))
         return base
     hf = wd / "hf"
     hf.mkdir(parents=True, exist_ok=True)

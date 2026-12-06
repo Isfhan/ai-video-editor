@@ -1,0 +1,8 @@
+# GPU person matte (background blur / dim / replace, tools/matte.py). setup.ps1 installs this after
+# requirements.txt and removes the CPU-only onnxruntime that faster-whisper brings (same module name).
+# onnxruntime-gpu 1.23.x is the last build for CUDA 12 + cuDNN 9 (the libraries Whisper already uses).
+# PCs without an NVIDIA card: everything still works on the CPU.
+onnxruntime-gpu==1.23.2
+nvidia-cuda-runtime-cu12==12.9.79
+nvidia-cufft-cu12==11.4.1.4
+nvidia-curand-cu12==10.3.10.19

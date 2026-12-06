@@ -71,7 +71,8 @@ Not sure in step 3? Keep the first options: they always look good.
 - **Colour grade:** natural (default), warm, cool / tech, cinematic, bright & airy, moody, vivid.
 - **DSLR light:** a soft lens fall-off, brighter face tones and smoother skin, like a big-sensor camera.
 - **Background:** keep it, blur it like a DSLR (bokeh), dim it (spotlight) or replace it (grey studio, a colour,
-  your own picture). Needs a cut-out of every frame: about 10-15 s per second of video on a normal PC.
+  your own picture). Needs a cut-out of every frame: about 1.5 s per second of video with an NVIDIA
+  graphics card, 7-15 s on a PC without one.
 - **Studio voice (always on, also for animated films):** removes fan / AC / traffic noise and hiss between
   words, cuts the boxy room sound, adds presence and air, de-esses, compresses and sets the loudness to -14 LUFS
   (the level of Reels, TikTok and YouTube). Listen to before/after in step 3, or ask for `voice <project>`.

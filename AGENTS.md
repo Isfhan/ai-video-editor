@@ -223,8 +223,10 @@ Every edit gets a colour grade, DSLR-style light and a studio voice; the backgro
   grade `natural` (default) | `warm` | `cool` | `cinematic` | `bright` | `moody` | `vivid` | `none`;
   light `true` (soft lens fall-off, lifted face tones, skin smoothing) | `"strong"` | `false`;
   background `none` | `blur` (DSLR bokeh) | `dim` (spotlight) | `studio` | `color:#hex` | `image:<path>`.
-  A background needs a person cut-out of the whole cut video (about 10-15 s per second on a CPU, cached in
-  `work/<name>/base_person.webm`): tell the user how long it takes before choosing one for them.
+  A background needs a person matte of the whole cut video (`tools/matte.py`, cached in
+  `work/<name>/base_person_mask.mkv`): about 1.5 s per second of video on an NVIDIA GPU (onnxruntime-gpu from
+  `requirements-gpu.txt`), 7-15 s on a CPU. Tell the user how long it takes before choosing one for them;
+  `matte <name>` times it on its own.
 - fx.json `"voice"`: `studio` (default, `config.json` audio.voice) | `clean` (lighter) | `off`. Studio = adaptive
   denoise + noise gate between words + mud cut + presence/air EQ + de-esser + compressor, then -14 LUFS. It is
   also used for the animated-film voice (`film-prep --voice`). An RNNoise model (`assets/models/*.rnnn`) is used

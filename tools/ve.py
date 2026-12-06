@@ -1427,6 +1427,8 @@ def main():
     parts.add_parsers(sub)
     import lemokit  # noqa: E402  (Lemo-Opuscar looks as edit kits)
     lemokit.add_parsers(sub)
+    import matte  # noqa: E402  (person matte on the GPU for background blur / replace)
+    matte.add_parsers(sub)
 
     args = ap.parse_args()
     if not getattr(args, "fn", None):

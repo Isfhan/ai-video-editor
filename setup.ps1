@@ -64,6 +64,9 @@ Step "Python environment (.venv) and packages"
 if (-not (Test-Path ".venv\Scripts\python.exe")) { & $py -m venv .venv }
 & .\.venv\Scripts\python.exe -m pip install --upgrade pip --quiet
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt --quiet
+# GPU person matte: onnxruntime-gpu replaces the CPU-only onnxruntime (same module name)
+& .\.venv\Scripts\python.exe -m pip uninstall -y onnxruntime --quiet 2>$null
+& .\.venv\Scripts\python.exe -m pip install -r requirements-gpu.txt --quiet
 Ok "packages installed"
 
 # 6. HyperFrames (pinned) ------------------------------------------------------------------------

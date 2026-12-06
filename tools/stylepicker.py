@@ -414,7 +414,8 @@ def looks_status(project: str) -> dict:
             edl = WORK / project / "edl.json"   # the cut length when the cut exists, else the whole video
             secs = (sum(x["end"] - x["start"] for x in json.loads(edl.read_text(encoding="utf-8"))["segments"])
                     if edl.exists() else ve.probe(src)["duration"])
-            mins = int(secs * 12 / 60) + 1
+            import matte
+            mins = int(secs * matte.seconds_per_second() / 60) + 1
         except Exception:  # noqa: BLE001
             pass
     return {"ready": ready, "error": _LOOKS["error"], "bg_minutes": mins,
