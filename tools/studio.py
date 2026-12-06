@@ -5,7 +5,10 @@
     ve.py studio <project> --wait          wait for the user's next action and print it as JSON lines:
                                             transcript_edited, cut_edited, split_chosen, style_chosen, feedback,
                                             approve_render, clips_added (video files dropped on the page: run prepare),
-                                            start_edit (the user clicked Next on the Video step: prepare + transcribe),
+                                            start_edit (the user clicked Next on the Video step; the Studio itself
+                                              runs prepare + transcribe in the background),
+                                            transcribed (that finished: read and fix the transcript, then cut),
+                                            job_failed (it did not: data.error; see work/<p>/studio_job.log),
                                             stop (the user clicked Stop: end running jobs, start nothing new),
                                             resume (the user clicked Continue),
                                             project_opened (the page now shows data.project: follow it),
@@ -21,6 +24,7 @@ logged in work/<project>/studio_events.jsonl so any AI agent can react to it.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -74,6 +78,58 @@ def stopped(project: str) -> bool:
 def _has_event(project: str, kind: str) -> bool:
     f = _events_file(project)
     return f.exists() and f'"type": "{kind}"' in f.read_text(encoding="utf-8")
+
+
+def _job_running(project: str) -> bool:
+    f = WORK / project / "studio_job.pid"
+    if not f.exists():
+        return False
+    try:
+        pid = int(f.read_text().split()[0])
+        if os.name == "nt":
+            r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)
+            return str(pid) in r.stdout
+        os.kill(pid, 0)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def start_job(project: str):
+    """Next on the Video step: join the clips and transcribe right away (no agent needed for this part), in the
+    background. When done, a `transcribed` event tells the agent to read and fix the words."""
+    if _job_running(project) or (WORK / project / "transcript.json").exists():
+        return
+    (WORK / project).mkdir(parents=True, exist_ok=True)
+    flags = (subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
+    log = open(WORK / project / "studio_job.log", "w", encoding="utf-8")
+    p = subprocess.Popen([sys.executable, str(Path(__file__).with_name("ve.py")), "studio-job", project], cwd=str(ve.ROOT),
+                         stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags,
+                         start_new_session=(os.name != "nt"), env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    (WORK / project / "studio_job.pid").write_text(str(p.pid))
+    say(project, "Joining your clips and writing down what you say (a few minutes) ...")
+
+
+def cmd_studio_job(args):
+    project = ve.safe_name(args.project)
+    py, vep = sys.executable, str(Path(__file__).with_name("ve.py"))
+    try:
+        say(project, "Joining your clips ...")
+        r = subprocess.run([py, vep, "prepare", project])
+        if r.returncode:
+            raise RuntimeError("joining the clips failed")
+        say(project, "Writing down what you say (a few minutes) ...")
+        r = subprocess.run([py, vep, "transcribe", project])
+        if r.returncode or not (WORK / project / "transcript.json").exists():
+            raise RuntimeError("the transcription failed")
+        n = len(ve.load_json(WORK / project / "transcript.json").get("segments", []))
+        log_event(project, "transcribed", {"lines": n})
+        say(project, "Your words are ready. Your agent checks them now; you can fix lines in Words & Cuts too.")
+    except Exception as e:  # noqa: BLE001
+        log_event(project, "job_failed", {"error": str(e)})
+        say(project, f"Something went wrong: {e}. Ask your agent to look at it.")
+    finally:
+        (WORK / project / "studio_job.pid").unlink(missing_ok=True)
 
 
 def say(project: str, text: str):
@@ -461,7 +517,7 @@ def api_post(project: str, path: str, d: dict):
         if not ve.project_clips(project):
             raise ValueError("add a video clip first")
         log_event(project, "start_edit", {"clips": len(ve.project_clips(project))})
-        say(project, "Starting: your agent joins your clips and writes down what you say (a few minutes).")
+        start_job(project)
         return {"ok": True}
     if path == "/api/stop":
         log_event(project, "stop", {})
@@ -984,6 +1040,9 @@ def cmd_studio(args):
 
 
 def add_parsers(sub):
+    j = sub.add_parser("studio-job", help=argparse.SUPPRESS)
+    j.add_argument("project")
+    j.set_defaults(fn=cmd_studio_job)
     p = sub.add_parser("studio", help="open the browser studio: every step of the edit, editable by the user")
     p.add_argument("project", nargs="?", help="project name (none: open the New Project screen)")
     p.add_argument("--say", help="status text shown to the user on top of the studio page")
