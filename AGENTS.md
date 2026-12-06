@@ -54,10 +54,11 @@ steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with c
 - **Projects menu** (top of the sidebar; the folder button in the toolbar on phones): the user can switch project, create one (**New Project**, makes `raw/<name>/`)
   or clear one. `project_opened` (`data.project`, `data.new`) = the Studio now shows that project: watch it instead
   (`studio <data.project> --wait`) and start its workflow when its clips arrive. **Clear** asks the user what to keep
-  (finished videos, transcript + cuts, original clips; all kept by default) and always removes the edit (fx.json, style,
+  (finished videos, transcript + cuts; kept by default; the clips always stay) and always removes the edit (fx.json, style,
   parts, snapshots, previews); removed videos and clips go to the Recycle Bin. `project_cleared` (`data.kept`) = stop
   any job for it; it starts again from step 2 (transcript kept) or step 0 when the user asks. Never clear on your own.
-  Unticking the clips deletes the project: `project_deleted`, and the Studio shows the **New Project** screen (name
+  **Delete This Project** (same menu) sends the project and its clips to the Recycle Bin: `project_deleted`, and the
+  Studio shows the **New Project** screen (name
   first, then clips); the next `project_opened` in the same event log names the project the user made or opened.
 - `studio` with no name opens the New Project screen; `studio --wait` (no name) returns once the user creates or
   opens a project there, then follow it with `studio <name> --wait`.

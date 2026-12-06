@@ -627,7 +627,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
  <input id="newn" type="text" placeholder="e.g. python-tips" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Project name"><p class="err" id="newe"></p>
  <div class="dbtn"><button class="btn" type="button" id="newno">Cancel</button><button class="btn primary" type="submit" id="newyes">Create</button></div></form></dialog>
 <dialog class="alert wide" id="clrdlg" aria-labelledby="clrh"><div class="dico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg></div>
- <h2 id="clrh">Clear <span id="clrp"></span>?</h2><p>The edit is removed: style, graphics, parts, snapshots and previews. Choose what to keep:</p>
+ <h2 id="clrh"><span id="clrv">Clear</span> <span id="clrp"></span>?</h2><p id="clrt"></p>
  <div class="keep" id="clrk"></div><p class="note" id="clrn"></p>
  <div class="dbtn"><button class="btn" id="clrno" autofocus>Cancel</button><button class="btn primary danger" id="clryes">Clear</button></div></dialog>
 <input type="file" id="pick" accept="video/*,.mkv,.mts" multiple hidden>
@@ -780,19 +780,24 @@ const PST={new:"no clips yet",clips:"clips added",transcribed:"in progress",edit
 pb.onclick=e=>openMenu(e,pb);$("#projm").onclick=e=>openMenu(e,$("#projm"));
 async function openMenu(e,btn){e.stopPropagation();if(!pm.hidden)return closeMenu();let L=[];try{L=await (await fetch("/api/projects")).json()}catch(_){}
  pm.innerHTML=`<div class="mh">Projects</div>`+L.map(p=>`<button role="menuitem" data-open="${E(p.name)}"><span class="ck">${p.current?svg("check",""):""}</span><span class="nm">${E(p.name)}</span><small>${PST[p.state]||""}</small></button>`).join("")+
-  `<hr><button role="menuitem" id="mnew"><span class="ck"></span><span class="nm">New Project…</span></button><button role="menuitem" class="red" id="mclr"><span class="ck"></span><span class="nm">Clear This Project…</span></button>`;
+  `<hr><button role="menuitem" id="mnew"><span class="ck"></span><span class="nm">New Project…</span></button><button role="menuitem" id="mclr"><span class="ck"></span><span class="nm">Clear This Project…</span></button><button role="menuitem" class="red" id="mdel"><span class="ck"></span><span class="nm">Delete This Project…</span></button>`;
  pm.hidden=false;btn.setAttribute("aria-expanded","true");(pm.querySelector("[data-open]:not(:has(svg))")||pm.querySelector("button")).focus();
  pm.querySelectorAll("[data-open]").forEach(b=>b.onclick=async()=>{closeMenu();if(b.dataset.open==S.project)return;try{await post("/api/project/open",{name:b.dataset.open});location.reload()}catch(e){toast("Could not open it: "+e.message)}});
  $("#mnew").onclick=()=>{closeMenu();$("#newn").value="";$("#newe").textContent="";$("#newdlg").showModal()};
- $("#mclr").onclick=()=>{closeMenu();openClear()}}
-async function openClear(){let I;try{I=await post("/api/project/clearinfo")}catch(e){return toast("Could not read the project: "+e.message)}
+ $("#mclr").onclick=()=>{closeMenu();openClear(false)};$("#mdel").onclick=()=>{closeMenu();openClear(true)}}
+let delMode=false;
+async function openClear(del){delMode=del;let I;try{I=await post("/api/project/clearinfo")}catch(e){return toast("Could not read the project: "+e.message)}
  const mb=m=>m>=1000?(m/1000).toFixed(1)+" GB":m+" MB",row=(id,on,t,d,gone)=>`<label data-gone="${E(gone)}"><input type="checkbox" class="chk" id="${id}" ${on?"checked":""}><span>Keep ${t}<small>${d}</small></span></label>`;
  $("#clrp").textContent=I.project;
  $("#clrk").innerHTML=(I.finished?row("kf",1,"finished videos",`${I.finished} video${I.finished==1?"":"s"}, ${mb(I.finished_mb)} in output/`,"Finished videos go to the Recycle Bin."):"")+
   (I.has_transcript?row("kt",1,"transcript and cuts","Your fixed words and cuts; no need to transcribe again","The transcript and cuts are deleted; the video is transcribed again next time."):"")+
-  (I.clips?row("kc",1,"original clips",`${I.clips} clip${I.clips==1?"":"s"}, ${mb(I.clips_mb)} in raw/`,"The clips go to the Recycle Bin and the project is removed from the list."):"");
+  "";if(del)$("#clrk").innerHTML=I.finished?row("kf",1,"finished videos",`${I.finished} video${I.finished==1?"":"s"}, ${mb(I.finished_mb)} in output/`,"Finished videos go to the Recycle Bin."):"";
+ $("#clrv").textContent=del?"Delete":"Clear";
+ $("#clrt").textContent=del?(I.clips?`The project and its ${I.clips} clip${I.clips==1?"":"s"} (${mb(I.clips_mb)}) go to the Recycle Bin, and you start a new project.`:"This project has no clips. It is removed and you start a new project.")+(I.finished?" Choose what to keep:":"")
+  :"The edit is removed: style, graphics, parts, snapshots and previews. Your clips stay."+($("#clrk").innerHTML?" Choose what to keep:":"");
+ $("#clrk").style.display=$("#clrk").innerHTML?"":"none";
  const upd=()=>{const g=[...$("#clrk").querySelectorAll("label")].filter(l=>{const off=!l.querySelector("input").checked;l.classList.toggle("off",off);return off}).map(l=>l.dataset.gone);
-  $("#clrn").textContent=g.join(" ");$("#clryes").textContent=$("#kc")&&!$("#kc").checked?"Delete Project":"Clear"};
+  $("#clrn").textContent=g.join(" ");$("#clryes").textContent=delMode?"Delete Project":"Clear"};
  $("#clrk").querySelectorAll("input").forEach(c=>c.onchange=upd);upd();$("#clrdlg").showModal()}
 addEventListener("click",e=>{if(!pm.hidden&&!pm.contains(e.target))closeMenu()});
 pm.addEventListener("keydown",e=>{const b=[...pm.querySelectorAll("button")],i=b.indexOf(document.activeElement);
@@ -802,7 +807,7 @@ $("#newf").onsubmit=async e=>{e.preventDefault();const n=$("#newn").value.trim()
  $("#newyes").disabled=true;try{await post("/api/project/new",{name:n});location.reload()}catch(x){let m=x.message;try{m=JSON.parse(m).error}catch(_){}$("#newe").textContent=m;$("#newyes").disabled=false}};
 $("#clrno").onclick=()=>$("#clrdlg").close();
 $("#clryes").onclick=async()=>{const b=$("#clryes");b.disabled=true;try{const k=id=>{const c=$("#"+id);return c?c.checked:true};
- const r=await post("/api/project/clear",{keep_finished:k("kf"),keep_transcript:k("kt"),keep_clips:k("kc")});$("#clrdlg").close();
+ const r=await post("/api/project/clear",{keep_finished:k("kf"),keep_transcript:delMode?false:k("kt"),keep_clips:!delMode});$("#clrdlg").close();
  if(r.removed_project){location.reload();return}
  else{toast(`Cleared. ${r.freed_mb} MB freed.`);cur=null;await load(true)}}catch(x){toast("Could not clear: "+x.message)}b.disabled=false};
 function setSide(open,save){$(".app").classList.toggle("collapsed",!open);const b=$("#sbt");b.setAttribute("aria-expanded",open);
