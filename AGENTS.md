@@ -47,6 +47,9 @@ steps (Video, Words & Cuts, Style, Preview, Export) and lets the user act with c
   one; run it in the background if you can). Events: `transcript_edited`, `cut_edited`, `split_chosen`, `style_chosen`, `feedback`
   (`data.text` = the change to make), `approve_render` (= the user's OK for the final render),
   `clips_added` (`data.file` = a new clip in `raw/<name>/`: run `prepare <name>` again and redo the steps after it).
+- **Stop:** the toolbar's Stop button logs `stop`: end any running job for the project (render, draft, transcription),
+  start nothing new and keep only the `--wait` watcher. Go on after `resume` (Continue), a `feedback` or an `approve_render`.
+  If the user tells you in chat to go on, run `studio <name> --resume` first so the page shows it.
 - Before designing (step 5) and before rendering, check `--events`, so their edits are never missed. Chat works
   too: everything the user says in chat counts the same.
 

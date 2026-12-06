@@ -4,8 +4,11 @@
     ve.py studio <project> --say "text"    tell the user what the agent is doing (shown on top of the page)
     ve.py studio <project> --wait          wait for the user's next action and print it as JSON lines:
                                             transcript_edited, cut_edited, split_chosen, style_chosen, feedback,
-                                            approve_render, clips_added (video files dropped on the page: run prepare)
+                                            approve_render, clips_added (video files dropped on the page: run prepare),
+                                            stop (the user clicked Stop: end running jobs, start nothing new),
+                                            resume (the user clicked Continue)
     ve.py studio <project> --events        print the actions not read yet (no waiting)
+    ve.py studio <project> --resume        clear a Stop (when the user says in chat to go on)
 
 Steps on the page: 1 Video (drop video files on the window to add them to raw/<project>/), 2 Words & Cuts (edit
 words, tick lines to keep/cut, split long videos), 3 Style (the picker), 4 Preview (snapshots / preview, ask for
@@ -47,6 +50,20 @@ def read_new_events(project: str) -> list:
     lines = f.read_text(encoding="utf-8").splitlines()
     pos_f.write_text(str(len(lines)))
     return [json.loads(x) for x in lines[pos:] if x.strip()]
+
+
+def stopped(project: str) -> bool:
+    """The user clicked Stop and has not asked for anything since (Continue, a change request or an approval)."""
+    f = _events_file(project)
+    if not f.exists():
+        return False
+    last = None
+    for x in f.read_text(encoding="utf-8").splitlines():
+        if x.strip():
+            t = json.loads(x)["type"]
+            if t in ("stop", "resume", "feedback", "approve_render", "split_chosen", "clips_added"):
+                last = t
+    return last == "stop"
 
 
 def say(project: str, text: str):
@@ -173,7 +190,7 @@ def state(project: str) -> dict:
             "final": f"/media/final.mp4?{int(fin.stat().st_mtime)}" if fin else "", "final_name": fin.name if fin else "",
             "live_preview": "http://127.0.0.1:3002/" if _port_open(3002) else "",
             "progress": prog.read_text(encoding="utf-8").strip()[-200:] if prog.exists() else "",
-            "feedback": feedback[-12:], "split": split, "parts": plist}
+            "feedback": feedback[-12:], "split": split, "parts": plist, "stopped": stopped(project)}
 
 
 # ------------------------------------------------------------------------------------------------- actions
@@ -301,6 +318,14 @@ def api_post(project: str, path: str, d: dict):
             raise ValueError("empty message")
         log_event(project, "feedback", {"text": text})
         return {"ok": True}
+    if path == "/api/stop":
+        log_event(project, "stop", {})
+        say(project, "Stopped. Your agent will not do anything more until you click Continue or ask for something.")
+        return {"ok": True}
+    if path == "/api/resume":
+        log_event(project, "resume", {})
+        say(project, "Continuing. Your agent picks up where it stopped.")
+        return {"ok": True}
     if path == "/api/approve":
         log_event(project, "approve_render", {"what": "final render"})
         return {"ok": True}
@@ -336,6 +361,8 @@ html,body{height:100%;overflow:hidden}
 .act{flex:1 1 auto;min-width:0;max-width:560px;margin:0 auto;height:30px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:7px;background:var(--fill2);font-size:12.5px;color:var(--txt2)}
 .act span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act .spin{width:12px;height:12px}
+.act.stopped{color:var(--txt)}
+#stopb{gap:6px}#stopb svg{width:13px;height:13px}
 .tbr{display:flex;align-items:center;gap:6px;flex:none}
 main{grid-area:main;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--win)}
 #view{flex:1;overflow-y:auto;overflow-x:hidden}
@@ -423,7 +450,7 @@ textarea{width:100%;min-height:84px;resize:vertical;display:block}
  </aside>
  <header class="tb"><button class="tbtn" id="sbt" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9.5 5v14"/><path d="M5.5 8.5h2M5.5 11h2M5.5 13.5h2" stroke-linecap="round"/></svg></button><div class="ttl"><b id="ttl">Video</b><span>__PROJECT__</span></div>
   <div class="act" id="act"><i class="spin" id="spin"></i><span id="say">Connecting ...</span></div>
-  <div class="tbr"><span id="turn"></span>__TOGGLE__</div></header>
+  <div class="tbr"><span id="turn"></span><button class="btn" id="stopb" type="button" hidden></button>__TOGGLE__</div></header>
  <main><div id="view"></div><div class="foot" id="foot"></div></main>
  <nav class="tabbar" id="tabs" aria-label="Steps"></nav>
 </div>
@@ -439,7 +466,7 @@ const I={video:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M1
  style:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.5-.7 1.5-1.5 0-1.2-1-1.5-1-2.5 0-.8.7-1.4 1.5-1.4h1.6a4.9 4.9 0 0 0 4.9-4.9c0-3.8-3.8-6.7-8.5-6.7z"/><circle cx="7.6" cy="11.6" r="1.1"/><circle cx="10" cy="7.6" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/>',
  preview:'<circle cx="12" cy="12" r="8.5"/><path d="M10.3 8.9v6.2l5-3.1z"/>',
  final:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/>',
- check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',film:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',film:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>'};
 const svg=(k,c="i")=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 const STEPS=[["video","Video"],["transcript","Words & Cuts"],["style","Style"],["preview","Preview"],["final","Export"]];
@@ -447,8 +474,8 @@ const SHORT={video:"Video",transcript:"Words",style:"Style",preview:"Preview",fi
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4000)}
 async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error((await r.text()).slice(0,200));return r.json()}
 function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
-const busy=()=>!!(S&&S.status&&S.status_age!=null&&S.status_age<=900);
-function need(){if(!S.clips.length)return ["video","Add Clips"];const p=S.split;
+const busy=()=>!!(S&&!S.stopped&&S.status&&S.status_age!=null&&S.status_age<=900);
+function need(){if(S.stopped)return null;if(!S.clips.length)return ["video","Add Clips"];const p=S.split;
  if(S.steps.transcript=="done"&&p&&S.kept!=null&&S.kept>p.max&&!p.chosen)return ["transcript","Choose Length"];
  if(S.steps.transcript=="done"&&S.steps.style!="done")return ["style","Pick a Style"];
  if(S.steps.preview=="ready")return ["preview","Review Preview"];return null}
@@ -462,7 +489,10 @@ function nav(){
  document.querySelectorAll("[data-part]").forEach(e=>e.onclick=()=>{jump=e.dataset.part;go(S.steps.final=="done"?"final":"preview")});
  $("#ttl").textContent=STEPS.find(s=>s[0]==cur)[1];
  const n=need();$("#turn").innerHTML=n&&cur!=n[0]?`<button class="btn primary" id="tb">${E(n[1])}</button>`:"";const b=$("#tb");if(b)b.onclick=()=>go(n[0]);
- $("#say").textContent=S.status?S.status:"Your agent is waiting for you.";$("#act").title=S.status||"";$("#spin").style.display=busy()?"":"none"}
+ $("#say").textContent=S.status?S.status:"Your agent is waiting for you.";$("#act").title=S.status||"";$("#spin").style.display=busy()?"":"none";
+ const sb=$("#stopb");sb.hidden=!S.clips.length;sb.classList.toggle("primary",S.stopped);$("#act").classList.toggle("stopped",S.stopped);
+ sb.innerHTML=S.stopped?svg("play","")+"Continue":svg("stop","")+"Stop";sb.title=S.stopped?"Let your agent go on":"Stop your agent: nothing more is built or rendered until you continue";
+ sb.onclick=async()=>{sb.disabled=true;try{await post(S.stopped?"/api/resume":"/api/stop");toast(S.stopped?"Your agent will continue.":"Stopped. Your agent will not do anything more until you click Continue.")}catch(e){toast("Could not reach the Studio: "+e.message)}sb.disabled=false;load(true)}}
 function go(k){cur=k;draw(true);$("#view").scrollTop=0;if(jump){const e=document.getElementById("part"+jump);if(e)e.scrollIntoView({block:"start"});jump=null}}
 function pickStep(){const n=need();if(n)return n[0];for(const s of STEPS)if(S.steps[s[0]]!="done")return s[0];return "final"}
 function vVideo(){const i=S.info,n=S.clips.length;
@@ -523,7 +553,7 @@ function vPreview(){const pl=S.parts.length>1?"s":"";let h=`<h1>Preview</h1><p c
  if(S.preview_video)h+=`<div class="gh">Preview video</div><div class="group"><video controls src="${S.preview_video}"></video></div>`;
  if(S.snaps.length)h+=`<div class="gh">Snapshots</div><div class="group">${strip(S.snaps)}</div>`;else if(S.sheet)h+=`<div class="gh">Snapshots</div><div class="group"><img class="full" src="${S.sheet}" alt="Snapshots of the edit"></div>`;
  for(const p of S.parts){const ok=p.snaps.length||p.preview_video;h+=`<div class="gh" id="part${p.i}">Part ${p.i}<span class="muted">${fmt(p.kept)}</span></div><div class="group">`+(p.preview_video?`<video controls src="${p.preview_video}"></video>`:"")+
-  (p.snaps.length?strip(p.snaps):(ok?"":`<div class="gr"><span class="state">${busy()?'<i class="spin"></i>Waiting for your agent to build this part':"Not built yet"}</span></div>`))+`</div>`}
+  (p.snaps.length?strip(p.snaps):(ok?"":`<div class="gr"><span class="state">${S.stopped?"Stopped":busy()?'<i class="spin"></i>Waiting for your agent to build this part':"Not built yet"}</span></div>`))+`</div>`}
  if(!S.parts.length&&!hasPrev())h+=`<div class="group"><div class="gr"><span class="state"><i class="spin"></i>Your agent is designing the edit. Snapshots show up here.</span></div></div>`;
  h+=`<div class="gh">Ask for changes</div><div class="group"><div class="pad"><textarea id="fbt" placeholder="For example: bigger subtitles, remove the graphic at 0:20, warmer colours"></textarea></div><div class="gr" style="border-top:0;padding-top:0">${S.parts.length?`<select id="fbp" aria-label="Which part"><option value="">All parts</option>${S.parts.map(p=>`<option value="${p.i}">Part ${p.i}</option>`).join("")}</select>`:"<span></span>"}<button class="btn" id="fbs">Send to Agent</button></div></div>`;
  if(S.feedback.length)h+=`<div class="gh">History</div><div class="group hist">${S.feedback.slice().reverse().map(f=>`<div class="gr"><span>${f.type=="approve_render"?"<b>Approved for the final video"+pl+"</b>":E(f.data.text)}</span><small>${E(f.t)}</small></div>`).join("")}</div>`;
@@ -587,6 +617,11 @@ def cmd_studio(args):
         say(project, args.say)
         print("status shown in the studio:", args.say)
         return
+    if args.resume:
+        log_event(project, "resume", {"by": "agent"})
+        read_new_events(project)
+        print("stop cleared")
+        return
     if args.events:
         for e in read_new_events(project):
             print(json.dumps(e, ensure_ascii=False))
@@ -615,6 +650,7 @@ def add_parsers(sub):
     p.add_argument("--say", help="status text shown to the user on top of the studio page")
     p.add_argument("--wait", action="store_true", help="wait for the user's next action on the page and print it")
     p.add_argument("--events", action="store_true", help="print the user's actions not read yet")
+    p.add_argument("--resume", action="store_true", help="clear the user's Stop (when they ask in chat to go on)")
     p.add_argument("--timeout", type=float, default=1800)
     p.add_argument("--no-open", action="store_true")
     p.add_argument("--port", type=int, default=3003)
